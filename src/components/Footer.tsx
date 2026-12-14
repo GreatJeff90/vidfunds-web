@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cacheLife } from "next/cache";
 import { ArrowUpRight, Play, ShieldCheck } from "lucide-react";
 
 const platformLinks = [
@@ -23,6 +24,12 @@ const legalAndSupportLinks = [
   { label: "Terms and Conditions", href: "/terms" },
   { label: "Privacy Policy", href: "/privacy" },
 ];
+
+async function CopyrightYear() {
+  "use cache";
+  cacheLife("days");
+  return <>{new Date().getFullYear()}</>;
+}
 
 export default function Footer() {
   return (
@@ -152,7 +159,9 @@ export default function Footer() {
 
         {/* Bottom Copyright & Disclaimer Bar */}
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-slate-100 pt-7 text-xs text-slate-400 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} VidFunds. All rights reserved.</p>
+          <p>
+            © <CopyrightYear /> VidFunds. All rights reserved.
+          </p>
           <p className="max-w-md text-left sm:text-right">
             VidFunds Coins (VFC) are internal virtual reward credits and not a
             cryptocurrency or investment asset.
