@@ -14,6 +14,48 @@ import {
   Clock,
 } from "lucide-react";
 
+function TikTokIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.3a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.7a8.16 8.16 0 0 0 4.76 1.52V6.77a4.85 4.85 0 0 1-1-.08Z" />
+    </svg>
+  );
+}
+
+function InstagramIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4.002 0 1 1 12.63 8 4 4.002 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
+
+function YouTubeIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
+    </svg>
+  );
+}
+
+function FacebookIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5Z" />
+    </svg>
+  );
+}
+
+function XIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
 export default function Hero() {
   return (
     <section className="relative overflow-hidden bg-black pb-0 pt-12 sm:pt-16 lg:pt-20">
@@ -28,23 +70,43 @@ export default function Hero() {
           transition={{ duration: 0.55, ease: "easeOut" }}
           className="mx-auto flex max-w-3xl flex-col items-center text-center"
         >
-          {/* Platform Avatars + 5 Platforms Proof Pill */}
+          {/* Platform Logos + 5 Platforms Proof Pill */}
           <div className="inline-flex items-center gap-3 rounded-full border border-zinc-800/90 bg-zinc-950/90 px-3.5 py-1.5 shadow-lg">
             <div className="flex -space-x-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-zinc-800 text-[10px] font-bold text-white">
-                TT
+              <span
+                title="TikTok"
+                aria-label="TikTok"
+                className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-zinc-900 text-white"
+              >
+                <TikTokIcon className="h-3.5 w-3.5" />
               </span>
-              <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-gradient-to-br from-purple-500 to-violet-600 text-[10px] font-bold text-white">
-                IG
+              <span
+                title="Instagram"
+                aria-label="Instagram"
+                className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-gradient-to-br from-pink-500 via-purple-500 to-amber-500 text-white"
+              >
+                <InstagramIcon className="h-3.5 w-3.5" />
               </span>
-              <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-indigo-600 text-[10px] font-bold text-white">
-                YT
+              <span
+                title="YouTube"
+                aria-label="YouTube"
+                className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-red-600 text-white"
+              >
+                <YouTubeIcon className="h-3.5 w-3.5" />
               </span>
-              <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-violet-700 text-[10px] font-bold text-white">
-                FB
+              <span
+                title="Facebook"
+                aria-label="Facebook"
+                className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-blue-600 text-white"
+              >
+                <FacebookIcon className="h-3.5 w-3.5" />
               </span>
-              <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-zinc-900 text-[10px] font-bold text-purple-300">
-                X
+              <span
+                title="X"
+                aria-label="X"
+                className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-zinc-950 text-white"
+              >
+                <XIcon className="h-3 w-3" />
               </span>
             </div>
             <div className="text-left leading-tight">
