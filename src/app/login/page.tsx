@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   AlertCircle,
-  ArrowRight,
   CheckCircle2,
+  ChevronLeft,
   Eye,
   EyeOff,
   Play,
@@ -34,17 +34,15 @@ export default function LoginPage() {
     }
 
     const cleanUsername = trimmed.toLowerCase().replace(/^@/, "");
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("email")
-      .eq("username", cleanUsername)
-      .maybeSingle();
+    const { data, error } = await supabase.rpc("vf_get_email_by_username", {
+      p_username: cleanUsername,
+    });
 
-    if (error || !data?.email) {
+    if (error || !data) {
       return null;
     }
 
-    return data.email;
+    return data as string;
   };
 
   const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
@@ -134,145 +132,185 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/70 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-md">
-        {/* Top Brand */}
-        <div className="mb-8 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/20">
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-black px-4 py-12 text-white sm:px-6 lg:px-8">
+      {/* Ambient Corner Radial Glows (mirrors reference top-right & bottom-left soft light) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full bg-purple-600/20 blur-[140px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-36 -left-36 h-[420px] w-[420px] rounded-full bg-indigo-500/15 blur-[140px]"
+      />
+
+      {/* Top-Left Back Pill Button */}
+      <div className="absolute left-5 top-5 z-20 sm:left-8 sm:top-8">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800/90 bg-zinc-900/80 px-3.5 py-1.5 text-xs font-medium text-zinc-300 backdrop-blur-md transition-colors hover:border-zinc-700 hover:bg-zinc-800 hover:text-white"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" />
+          <span>Back</span>
+        </Link>
+      </div>
+
+      {/* Centered Cardless Auth Stack */}
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, ease: "easeOut" }}
+        className="relative z-10 w-full max-w-[360px]"
+      >
+        {/* Centered Rounded Square Brand Icon Badge */}
+        <div className="flex justify-center">
+          <Link
+            href="/"
+            aria-label="VidFunds Home"
+            className="flex h-14 w-14 items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900/90 shadow-2xl shadow-purple-950/30 transition-transform hover:scale-105"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-white shadow-md shadow-purple-500/30">
               <Play className="h-4 w-4 fill-current" />
             </span>
-            <span className="text-xl font-bold tracking-tight text-slate-900">
-              Vid<span className="text-blue-600">Funds</span>
-            </span>
-          </Link>
-
-          <Link
-            href="/signup"
-            className="text-xs font-semibold text-blue-600 hover:text-blue-700 sm:text-sm"
-          >
-            Create Account
           </Link>
         </div>
 
-        {/* Login Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-8"
-        >
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
-            Welcome back
+        {/* Centered Headline & Sign Up Prompt */}
+        <div className="mt-6 text-center">
+          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-[26px]">
+            Welcome back!
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
-            Sign in with your username or email address to access your VidFunds
-            dashboard and VFC wallet.
-          </p>
-
-          {errorMsg && (
-            <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-3.5 text-xs font-medium text-red-700 sm:text-sm">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{errorMsg}</span>
-            </div>
-          )}
-
-          {infoMsg && (
-            <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-medium text-emerald-800 sm:text-sm">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-              <span>{infoMsg}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleLogin} className="mt-6 space-y-5">
-            {/* Email or Username */}
-            <div>
-              <label
-                htmlFor="identifier"
-                className="block text-xs font-bold uppercase tracking-wider text-slate-700"
-              >
-                Email or Username
-              </label>
-              <input
-                id="identifier"
-                name="identifier"
-                type="text"
-                required
-                autoComplete="username"
-                value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="you@example.com or johncreator"
-                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-600/10"
-              />
-            </div>
-
-            {/* Password */}
-            <div>
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor="password"
-                  className="block text-xs font-bold uppercase tracking-wider text-slate-700"
-                >
-                  Password
-                </label>
-                <button
-                  type="button"
-                  onClick={handleForgotPassword}
-                  disabled={resetLoading}
-                  className="text-xs font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-60"
-                >
-                  {resetLoading ? "Sending..." : "Forgot password?"}
-                </button>
-              </div>
-
-              <div className="relative mt-1.5">
-                <input
-                  id="password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  required
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 pr-10 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-600/10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label="Toggle password visibility"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition-all hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <span>{loading ? "Signing In..." : "Sign In"}</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </form>
-
-          <p className="mt-6 text-center text-xs text-slate-500">
-            New to VidFunds?{" "}
+          <p className="mt-1.5 text-xs text-zinc-400 sm:text-sm">
+            First time here?{" "}
             <Link
               href="/signup"
-              className="font-semibold text-blue-600 hover:text-blue-700"
+              className="font-semibold text-white transition-colors hover:text-purple-400"
             >
-              Create a creator account
+              Sign up for free
             </Link>
           </p>
-        </motion.div>
-      </div>
+        </div>
+
+        {/* Error & Info Alerts */}
+        {errorMsg && (
+          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs font-medium text-red-300">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {infoMsg && (
+          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs font-medium text-emerald-300">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+            <span>{infoMsg}</span>
+          </div>
+        )}
+
+        {/* Borderless Dark Stacked Form */}
+        <form onSubmit={handleLogin} className="mt-7 space-y-3">
+          {/* Email or Username Input */}
+          <div>
+            <label htmlFor="identifier" className="sr-only">
+              Email or Username
+            </label>
+            <input
+              id="identifier"
+              name="identifier"
+              type="text"
+              required
+              autoComplete="username"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              placeholder="Email or username"
+              className="w-full rounded-xl border border-zinc-800/90 bg-zinc-900/75 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none backdrop-blur-xs transition focus:border-purple-500/60 focus:bg-zinc-900 focus:ring-2 focus:ring-purple-500/20"
+            />
+          </div>
+
+          {/* Password Input */}
+          <div className="relative">
+            <label htmlFor="password" className="sr-only">
+              Password
+            </label>
+            <input
+              id="password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              className="w-full rounded-xl border border-zinc-800/90 bg-zinc-900/75 px-4 py-3 pr-10 text-sm text-white placeholder-zinc-500 outline-none backdrop-blur-xs transition focus:border-purple-500/60 focus:bg-zinc-900 focus:ring-2 focus:ring-purple-500/20"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label="Toggle password visibility"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 transition-colors hover:text-zinc-300"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+
+          {/* High-Contrast White Pill Submit Button (matches reference image) */}
+          <button
+            type="submit"
+            disabled={loading}
+            className="mt-1 flex w-full items-center justify-center rounded-xl bg-white px-6 py-3 text-sm font-semibold text-black shadow-lg shadow-white/5 transition-all hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {loading ? "Signing in..." : "Sign in"}
+          </button>
+
+          {/* Centered Forgot Password Action Link */}
+          <div className="pt-2 text-center">
+            <button
+              type="button"
+              onClick={handleForgotPassword}
+              disabled={resetLoading}
+              className="text-xs font-medium text-zinc-300 transition-colors hover:text-purple-400 disabled:opacity-60"
+            >
+              {resetLoading ? "Sending reset link..." : "Forgot password?"}
+            </button>
+          </div>
+        </form>
+
+        {/* Subtle Horizontal Divider ("or") */}
+        <div className="my-6 flex items-center gap-3">
+          <span className="h-px flex-1 bg-zinc-800/80" />
+          <span className="text-[11px] font-medium text-zinc-500">or</span>
+          <span className="h-px flex-1 bg-zinc-800/80" />
+        </div>
+
+        {/* Secondary Create Account Action Button */}
+        <Link
+          href="/signup"
+          className="flex w-full items-center justify-center rounded-xl border border-zinc-800/90 bg-zinc-900/60 px-6 py-3 text-xs font-semibold text-zinc-200 transition-all hover:border-purple-500/40 hover:bg-zinc-900 hover:text-white sm:text-sm"
+        >
+          Create a creator account
+        </Link>
+
+        {/* Bottom Legal Acknowledgment */}
+        <p className="mt-7 text-center text-[11px] leading-relaxed text-zinc-500">
+          By signing in, you agree to VidFunds&apos;{" "}
+          <Link
+            href="/terms"
+            className="underline decoration-zinc-600 underline-offset-2 hover:text-zinc-300"
+          >
+            Terms and Conditions
+          </Link>{" "}
+          and{" "}
+          <Link
+            href="/privacy"
+            className="underline decoration-zinc-600 underline-offset-2 hover:text-zinc-300"
+          >
+            Privacy Policy
+          </Link>
+          .
+        </p>
+      </motion.div>
     </div>
   );
 }

@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
   Coins,
   Link2,
   Search,
@@ -23,37 +23,31 @@ const workflowSteps = [
   { step: "04", title: "Find Tasks", icon: Search },
   { step: "05", title: "Create Videos", icon: Video },
   { step: "06", title: "Submit Work", icon: Send },
-  { step: "07", title: "Earn Coins", icon: Coins },
-  { step: "08", title: "Withdraw", icon: Wallet },
+  { step: "07", title: "Earn Points", icon: Coins },
+  { step: "08", title: "Redeem Rewards", icon: Wallet },
 ];
 
 const testimonials = [
   {
     quote:
-      "Overall, VidFunds has made monetizing my short-form reaction videos straightforward. Having a clear 1 VFC = ₦50 reference rate and seeing my approved tasks move directly into my wallet gives me real confidence.",
+      "Overall, VidFunds has made monetizing my short-form reaction videos straightforward. Having a clear 1 VFP = ₦50 reference rate and seeing my approved tasks move directly into my wallet gives me real confidence.",
     name: "Chidinma Okafor",
+    username: "@chidinmacreates",
     role: "TikTok & Instagram Creator • Nigeria",
-    memberId: "VF-00001892",
-    accentBg: "from-blue-600 to-slate-900",
-    initials: "CO",
   },
   {
     quote:
-      "The 2-hour reservation timer keeps task slots fair so campaigns don't get hoarded. Once my YouTube and Facebook profiles were verified, grabbing assignments and tracking pending reviews became part of my daily routine.",
+      "The 2-hour reservation timer keeps task slots fair so campaigns don't get hoarded. Once my YouTube and X profiles were verified, grabbing assignments and tracking pending reviews became part of my daily routine.",
     name: "David Mensah",
-    role: "YouTube & Facebook Creator • Ghana",
-    memberId: "VF-00002410",
-    accentBg: "from-slate-900 to-blue-800",
-    initials: "DM",
+    username: "@davidmensah_yt",
+    role: "YouTube & X Creator • Ghana",
   },
   {
     quote:
-      "I appreciate that VidFunds never asks for social media passwords and tracks every coin in a transparent ledger. Knowing exactly what each video pays before I hit record helps me plan my content schedule.",
+      "I appreciate that VidFunds never asks for social media passwords and tracks every point in a transparent ledger. Knowing exactly what each video pays before I hit record helps me plan my content schedule.",
     name: "Amina Bello",
+    username: "@aminabello_ng",
     role: "Original Video Creator • Nigeria",
-    memberId: "VF-00003107",
-    accentBg: "from-blue-700 to-slate-950",
-    initials: "AB",
   },
 ];
 
@@ -75,9 +69,12 @@ export default function WorkflowAndTestimonials() {
   const current = testimonials[activeIndex];
 
   return (
-    <section className="bg-white py-20 lg:py-28">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* TOP BLOCK: 8-Step Workflow Grid (mirrors 4x2 logo grid in reference) */}
+    <section className="relative overflow-hidden bg-black py-20 lg:py-28">
+      {/* Subtle Ambient Purple Glow */}
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[480px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-purple-600/10 blur-[160px]" />
+
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        {/* TOP BLOCK: 8-Step Workflow Grid */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -85,13 +82,16 @@ export default function WorkflowAndTestimonials() {
           transition={{ duration: 0.45 }}
           className="text-center"
         >
-          <h2 className="mx-auto max-w-xl text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
+          <h2 className="mx-auto max-w-xl text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
             8 simple steps from sign-up to{" "}
-            <span className="text-blue-600">VidFunds</span> payout
+            <span className="bg-gradient-to-r from-purple-400 via-violet-400 to-indigo-400 bg-clip-text text-transparent">
+              VidFunds
+            </span>{" "}
+            payout
           </h2>
-          <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-slate-500 sm:text-sm">
-            Create original or reaction videos across TikTok, Facebook,
-            Instagram, and YouTube and earn VFC for approved work.
+          <p className="mx-auto mt-3 max-w-lg text-xs leading-relaxed text-zinc-400 sm:text-sm">
+            Create original or reaction videos across TikTok, Instagram,
+            YouTube, Facebook, and X and earn VFP for approved work.
           </p>
 
           <div className="mt-12 grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-4">
@@ -100,16 +100,16 @@ export default function WorkflowAndTestimonials() {
               return (
                 <div
                   key={item.step}
-                  className="group flex items-center justify-center gap-3 rounded-2xl bg-slate-50/90 px-4 py-6 ring-1 ring-slate-100 transition-all hover:bg-blue-50/50 hover:ring-blue-200"
+                  className="group flex items-center justify-center gap-3 rounded-2xl border border-zinc-800/80 bg-zinc-950/90 px-4 py-6 transition-all hover:border-purple-500/40 hover:bg-zinc-900/80"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-slate-500 shadow-xs transition-colors group-hover:bg-blue-600 group-hover:text-white">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500/15 to-indigo-600/15 text-purple-400 transition-all group-hover:from-purple-500 group-hover:via-violet-600 group-hover:to-indigo-600 group-hover:text-white group-hover:shadow-lg group-hover:shadow-purple-500/25">
                     <Icon className="h-4 w-4" />
                   </span>
                   <div className="text-left">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-blue-600">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-purple-400">
                       Step {item.step}
                     </span>
-                    <span className="text-sm font-bold text-slate-700 group-hover:text-slate-900">
+                    <span className="text-sm font-bold text-zinc-200 group-hover:text-white">
                       {item.title}
                     </span>
                   </div>
@@ -119,90 +119,78 @@ export default function WorkflowAndTestimonials() {
           </div>
         </motion.div>
 
-        {/* BOTTOM BLOCK: Creator Testimonial Split Card (mirrors reference bottom layout) */}
+        {/* BOTTOM BLOCK: Creator Testimonial Split Card */}
         <div className="mt-24 lg:mt-32">
           {/* Headline aligned above right content on desktop */}
           <div className="grid lg:grid-cols-12">
             <div className="lg:col-span-5" />
             <div className="lg:col-span-7">
-              <h2 className="max-w-lg text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
+              <h2 className="max-w-lg text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
                 Join creators turning videos into{" "}
-                <span className="text-blue-600">verified rewards</span>
+                <span className="bg-gradient-to-r from-purple-400 via-violet-400 to-indigo-400 bg-clip-text text-transparent">
+                  verified rewards
+                </span>
               </h2>
             </div>
           </div>
 
-          {/* Card with Overlapping Visual on Left + Quote & Controls on Right */}
-          <div className="relative mt-8 rounded-3xl bg-slate-50/95 p-6 ring-1 ring-slate-200/70 sm:p-10 lg:mt-6 lg:py-10 lg:pl-10 lg:pr-12">
+          {/* Card with Overlapping verified.png Phone Mockup on Left + Quote & Controls on Right */}
+          <div className="relative mt-8 rounded-3xl border border-zinc-800/80 bg-zinc-950/90 p-6 sm:p-10 lg:mt-6 lg:py-10 lg:pl-10 lg:pr-12">
             <div className="grid items-center gap-8 lg:grid-cols-12">
-              {/* Left Visual / Creator Badge Card overlapping top edge on desktop */}
-              <div className="flex justify-center lg:col-span-5 lg:justify-start">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={current.memberId}
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.96 }}
-                    transition={{ duration: 0.25 }}
-                    className={`relative flex h-64 w-64 flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br ${current.accentBg} p-6 text-white shadow-2xl shadow-slate-900/20 sm:h-72 sm:w-72 lg:-mt-28`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold backdrop-blur-xs">
-                        Verified Creator
-                      </span>
-                      <CheckCircle2 className="h-5 w-5 text-blue-300" />
-                    </div>
-
-                    <div className="my-auto flex flex-col items-center text-center">
-                      <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-white/30 bg-white/10 text-2xl font-extrabold tracking-tight">
-                        {current.initials}
-                      </div>
-                      <p className="mt-3 font-mono text-xs text-blue-200">
-                        {current.memberId}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-between border-t border-white/15 pt-3 text-[11px] text-slate-200">
-                      <span>1 VFC = ₦50 Ref</span>
-                      <span className="font-semibold text-emerald-300">
-                        Active Wallet
-                      </span>
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
+              {/* Left Visual: /verified.png */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: "some" }}
+                transition={{ duration: 0.5 }}
+                className="relative flex justify-center lg:col-span-5 lg:justify-start"
+              >
+                <div className="pointer-events-none absolute inset-0 m-auto h-56 w-56 rounded-full bg-purple-600/20 blur-3xl" />
+                <Image
+                  src="/verified.png"
+                  alt="Verified VidFunds creator profile showing 100.00 VFP balance and approved video tasks"
+                  width={480}
+                  height={720}
+                  className="relative z-10 h-auto w-60 select-none object-contain drop-shadow-[0_24px_48px_rgba(139,92,246,0.28)] sm:w-68 lg:-my-20 lg:w-72"
+                />
+              </motion.div>
 
               {/* Right Quote + Author + Prev/Next Buttons */}
               <div className="flex flex-col justify-between lg:col-span-7">
                 <AnimatePresence mode="wait">
                   <motion.div
-                    key={current.memberId}
+                    key={current.username}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.25 }}
                   >
-                    <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
+                    <p className="text-sm leading-relaxed text-zinc-300 sm:text-base">
                       &ldquo;{current.quote}&rdquo;
                     </p>
 
                     <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
                       <div>
-                        <p className="text-base font-extrabold text-slate-900">
-                          {current.name}
-                        </p>
-                        <p className="text-xs font-medium text-slate-500">
+                        <div className="flex items-center gap-2">
+                          <p className="text-base font-extrabold text-white">
+                            {current.name}
+                          </p>
+                          <span className="text-xs font-medium text-purple-400">
+                            {current.username}
+                          </span>
+                        </div>
+                        <p className="text-xs font-medium text-zinc-400">
                           {current.role}
                         </p>
                       </div>
 
-                      {/* Circular Prev / Next Arrow Buttons (matching reference) */}
+                      {/* Circular Prev / Next Arrow Buttons */}
                       <div className="flex items-center gap-3">
                         <button
                           type="button"
                           onClick={handlePrev}
                           aria-label="Previous creator story"
-                          className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-xs transition-all hover:border-slate-300 hover:bg-slate-100"
+                          className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900 text-zinc-300 transition-all hover:border-purple-500/50 hover:bg-zinc-800 hover:text-white"
                         >
                           <ArrowLeft className="h-4 w-4" />
                         </button>
@@ -210,7 +198,7 @@ export default function WorkflowAndTestimonials() {
                           type="button"
                           onClick={handleNext}
                           aria-label="Next creator story"
-                          className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-white shadow-md shadow-blue-600/25 transition-all hover:bg-blue-700"
+                          className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-purple-500 via-violet-600 to-indigo-600 text-white shadow-lg shadow-purple-600/30 transition-all hover:brightness-110"
                         >
                           <ArrowRight className="h-4 w-4" />
                         </button>

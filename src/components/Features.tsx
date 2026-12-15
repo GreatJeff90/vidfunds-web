@@ -21,22 +21,29 @@ const cardMotion = {
 
 export default function Features() {
   return (
-    <section id="features" className="bg-white py-20 lg:py-28">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <section id="features" className="relative overflow-hidden bg-black py-20 lg:py-28">
+      {/* Subtle Ambient Purple Glow */}
+      <div className="pointer-events-none absolute left-1/2 top-1/3 h-[500px] w-[760px] -translate-x-1/2 rounded-full bg-purple-600/10 blur-[160px]" />
+
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Centered Section Header */}
         <motion.div
           {...cardMotion}
           className="mx-auto max-w-2xl text-center"
         >
-          <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-[42px]">
+          <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[42px]">
             Feel the best experience{" "}
-            <span className="block text-slate-900">
-              with <span className="text-blue-600">VidFunds</span> features
+            <span className="block text-white">
+              with{" "}
+              <span className="bg-gradient-to-r from-purple-400 via-violet-400 to-indigo-400 bg-clip-text text-transparent">
+                VidFunds
+              </span>{" "}
+              features
             </span>
           </h2>
-          <p className="mt-4 text-sm leading-relaxed text-slate-500 sm:text-base">
+          <p className="mt-4 text-sm leading-relaxed text-zinc-400 sm:text-base">
             Built for video creators across supported countries—from verified
-            social accounts and 2-hour task slots to transparent VFC rewards.
+            social accounts and 2-hour task slots to transparent VFP rewards.
           </p>
         </motion.div>
 
@@ -45,113 +52,113 @@ export default function Features() {
           {/* Card 1: Reaction & Topic Video Tasks */}
           <motion.div
             {...cardMotion}
-            className="flex flex-col justify-between rounded-3xl bg-slate-50/90 p-7 ring-1 ring-slate-200/70 transition-all hover:ring-blue-200 sm:p-8"
+            className="flex flex-col justify-between rounded-3xl border border-zinc-800/80 bg-zinc-950/90 p-7 transition-all hover:border-purple-500/40 sm:p-8"
           >
             <div>
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/20">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-white shadow-lg shadow-purple-500/25">
                 <Video className="h-5 w-5" />
               </span>
-              <h3 className="mt-5 text-xl font-bold leading-snug text-slate-900">
+              <h3 className="mt-5 text-xl font-bold leading-snug text-white">
                 Create reaction &amp; topic videos, get rewarded
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-500">
+              <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
                 Pick funded campaigns with clear instructions, creator limits,
-                and VFC rewards. Publish on your verified account and submit
+                and VFP rewards. Publish on your verified account and submit
                 your link before the deadline.
               </p>
             </div>
 
-            {/* Visual Preview: Creator Pass & Task Reward Stack */}
+            {/* Visual Preview: Creator Pass & Task Reward Stack (Privacy-safe: no private Member ID) */}
             <div className="relative mt-8 pt-2">
-              <div className="w-4/5 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 p-5 text-white shadow-xl shadow-slate-900/15">
-                <div className="flex items-center justify-between text-xs text-slate-400">
-                  <span className="font-semibold text-blue-400">VidFunds</span>
-                  <span className="rounded bg-white/10 px-2 py-0.5 text-[10px] font-medium text-slate-200">
+              <div className="w-4/5 rounded-2xl border border-purple-500/25 bg-gradient-to-br from-zinc-900 via-zinc-950 to-indigo-950/70 p-5 text-white shadow-2xl shadow-black/60">
+                <div className="flex items-center justify-between text-xs text-zinc-400">
+                  <span className="font-semibold text-purple-400">VidFunds</span>
+                  <span className="rounded-full border border-purple-500/30 bg-purple-500/10 px-2.5 py-0.5 text-[10px] font-medium text-purple-300">
                     REACTION TASK
                   </span>
                 </div>
-                <p className="mt-7 font-mono text-xs tracking-wider text-slate-300">
-                  VF-00001245
+                <p className="mt-6 text-xs font-medium text-purple-300">
+                  @johncreator
                 </p>
-                <div className="mt-3 flex items-end justify-between">
+                <div className="mt-2.5 flex items-end justify-between">
                   <div>
-                    <p className="text-[10px] uppercase tracking-wider text-slate-400">
+                    <p className="text-[10px] uppercase tracking-wider text-zinc-400">
                       Creator
                     </p>
                     <p className="text-sm font-semibold text-white">
                       John M. David
                     </p>
                   </div>
-                  <span className="text-sm font-bold text-blue-400">
-                    +2.00 VFC
+                  <span className="text-sm font-bold text-purple-400">
+                    +2.00 VFP
                   </span>
                 </div>
               </div>
 
-              <div className="ml-auto -mt-12 w-3/5 rounded-2xl border border-slate-200/80 bg-gradient-to-br from-blue-50 via-white to-slate-100 p-4 shadow-lg shadow-slate-900/10">
+              <div className="-mt-12 ml-auto w-3/5 rounded-2xl border border-zinc-800 bg-zinc-900/95 p-4 shadow-xl shadow-black/70">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-blue-700">
-                    VFC Wallet
+                  <span className="text-xs font-bold text-purple-400">
+                    VFP Rewards
                   </span>
-                  <Coins className="h-4 w-4 text-blue-600" />
+                  <Coins className="h-4 w-4 text-purple-400" />
                 </div>
-                <p className="mt-4 text-[11px] text-slate-500">
-                  1 VFC = ₦50 Ref
+                <p className="mt-4 text-[11px] text-zinc-400">
+                  1 VFP = ₦50 Ref
                 </p>
-                <p className="mt-0.5 text-base font-extrabold text-slate-900">
-                  100.00 VFC
+                <p className="mt-0.5 text-base font-extrabold text-white">
+                  100.00 VFP
                 </p>
               </div>
             </div>
           </motion.div>
 
-          {/* Card 2: VFC Ledger & Earnings Tracking */}
+          {/* Card 2: VFP Ledger & Earnings Tracking */}
           <motion.div
             {...cardMotion}
             transition={{ duration: 0.45, delay: 0.08, ease: "easeOut" }}
-            className="flex flex-col justify-between rounded-3xl bg-slate-50/90 p-7 ring-1 ring-slate-200/70 transition-all hover:ring-blue-200 sm:p-8"
+            className="flex flex-col justify-between rounded-3xl border border-zinc-800/80 bg-zinc-950/90 p-7 transition-all hover:border-purple-500/40 sm:p-8"
           >
             <div>
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/20">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-white shadow-lg shadow-purple-500/25">
                 <Wallet className="h-5 w-5" />
               </span>
-              <h3 className="mt-5 text-xl font-bold leading-snug text-slate-900">
-                Track approved coins &amp; wallet balances clearly
+              <h3 className="mt-5 text-xl font-bold leading-snug text-white">
+                Track approved points &amp; reward balances clearly
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-500">
-                Monitor available VFC, pending submissions, lifetime earnings,
-                and exact ledger history in one place—with 1 VFC set at a ₦50
+              <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
+                Monitor available VFP, pending submissions, lifetime earnings,
+                and exact ledger history in one place—with 1 VFP set at a ₦50
                 NGN reference.
               </p>
             </div>
 
             {/* Visual Preview: Wallet & Approval Summary */}
-            <div className="relative mt-8 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="relative mt-8 rounded-2xl border border-zinc-800/90 bg-zinc-900/70 p-4">
+              <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
                 <div className="flex gap-2 text-xs font-semibold">
-                  <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-blue-700">
-                    Available VFC
+                  <span className="rounded-lg bg-purple-500/15 px-2.5 py-1 text-purple-300">
+                    Available VFP
                   </span>
-                  <span className="rounded-lg px-2.5 py-1 text-slate-400">
+                  <span className="rounded-lg px-2.5 py-1 text-zinc-500">
                     Pending Review
                   </span>
                 </div>
-                <span className="text-[11px] font-medium text-emerald-600">
+                <span className="text-[11px] font-medium text-emerald-400">
                   Ledger Active
                 </span>
               </div>
 
               <div className="mt-3.5 flex items-baseline justify-between">
                 <div>
-                  <p className="text-[11px] text-slate-400">Lifetime Earned</p>
-                  <p className="text-xl font-extrabold text-slate-900">
-                    500.00 VFC
+                  <p className="text-[11px] text-zinc-400">Lifetime Earned</p>
+                  <p className="text-xl font-extrabold text-white">
+                    500.00 VFP
                   </p>
-                  <p className="text-[11px] font-medium text-emerald-600">
+                  <p className="text-[11px] font-medium text-emerald-400">
                     ₦25,000 NGN Reference Value
                   </p>
                 </div>
-                <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700">
+                <span className="rounded-full border border-purple-500/25 bg-purple-500/10 px-2.5 py-1 text-[11px] font-semibold text-purple-300">
                   Approved Only
                 </span>
               </div>
@@ -160,15 +167,17 @@ export default function Features() {
               <div className="mt-4 grid grid-cols-6 items-end gap-2 pt-2">
                 {[35, 52, 44, 70, 62, 88].map((height, idx) => (
                   <div key={idx} className="flex flex-col items-center gap-1">
-                    <div className="flex h-16 w-full items-end rounded-md bg-slate-100 p-0.5">
+                    <div className="flex h-16 w-full items-end rounded-md bg-zinc-950 p-0.5">
                       <div
                         style={{ height: `${height}%` }}
                         className={`w-full rounded-sm ${
-                          idx === 5 ? "bg-blue-600" : "bg-blue-200"
+                          idx === 5
+                            ? "bg-gradient-to-t from-indigo-600 via-violet-600 to-purple-400"
+                            : "bg-purple-500/25"
                         }`}
                       />
                     </div>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[10px] text-zinc-500">
                       {["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][idx]}
                     </span>
                   </div>
@@ -176,14 +185,14 @@ export default function Features() {
               </div>
 
               {/* Floating Callout Card */}
-              <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50/90 p-3 sm:absolute sm:-bottom-4 sm:right-4 sm:mt-0 sm:w-44 sm:bg-white sm:shadow-lg sm:shadow-slate-900/10">
-                <p className="text-[10px] font-medium text-slate-400">
+              <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950 p-3 sm:absolute sm:-bottom-4 sm:right-4 sm:mt-0 sm:w-44 sm:shadow-xl sm:shadow-black/70">
+                <p className="text-[10px] font-medium text-zinc-400">
                   2-Hour Slot Timer
                 </p>
-                <p className="mt-0.5 text-sm font-extrabold text-slate-900">
+                <p className="mt-0.5 text-sm font-extrabold text-white">
                   01:48:20
                 </p>
-                <p className="mt-1 flex items-center gap-1 text-[10px] font-medium text-blue-600">
+                <p className="mt-1 flex items-center gap-1 text-[10px] font-medium text-purple-400">
                   <Clock className="h-3 w-3" />
                   Server-synced deadline
                 </p>
@@ -195,17 +204,17 @@ export default function Features() {
         {/* MIDDLE ROW: Full-Width Horizontal Card */}
         <motion.div
           {...cardMotion}
-          className="mt-6 rounded-3xl bg-slate-50/90 p-7 ring-1 ring-slate-200/70 transition-all hover:ring-blue-200 sm:p-8"
+          className="mt-6 rounded-3xl border border-zinc-800/80 bg-zinc-950/90 p-7 transition-all hover:border-purple-500/40 sm:p-8"
         >
           <div className="grid items-center gap-8 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/20">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-white shadow-lg shadow-purple-500/25">
                 <Globe className="h-5 w-5" />
               </span>
-              <h3 className="mt-5 text-xl font-bold leading-snug text-slate-900">
-                Withdraw in supported countries &amp; currencies
+              <h3 className="mt-5 text-xl font-bold leading-snug text-white">
+                Redeem in supported countries &amp; currencies
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-500">
+              <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
                 Start with NGN reference conversions and request payouts in
                 enabled local currencies using live exchange rates, transparent
                 fees, and approved payment methods.
@@ -214,39 +223,37 @@ export default function Features() {
 
             {/* Visual Conversion Strip */}
             <div className="lg:col-span-7">
-              <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:flex-row">
+              <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-zinc-800/90 bg-zinc-900/70 p-5 sm:flex-row">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-xs font-extrabold text-blue-700">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-500/15 text-xs font-extrabold text-purple-300">
                     NGN
                   </span>
                   <div>
-                    <p className="text-xs font-bold text-slate-900">
-                      100 VFC = ₦5,000
+                    <p className="text-xs font-bold text-white">
+                      100 VFP = ₦5,000
                     </p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-zinc-400">
                       Base NGN Reference
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs font-semibold text-blue-600">
-                  <span className="hidden h-px w-8 bg-blue-200 sm:inline-block" />
-                  <span className="rounded-full bg-blue-50 px-3 py-1">
+                <div className="flex items-center gap-2 text-xs font-semibold text-purple-300">
+                  <span className="hidden h-px w-8 bg-purple-500/30 sm:inline-block" />
+                  <span className="rounded-full border border-purple-500/25 bg-purple-500/10 px-3 py-1">
                     FX Rate &amp; Payout
                   </span>
-                  <span className="hidden h-px w-8 bg-blue-200 sm:inline-block" />
+                  <span className="hidden h-px w-8 bg-purple-500/30 sm:inline-block" />
                 </div>
 
                 <div className="flex items-center gap-3">
                   <div className="text-left sm:text-right">
-                    <p className="text-xs font-bold text-slate-900">
-                      Local Payout
-                    </p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-xs font-bold text-white">Local Payout</p>
+                    <p className="text-[11px] text-zinc-400">
                       Enabled Countries
                     </p>
                   </div>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-xs font-extrabold text-white">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 text-xs font-extrabold text-white">
                     FX
                   </span>
                 </div>
@@ -255,34 +262,42 @@ export default function Features() {
           </div>
         </motion.div>
 
-        {/* BOTTOM ROW: 3 Equal Cards (2 Feature Cards + 1 Dark CTA Card) */}
+        {/* BOTTOM ROW: 3 Equal Cards (2 Feature Cards + 1 Gradient CTA Card) */}
         <div className="mt-6 grid gap-6 md:grid-cols-3">
-          {/* Bottom Left Card */}
+          {/* Bottom Left Card: 5 Supported Platforms */}
           <motion.div
             {...cardMotion}
-            className="flex flex-col justify-between rounded-3xl bg-slate-50/90 p-7 ring-1 ring-slate-200/70 transition-all hover:ring-blue-200"
+            className="flex flex-col justify-between rounded-3xl border border-zinc-800/80 bg-zinc-950/90 p-7 transition-all hover:border-purple-500/40"
           >
             <div>
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/20">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-white shadow-lg shadow-purple-500/25">
                 <Share2 className="h-5 w-5" />
               </span>
-              <h3 className="mt-5 text-lg font-bold leading-snug text-slate-900">
-                Verify across 4 social platforms
+              <h3 className="mt-5 text-lg font-bold leading-snug text-white">
+                Verify across 5 social platforms
               </h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500 sm:text-sm">
-                Connect and verify TikTok, Facebook, Instagram, and YouTube
+              <p className="mt-2 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+                Connect and verify TikTok, Instagram, YouTube, Facebook, and X
                 separately—without ever sharing passwords.
               </p>
             </div>
 
-            <div className="mt-6 grid grid-cols-2 gap-2.5">
-              {["TikTok", "Instagram", "Facebook", "YouTube"].map((platform) => (
+            <div className="mt-6 grid grid-cols-2 gap-2">
+              {[
+                { name: "TikTok", full: false },
+                { name: "Instagram", full: false },
+                { name: "YouTube", full: false },
+                { name: "Facebook", full: false },
+                { name: "X (Twitter)", full: true },
+              ].map((platform) => (
                 <div
-                  key={platform}
-                  className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
+                  key={platform.name}
+                  className={`flex items-center justify-between rounded-xl border border-zinc-800/90 bg-zinc-900/70 px-3 py-2 text-xs font-semibold text-zinc-200 ${
+                    platform.full ? "col-span-2" : ""
+                  }`}
                 >
-                  <span>{platform}</span>
-                  <span className="h-2 w-2 rounded-full bg-blue-600" />
+                  <span>{platform.name}</span>
+                  <span className="h-2 w-2 rounded-full bg-gradient-to-r from-purple-400 to-indigo-500" />
                 </div>
               ))}
             </div>
@@ -292,62 +307,62 @@ export default function Features() {
           <motion.div
             {...cardMotion}
             transition={{ duration: 0.45, delay: 0.08, ease: "easeOut" }}
-            className="flex flex-col justify-between rounded-3xl bg-slate-50/90 p-7 ring-1 ring-slate-200/70 transition-all hover:ring-blue-200"
+            className="flex flex-col justify-between rounded-3xl border border-zinc-800/80 bg-zinc-950/90 p-7 transition-all hover:border-purple-500/40"
           >
             <div>
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/20">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-white shadow-lg shadow-purple-500/25">
                 <Clock className="h-5 w-5" />
               </span>
-              <h3 className="mt-5 text-lg font-bold leading-snug text-slate-900">
+              <h3 className="mt-5 text-lg font-bold leading-snug text-white">
                 Fair slots &amp; funded campaigns
               </h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500 sm:text-sm">
+              <p className="mt-2 text-xs leading-relaxed text-zinc-400 sm:text-sm">
                 Grab available slots with a default 2-hour countdown so active
                 campaigns stay fair and pre-funded.
               </p>
             </div>
 
-            <div className="mt-6 space-y-2 rounded-2xl border border-slate-200/80 bg-white p-3.5">
+            <div className="mt-6 space-y-2 rounded-2xl border border-zinc-800/90 bg-zinc-900/70 p-3.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-700">
+                <span className="font-semibold text-zinc-200">
                   Slot Reservation
                 </span>
-                <span className="font-bold text-blue-600">2 Hours</span>
+                <span className="font-bold text-purple-400">2 Hours</span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                <div className="h-full w-3/4 rounded-full bg-blue-600" />
+              <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-950">
+                <div className="h-full w-3/4 rounded-full bg-gradient-to-r from-purple-500 via-violet-600 to-indigo-600" />
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-zinc-400">
                 Expired slots automatically reopen
               </p>
             </div>
           </motion.div>
 
-          {/* Bottom Right Card: Dark Accent CTA Card */}
+          {/* Bottom Right Card: Dark Purple-Accented CTA Card */}
           <motion.div
             {...cardMotion}
             transition={{ duration: 0.45, delay: 0.16, ease: "easeOut" }}
-            className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 p-7 text-white shadow-xl shadow-slate-900/15"
+            className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-purple-500/30 bg-gradient-to-br from-zinc-950 via-purple-950/40 to-indigo-950/60 p-7 text-white shadow-2xl shadow-purple-950/20"
           >
-            <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-blue-600/20 blur-2xl" />
+            <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-purple-600/25 blur-2xl" />
 
             <div className="relative z-10">
-              <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-blue-300">
+              <span className="inline-block rounded-full border border-purple-500/30 bg-purple-500/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-purple-300">
                 Full Workflow
               </span>
               <h3 className="mt-5 text-2xl font-extrabold leading-tight">
                 Check out our other platform features
               </h3>
-              <p className="mt-2.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+              <p className="mt-2.5 text-xs leading-relaxed text-zinc-300 sm:text-sm">
                 Explore the full step-by-step creator journey from sign-up and
-                WhatsApp verification to coin withdrawals.
+                WhatsApp verification to points redemptions.
               </p>
             </div>
 
             <div className="relative z-10 mt-8">
               <Link
                 href="/how-it-works"
-                className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white transition-all hover:bg-blue-500 sm:text-sm"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-purple-500 via-violet-600 to-indigo-600 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-purple-600/25 transition-all hover:brightness-110 sm:text-sm"
               >
                 <span>View More</span>
                 <ArrowRight className="h-4 w-4" />
