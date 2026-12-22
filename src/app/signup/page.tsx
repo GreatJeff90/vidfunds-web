@@ -15,13 +15,115 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
-const countries = [
-  { name: "Nigeria", code: "NG", dial: "+234" },
-  { name: "Ghana", code: "GH", dial: "+233" },
-  { name: "Kenya", code: "KE", dial: "+254" },
-  { name: "South Africa", code: "ZA", dial: "+27" },
-  { name: "United Kingdom", code: "GB", dial: "+44" },
-  { name: "United States", code: "US", dial: "+1" },
+interface CountryOption {
+  name: string;
+  code: string;
+  dial: string;
+  regions: string[];
+}
+
+const countries: CountryOption[] = [
+  {
+    name: "Nigeria",
+    code: "NG",
+    dial: "+234",
+    regions: [
+      "Abia",
+      "Adamawa",
+      "Akwa Ibom",
+      "Anambra",
+      "Bauchi",
+      "Bayelsa",
+      "Benue",
+      "Borno",
+      "Cross River",
+      "Delta",
+      "Ebonyi",
+      "Edo",
+      "Ekiti",
+      "Enugu",
+      "FCT - Abuja",
+      "Gombe",
+      "Imo",
+      "Jigawa",
+      "Kaduna",
+      "Kano",
+      "Katsina",
+      "Kebbi",
+      "Kogi",
+      "Kwara",
+      "Lagos",
+      "Nasarawa",
+      "Niger",
+      "Ogun",
+      "Ondo",
+      "Osun",
+      "Oyo",
+      "Plateau",
+      "Rivers",
+      "Sokoto",
+      "Taraba",
+      "Yobe",
+      "Zamfara",
+    ],
+  },
+  {
+    name: "Ghana",
+    code: "GH",
+    dial: "+233",
+    regions: [
+      "Ahafo",
+      "Ashanti",
+      "Bono",
+      "Bono East",
+      "Central",
+      "Eastern",
+      "Greater Accra",
+      "North East",
+      "Northern",
+      "Oti",
+      "Savannah",
+      "Upper East",
+      "Upper West",
+      "Volta",
+      "Western",
+      "Western North",
+    ],
+  },
+  {
+    name: "Kenya",
+    code: "KE",
+    dial: "+254",
+    regions: ["Nairobi", "Mombasa", "Kisumu", "Nakuru", "Kiambu", "Uasin Gishu"],
+  },
+  {
+    name: "South Africa",
+    code: "ZA",
+    dial: "+27",
+    regions: [
+      "Eastern Cape",
+      "Free State",
+      "Gauteng",
+      "KwaZulu-Natal",
+      "Limpopo",
+      "Mpumalanga",
+      "Northern Cape",
+      "North West",
+      "Western Cape",
+    ],
+  },
+  {
+    name: "United Kingdom",
+    code: "GB",
+    dial: "+44",
+    regions: ["England", "Northern Ireland", "Scotland", "Wales"],
+  },
+  {
+    name: "United States",
+    code: "US",
+    dial: "+1",
+    regions: ["California", "Florida", "Georgia", "New York", "Texas"],
+  },
 ];
 
 export default function SignUpPage() {
@@ -30,7 +132,8 @@ export default function SignUpPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [country, setCountry] = useState("Nigeria");
-  const [whatsappNumber, setWhatsappNumber] = useState("+234");
+  const [region, setRegion] = useState("Anambra");
+  const [whatsappNumber, setWhatsappNumber] = useState("+234 ");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
@@ -40,16 +143,18 @@ export default function SignUpPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
+  const currentCountry =
+    countries.find((c) => c.name === country) ?? countries[0];
+
   const handleCountryChange = (selectedCountry: string) => {
     setCountry(selectedCountry);
     const match = countries.find((c) => c.name === selectedCountry);
-    if (
-      match &&
-      (!whatsappNumber ||
-        whatsappNumber === "+234" ||
-        whatsappNumber.startsWith("+"))
-    ) {
-      setWhatsappNumber(`${match.dial} `);
+    if (match) {
+      setRegion(match.regions[0] ?? "");
+      const stripped = whatsappNumber.trim();
+      if (!stripped || stripped.startsWith("+")) {
+        setWhatsappNumber(`${match.dial} `);
+      }
     }
   };
 
@@ -58,11 +163,25 @@ export default function SignUpPage() {
     setErrorMsg(null);
     setSuccessMsg(null);
 
+    const cleanFullName = fullName.trim();
+    const cleanEmail = email.trim().toLowerCase();
     const cleanUsername = username.trim().toLowerCase().replace(/^@/, "");
+    const cleanWhatsapp = whatsappNumber.trim();
+
+    if (cleanFullName.length < 2) {
+      setErrorMsg("Please enter your full name.");
+      return;
+    }
+
     if (!/^[a-z0-9_]{3,24}$/.test(cleanUsername)) {
       setErrorMsg(
         "Username must be 3–24 characters using lowercase letters, numbers, or underscores."
       );
+      return;
+    }
+
+    if (!region.trim()) {
+      setErrorMsg("Please select your state, province, or region of residence.");
       return;
     }
 
@@ -76,9 +195,9 @@ export default function SignUpPage() {
       return;
     }
 
-    if (!whatsappNumber.trim().startsWith("+")) {
+    if (!/^\+\d{1,4}[\s-]?\d{6,14}$/.test(cleanWhatsapp)) {
       setErrorMsg(
-        "Please include a country code on your WhatsApp number (e.g., +234...)."
+        "Please enter a valid WhatsApp number with international country code (e.g., +234 801 234 5678)."
       );
       return;
     }
@@ -94,17 +213,20 @@ export default function SignUpPage() {
 
     try {
       const supabase = createClient();
+
+      // Optional pre-check if you have a username-availability RPC; DB unique constraint remains authoritative.
       const { data, error } = await supabase.auth.signUp({
-        email: email.trim(),
+        email: cleanEmail,
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/dashboard`,
           data: {
             app: "vidfunds",
-            full_name: fullName.trim(),
+            full_name: cleanFullName,
             username: cleanUsername,
             country,
-            whatsapp_number: whatsappNumber.trim(),
+            region,
+            whatsapp_number: cleanWhatsapp,
             accepted_terms: acceptedTerms,
             accepted_privacy: acceptedPrivacy,
           },
@@ -113,7 +235,6 @@ export default function SignUpPage() {
 
       if (error) {
         setErrorMsg(error.message);
-        setLoading(false);
         return;
       }
 
@@ -122,12 +243,14 @@ export default function SignUpPage() {
         router.refresh();
       } else {
         setSuccessMsg(
-          "Account created! Check your email inbox to confirm your email address, then sign in to complete WhatsApp and social verification."
+          "Account created! Check your email inbox to confirm your address, then sign in to complete WhatsApp and social verification."
         );
       }
-    } catch {
+    } catch (err) {
       setErrorMsg(
-        "Unable to connect to Supabase. Check your .env.local credentials and try again."
+        err instanceof Error
+          ? err.message
+          : "Unable to connect to Supabase. Check your .env.local credentials and try again."
       );
     } finally {
       setLoading(false);
@@ -136,7 +259,7 @@ export default function SignUpPage() {
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-black px-4 py-14 text-white sm:px-6 lg:px-8">
-      {/* Ambient Corner Radial Glows (matches login page aesthetic) */}
+      {/* Ambient Corner Radial Glows */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-32 -top-32 h-[440px] w-[440px] rounded-full bg-purple-600/20 blur-[140px]"
@@ -164,7 +287,7 @@ export default function SignUpPage() {
         transition={{ duration: 0.45, ease: "easeOut" }}
         className="relative z-10 w-full max-w-[440px]"
       >
-        {/* Centered Rounded Square Brand Icon Badge */}
+        {/* Brand Icon */}
         <div className="flex justify-center">
           <Link
             href="/"
@@ -177,7 +300,7 @@ export default function SignUpPage() {
           </Link>
         </div>
 
-        {/* Centered Headline & Login Prompt */}
+        {/* Headline */}
         <div className="mt-6 text-center">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-[11px] font-semibold text-purple-300">
             <ShieldCheck className="h-3.5 w-3.5 text-purple-400" />
@@ -198,23 +321,29 @@ export default function SignUpPage() {
           </p>
         </div>
 
-        {/* Error & Success Alerts */}
+        {/* Alerts */}
         {errorMsg && (
-          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs font-medium text-red-300">
+          <div
+            role="alert"
+            className="mt-5 flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs font-medium text-red-300"
+          >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {successMsg && (
-          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs font-medium text-emerald-300">
+          <div
+            role="status"
+            className="mt-5 flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs font-medium text-emerald-300"
+          >
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
             <span>{successMsg}</span>
           </div>
         )}
 
-        {/* Borderless Dark Stacked Form */}
-        <form onSubmit={handleSignUp} className="mt-7 space-y-3">
+        {/* Form */}
+        <form onSubmit={handleSignUp} noValidate className="mt-7 space-y-3">
           {/* Full Name & Username */}
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
@@ -226,6 +355,7 @@ export default function SignUpPage() {
                 name="fullName"
                 type="text"
                 required
+                autoComplete="name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Full Name (e.g. John M. David)"
@@ -242,6 +372,7 @@ export default function SignUpPage() {
                 name="username"
                 type="text"
                 required
+                autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Username (e.g. johncreator)"
@@ -268,7 +399,7 @@ export default function SignUpPage() {
             />
           </div>
 
-          {/* Country & WhatsApp Phone Number */}
+          {/* Country & State/Province/Region */}
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor="country" className="sr-only">
@@ -294,20 +425,41 @@ export default function SignUpPage() {
             </div>
 
             <div>
-              <label htmlFor="whatsappNumber" className="sr-only">
-                WhatsApp Number (with Country Code)
+              <label htmlFor="region" className="sr-only">
+                State, Province, or Region of Residence
               </label>
-              <input
-                id="whatsappNumber"
-                name="whatsappNumber"
-                type="tel"
-                required
-                value={whatsappNumber}
-                onChange={(e) => setWhatsappNumber(e.target.value)}
-                placeholder="WhatsApp (+234 801 234 5678)"
-                className="w-full rounded-xl border border-zinc-800/90 bg-zinc-900/75 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none backdrop-blur-xs transition focus:border-purple-500/60 focus:bg-zinc-900 focus:ring-2 focus:ring-purple-500/20"
-              />
+              <select
+                id="region"
+                name="region"
+                value={region}
+                onChange={(e) => setRegion(e.target.value)}
+                className="w-full rounded-xl border border-zinc-800/90 bg-zinc-900/75 px-4 py-3 text-sm text-white outline-none backdrop-blur-xs transition focus:border-purple-500/60 focus:bg-zinc-900 focus:ring-2 focus:ring-purple-500/20"
+              >
+                {currentCountry.regions.map((r) => (
+                  <option key={r} value={r} className="bg-zinc-900 text-white">
+                    {r}
+                  </option>
+                ))}
+              </select>
             </div>
+          </div>
+
+          {/* WhatsApp Phone Number */}
+          <div>
+            <label htmlFor="whatsappNumber" className="sr-only">
+              WhatsApp Number with International Country Code
+            </label>
+            <input
+              id="whatsappNumber"
+              name="whatsappNumber"
+              type="tel"
+              required
+              autoComplete="tel"
+              value={whatsappNumber}
+              onChange={(e) => setWhatsappNumber(e.target.value)}
+              placeholder="WhatsApp number (+234 801 234 5678)"
+              className="w-full rounded-xl border border-zinc-800/90 bg-zinc-900/75 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none backdrop-blur-xs transition focus:border-purple-500/60 focus:bg-zinc-900 focus:ring-2 focus:ring-purple-500/20"
+            />
           </div>
 
           {/* Password & Confirm Password */}
@@ -330,7 +482,8 @@ export default function SignUpPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                aria-label="Toggle password visibility"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 transition-colors hover:text-zinc-300"
               >
                 {showPassword ? (
@@ -361,8 +514,12 @@ export default function SignUpPage() {
 
           {/* Legal Acceptances */}
           <div className="space-y-2.5 rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-3.5 text-left">
-            <label className="flex items-start gap-2.5 text-xs text-zinc-400">
+            <label
+              htmlFor="acceptedTerms"
+              className="flex items-start gap-2.5 text-xs text-zinc-400"
+            >
               <input
+                id="acceptedTerms"
                 type="checkbox"
                 checked={acceptedTerms}
                 onChange={(e) => setAcceptedTerms(e.target.checked)}
@@ -380,8 +537,12 @@ export default function SignUpPage() {
               </span>
             </label>
 
-            <label className="flex items-start gap-2.5 text-xs text-zinc-400">
+            <label
+              htmlFor="acceptedPrivacy"
+              className="flex items-start gap-2.5 text-xs text-zinc-400"
+            >
               <input
+                id="acceptedPrivacy"
                 type="checkbox"
                 checked={acceptedPrivacy}
                 onChange={(e) => setAcceptedPrivacy(e.target.checked)}
@@ -400,7 +561,7 @@ export default function SignUpPage() {
             </label>
           </div>
 
-          {/* High-Contrast White Submit Button (matches login page) */}
+          {/* Submit */}
           <button
             type="submit"
             disabled={loading}
@@ -410,14 +571,13 @@ export default function SignUpPage() {
           </button>
         </form>
 
-        {/* Subtle Horizontal Divider ("or") */}
+        {/* Divider */}
         <div className="my-5 flex items-center gap-3">
           <span className="h-px flex-1 bg-zinc-800/80" />
           <span className="text-[11px] font-medium text-zinc-500">or</span>
           <span className="h-px flex-1 bg-zinc-800/80" />
         </div>
 
-        {/* Secondary Sign In Action Button */}
         <Link
           href="/login"
           className="flex w-full items-center justify-center rounded-xl border border-zinc-800/90 bg-zinc-900/60 px-6 py-3 text-xs font-semibold text-zinc-200 transition-all hover:border-purple-500/40 hover:bg-zinc-900 hover:text-white sm:text-sm"
@@ -425,7 +585,6 @@ export default function SignUpPage() {
           Sign in to existing account
         </Link>
 
-        {/* Bottom Onboarding Note */}
         <p className="mt-6 text-center text-[11px] leading-relaxed text-zinc-500">
           Registration creates your private Member ID and VidFunds Points (VFP)
           balance. WhatsApp &amp; social verification follow before paid tasks
