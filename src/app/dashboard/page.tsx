@@ -29,6 +29,11 @@ function formatNgnReference(vfp: number) {
   }).format(vfp * VFP_TO_NGN_RATE);
 }
 
+function toSafeNumber(value: unknown) {
+  const parsed = Number(value ?? 0);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
 export const instant = false;
 
 export default async function DashboardPage() {
@@ -44,19 +49,30 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
-    .from("vf_profiles")
-    .select(
-      "member_id, full_name, username, country, whatsapp_number, account_status, whatsapp_verified, social_verified"
-    )
-    .eq("id", user.id)
-    .maybeSingle();
+  const [
+    { data: profile, error: profileError },
+    { data: balance, error: balanceError },
+  ] = await Promise.all([
+    supabase
+      .from("vf_profiles")
+      .select(
+        "member_id, full_name, username, country, whatsapp_number, account_status, whatsapp_verified, social_verified"
+      )
+      .eq("id", user.id)
+      .maybeSingle(),
+    supabase
+      .from("vf_points_balances")
+      .select("available_vfp, pending_vfp, lifetime_earned_vfp")
+      .eq("user_id", user.id)
+      .maybeSingle(),
+  ]);
 
-  const { data: balance } = await supabase
-    .from("vf_points_balances")
-    .select("available_vfp, pending_vfp, lifetime_earned_vfp")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  if (profileError) {
+    console.error("Dashboard profile fetch failed:", profileError.message);
+  }
+  if (balanceError) {
+    console.error("Dashboard balance fetch failed:", balanceError.message);
+  }
 
   const fullName =
     profile?.full_name ||
@@ -72,22 +88,28 @@ export default async function DashboardPage() {
     profile?.country ||
     (user.user_metadata?.country as string | undefined) ||
     "Nigeria";
+  const accountStatus = (profile?.account_status || "active").toLowerCase();
+  const isAccountRestricted =
+    accountStatus !== "active" && accountStatus !== "verified";
+
   const whatsappVerified = Boolean(profile?.whatsapp_verified);
   const socialVerified = Boolean(profile?.social_verified);
-  const readyToEarn = whatsappVerified && socialVerified;
+  const readyToEarn =
+    !isAccountRestricted && whatsappVerified && socialVerified;
 
-  const availableVfp = Number(balance?.available_vfp ?? 0);
-  const pendingVfp = Number(balance?.pending_vfp ?? 0);
-  const lifetimeEarnedVfp = Number(balance?.lifetime_earned_vfp ?? 0);
+  const availableVfp = toSafeNumber(balance?.available_vfp);
+  const pendingVfp = toSafeNumber(balance?.pending_vfp);
+  const lifetimeEarnedVfp = toSafeNumber(balance?.lifetime_earned_vfp);
 
- const initials = fullName
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((part: string) => part[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+  const initials =
+    fullName
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((part: string) => part[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase() || "VF";
 
   const checklist = [
     {
@@ -131,6 +153,10 @@ export default async function DashboardPage() {
   ];
 
   const completedSteps = checklist.filter((step) => step.done).length;
+  const progressDegrees = Math.min(
+    360,
+    Math.max(0, (completedSteps / checklist.length) * 360)
+  );
 
   const quickActions = [
     {
@@ -161,25 +187,31 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-7">
-      {/* TOP BAR: Greeting + Search Pill + Account Pill (mirrors reference header) */}
+      {/* TOP BAR */}
       <header className="flex flex-col justify-between gap-4 border-b border-zinc-900 pb-6 md:flex-row md:items-center">
         <div className="flex items-center gap-3.5">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-sm font-extrabold text-white shadow-lg shadow-purple-600/25">
             {initials}
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
                 Greetings, {fullName.split(" ")[0]}!
               </h1>
               <span
                 className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                  readyToEarn
-                    ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                    : "border border-amber-500/30 bg-amber-500/10 text-amber-300"
+                  isAccountRestricted
+                    ? "border border-red-500/30 bg-red-500/10 text-red-300"
+                    : readyToEarn
+                      ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                      : "border border-amber-500/30 bg-amber-500/10 text-amber-300"
                 }`}
               >
-                {readyToEarn ? "Verified" : "Pending"}
+                {isAccountRestricted
+                  ? accountStatus
+                  : readyToEarn
+                    ? "Verified"
+                    : "Pending"}
               </span>
             </div>
             <p className="text-xs text-zinc-400">
@@ -207,28 +239,60 @@ export default async function DashboardPage() {
         </div>
       </header>
 
-      {/* Verification Alert Banner when locked */}
-      {!readyToEarn && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs leading-relaxed text-amber-200 sm:text-sm">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+      {/* Account Restriction Banner */}
+      {isAccountRestricted && (
+        <div className="flex items-start gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-xs leading-relaxed text-red-200 sm:text-sm">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
           <div>
-            <p className="font-bold text-amber-100">
-              Task Access Locked (0.00 VFP)
+            <p className="font-bold text-red-100">
+              Account Status: {accountStatus}
             </p>
-            <p className="mt-0.5 text-amber-200/85">
-              Verify your WhatsApp number and at least one supported social
-              platform (TikTok, Instagram, YouTube, Facebook, or X) to unlock
-              paid tasks.
+            <p className="mt-0.5 text-red-200/85">
+              Task reservations and withdrawals are currently restricted. Contact
+              support via{" "}
+              <Link href="/help" className="underline hover:text-white">
+                Help &amp; Support
+              </Link>{" "}
+              for assistance.
             </p>
           </div>
         </div>
       )}
 
-      {/* MAIN SPLIT WORKSPACE GRID (Left 8 cols + Right 4 cols Statistics Panel) */}
+      {/* Verification Alert Banner when locked */}
+      {!isAccountRestricted && !readyToEarn && (
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs leading-relaxed text-amber-200 sm:flex-row sm:items-center sm:text-sm">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+            <div>
+              <p className="font-bold text-amber-100">
+                Task Access Locked ({availableVfp.toFixed(2)} VFP)
+              </p>
+              <p className="mt-0.5 text-amber-200/85">
+                Verify your WhatsApp number and at least one supported social
+                platform (TikTok, Instagram, YouTube, Facebook, or X) to unlock
+                paid tasks.
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href={!whatsappVerified ? "/dashboard/verify-whatsapp" : "/dashboard/socials"}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-400/20 px-4 py-2 text-xs font-bold text-amber-100 transition hover:bg-amber-400/30"
+          >
+            <span>
+              {!whatsappVerified ? "Verify WhatsApp" : "Connect Platforms"}
+            </span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      )}
+
+      {/* MAIN SPLIT WORKSPACE GRID */}
       <div className="grid gap-7 xl:grid-cols-12">
-        {/* LEFT COLUMN: Dual Balance Cards + Action Pills + Onboarding Checklist */}
+        {/* LEFT COLUMN */}
         <div className="space-y-7 xl:col-span-8">
-          {/* Dual Cards Row (mirrors Dark Card + Light/Accent Card in reference) */}
+          {/* Dual Cards Row */}
           <div>
             <div className="mb-3.5 flex items-center justify-between">
               <h2 className="text-sm font-bold tracking-wide text-zinc-300">
@@ -243,7 +307,7 @@ export default async function DashboardPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              {/* Left Primary Purple-Gradient Card: Available VFP */}
+              {/* Left Primary Card: Available VFP */}
               <div className="relative overflow-hidden rounded-3xl border border-purple-500/30 bg-gradient-to-br from-purple-900/70 via-zinc-900 to-indigo-950 p-6 text-white shadow-xl shadow-purple-950/30">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-purple-200">
@@ -274,7 +338,7 @@ export default async function DashboardPage() {
                 </div>
               </div>
 
-              {/* Right Secondary Dark Card: Pending & Lifetime VFP */}
+              {/* Right Secondary Card: Pending & Lifetime VFP */}
               <div className="flex flex-col justify-between rounded-3xl border border-zinc-800/90 bg-zinc-900/80 p-6 text-white">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-zinc-400">
@@ -304,7 +368,7 @@ export default async function DashboardPage() {
             </div>
           </div>
 
-          {/* 4 Quick Action Pills Row (mirrors Transfer / Utility / Taxes / Transport pills) */}
+          {/* 4 Quick Action Pills Row */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {quickActions.map((action) => {
               const Icon = action.icon;
@@ -333,7 +397,7 @@ export default async function DashboardPage() {
             })}
           </div>
 
-          {/* Onboarding Checklist Rows (mirrors Recent Sales list rows in reference) */}
+          {/* Onboarding Checklist Rows */}
           <div>
             <div className="mb-3.5 flex items-center justify-between">
               <h2 className="text-sm font-bold tracking-wide text-zinc-300">
@@ -403,7 +467,7 @@ export default async function DashboardPage() {
           </div>
         </div>
 
-        {/* RIGHT COLUMN: Statistics & Task Activity Summary (mirrors right Statistic panel in reference) */}
+        {/* RIGHT COLUMN */}
         <div className="space-y-6 xl:col-span-4">
           <div className="rounded-3xl border border-zinc-800/90 bg-zinc-900/60 p-6">
             <div className="flex items-center justify-between">
@@ -413,15 +477,13 @@ export default async function DashboardPage() {
               </span>
             </div>
 
-            {/* Donut Progress Ring (mirrors Statistic ring in reference) */}
+            {/* Donut Progress Ring */}
             <div className="my-6 flex justify-center">
               <div className="relative flex h-40 w-40 items-center justify-center rounded-full bg-zinc-950 p-3 shadow-inner">
                 <div
                   className="flex h-full w-full items-center justify-center rounded-full"
                   style={{
-                    background: `conic-gradient(#8b5cf6 ${
-                      (completedSteps / checklist.length) * 360
-                    }deg, #27272a 0deg)`,
+                    background: `conic-gradient(#8b5cf6 ${progressDegrees}deg, #27272a 0deg)`,
                   }}
                 >
                   <div className="flex h-28 w-28 flex-col items-center justify-center rounded-full bg-zinc-950 text-center">
@@ -439,7 +501,7 @@ export default async function DashboardPage() {
               </div>
             </div>
 
-            {/* Activity Metrics List (mirrors bottom-right icon rows in reference) */}
+            {/* Activity Metrics List */}
             <div className="space-y-3 border-t border-zinc-800/80 pt-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
@@ -511,7 +573,7 @@ export default async function DashboardPage() {
             </div>
           </div>
 
-          {/* Private Member ID Card (Section 7 & 13: private to owner only) */}
+          {/* Private Member ID Card */}
           <div className="rounded-3xl border border-zinc-800/90 bg-zinc-900/60 p-5">
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-white">
