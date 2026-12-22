@@ -29,8 +29,9 @@ export default function LoginPage() {
     raw: string
   ): Promise<string | null> => {
     const trimmed = raw.trim();
+    if (!trimmed) return null;
     if (trimmed.includes("@")) {
-      return trimmed;
+      return trimmed.toLowerCase();
     }
 
     const cleanUsername = trimmed.toLowerCase().replace(/^@/, "");
@@ -42,13 +43,19 @@ export default function LoginPage() {
       return null;
     }
 
-    return data as string;
+    return String(data).toLowerCase();
   };
 
   const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMsg(null);
     setInfoMsg(null);
+
+    if (!identifier.trim() || !password) {
+      setErrorMsg("Enter your email or username and password to sign in.");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -62,7 +69,6 @@ export default function LoginPage() {
         setErrorMsg(
           "No account matched that email or username. Please check your details or sign up."
         );
-        setLoading(false);
         return;
       }
 
@@ -73,16 +79,17 @@ export default function LoginPage() {
 
       if (error) {
         setErrorMsg(error.message);
-        setLoading(false);
         return;
       }
 
       router.push("/dashboard");
       router.refresh();
-    } catch {
-      setErrorMsg(
-        "Unable to connect to Supabase. Check your .env.local credentials and try again."
-      );
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Unable to connect to Supabase. Check your .env.local credentials and try again.";
+      setErrorMsg(message);
     } finally {
       setLoading(false);
     }
@@ -107,25 +114,29 @@ export default function LoginPage() {
         identifier
       );
 
-      if (!targetEmail) {
-        setErrorMsg("Could not find an account for that email or username.");
-        setResetLoading(false);
-        return;
-      }
-
-      const { error } = await supabase.auth.resetPasswordForEmail(targetEmail, {
-        redirectTo: `${window.location.origin}/login`,
-      });
-
-      if (error) {
-        setErrorMsg(error.message);
-      } else {
-        setInfoMsg(
-          `Password reset instructions have been sent to ${targetEmail}.`
+      if (targetEmail) {
+        const { error } = await supabase.auth.resetPasswordForEmail(
+          targetEmail,
+          {
+            redirectTo: `${window.location.origin}/reset-password`,
+          }
         );
+
+        if (error) {
+          setErrorMsg(error.message);
+          return;
+        }
       }
-    } catch {
-      setErrorMsg("Unable to send reset email right now.");
+
+      setInfoMsg(
+        "If an account matches that email or username, password reset instructions have been sent."
+      );
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Unable to send reset email right now.";
+      setErrorMsg(message);
     } finally {
       setResetLoading(false);
     }
@@ -133,7 +144,7 @@ export default function LoginPage() {
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-black px-4 py-12 text-white sm:px-6 lg:px-8">
-      {/* Ambient Corner Radial Glows (mirrors reference top-right & bottom-left soft light) */}
+      {/* Ambient Corner Radial Glows */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full bg-purple-600/20 blur-[140px]"
@@ -192,22 +203,27 @@ export default function LoginPage() {
 
         {/* Error & Info Alerts */}
         {errorMsg && (
-          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs font-medium text-red-300">
+          <div
+            role="alert"
+            className="mt-5 flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs font-medium text-red-300"
+          >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {infoMsg && (
-          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs font-medium text-emerald-300">
+          <div
+            role="status"
+            className="mt-5 flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs font-medium text-emerald-300"
+          >
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
             <span>{infoMsg}</span>
           </div>
         )}
 
         {/* Borderless Dark Stacked Form */}
-        <form onSubmit={handleLogin} className="mt-7 space-y-3">
-          {/* Email or Username Input */}
+        <form onSubmit={handleLogin} noValidate className="mt-7 space-y-3">
           <div>
             <label htmlFor="identifier" className="sr-only">
               Email or Username
@@ -225,7 +241,6 @@ export default function LoginPage() {
             />
           </div>
 
-          {/* Password Input */}
           <div className="relative">
             <label htmlFor="password" className="sr-only">
               Password
@@ -244,7 +259,8 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              aria-label="Toggle password visibility"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
               className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 transition-colors hover:text-zinc-300"
             >
               {showPassword ? (
@@ -255,7 +271,6 @@ export default function LoginPage() {
             </button>
           </div>
 
-          {/* High-Contrast White Pill Submit Button (matches reference image) */}
           <button
             type="submit"
             disabled={loading}
@@ -264,8 +279,7 @@ export default function LoginPage() {
             {loading ? "Signing in..." : "Sign in"}
           </button>
 
-          {/* Centered Forgot Password Action Link */}
-          <div className="pt-2 text-center">
+          <div className="flex items-center justify-center gap-4 pt-2 text-center">
             <button
               type="button"
               onClick={handleForgotPassword}
@@ -274,17 +288,22 @@ export default function LoginPage() {
             >
               {resetLoading ? "Sending reset link..." : "Forgot password?"}
             </button>
+            <span className="text-zinc-700">•</span>
+            <Link
+              href="/forgot-password"
+              className="text-xs font-medium text-zinc-400 transition-colors hover:text-purple-400"
+            >
+              Recovery page
+            </Link>
           </div>
         </form>
 
-        {/* Subtle Horizontal Divider ("or") */}
         <div className="my-6 flex items-center gap-3">
           <span className="h-px flex-1 bg-zinc-800/80" />
           <span className="text-[11px] font-medium text-zinc-500">or</span>
           <span className="h-px flex-1 bg-zinc-800/80" />
         </div>
 
-        {/* Secondary Create Account Action Button */}
         <Link
           href="/signup"
           className="flex w-full items-center justify-center rounded-xl border border-zinc-800/90 bg-zinc-900/60 px-6 py-3 text-xs font-semibold text-zinc-200 transition-all hover:border-purple-500/40 hover:bg-zinc-900 hover:text-white sm:text-sm"
@@ -292,7 +311,6 @@ export default function LoginPage() {
           Create a creator account
         </Link>
 
-        {/* Bottom Legal Acknowledgment */}
         <p className="mt-7 text-center text-[11px] leading-relaxed text-zinc-500">
           By signing in, you agree to VidFunds&apos;{" "}
           <Link

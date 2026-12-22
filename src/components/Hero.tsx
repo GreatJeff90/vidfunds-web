@@ -56,6 +56,39 @@ function XIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
   );
 }
 
+const platformBadges = [
+  {
+    name: "TikTok",
+    className: "bg-zinc-900 text-white",
+    Icon: TikTokIcon,
+    iconClass: "h-3.5 w-3.5",
+  },
+  {
+    name: "Instagram",
+    className: "bg-gradient-to-br from-pink-500 via-purple-500 to-amber-500 text-white",
+    Icon: InstagramIcon,
+    iconClass: "h-3.5 w-3.5",
+  },
+  {
+    name: "YouTube",
+    className: "bg-red-600 text-white",
+    Icon: YouTubeIcon,
+    iconClass: "h-3.5 w-3.5",
+  },
+  {
+    name: "Facebook",
+    className: "bg-blue-600 text-white",
+    Icon: FacebookIcon,
+    iconClass: "h-3.5 w-3.5",
+  },
+  {
+    name: "X",
+    className: "bg-zinc-950 text-white",
+    Icon: XIcon,
+    iconClass: "h-3 w-3",
+  },
+];
+
 export default function Hero() {
   return (
     <section className="relative overflow-hidden bg-black pb-0 pt-12 sm:pt-16 lg:pt-20">
@@ -63,7 +96,7 @@ export default function Hero() {
       <div className="pointer-events-none absolute left-1/2 top-44 z-0 h-[440px] w-[680px] -translate-x-1/2 rounded-full bg-purple-600/20 blur-[140px]" />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* TOP CENTERED BLOCK (Mirrors Reference Image Layout) */}
+        {/* TOP CENTERED BLOCK */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
@@ -73,45 +106,22 @@ export default function Hero() {
           {/* Platform Logos + 5 Platforms Proof Pill */}
           <div className="inline-flex items-center gap-3 rounded-full border border-zinc-800/90 bg-zinc-950/90 px-3.5 py-1.5 shadow-lg">
             <div className="flex -space-x-2">
-              <span
-                title="TikTok"
-                aria-label="TikTok"
-                className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-zinc-900 text-white"
-              >
-                <TikTokIcon className="h-3.5 w-3.5" />
-              </span>
-              <span
-                title="Instagram"
-                aria-label="Instagram"
-                className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-gradient-to-br from-pink-500 via-purple-500 to-amber-500 text-white"
-              >
-                <InstagramIcon className="h-3.5 w-3.5" />
-              </span>
-              <span
-                title="YouTube"
-                aria-label="YouTube"
-                className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-red-600 text-white"
-              >
-                <YouTubeIcon className="h-3.5 w-3.5" />
-              </span>
-              <span
-                title="Facebook"
-                aria-label="Facebook"
-                className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-blue-600 text-white"
-              >
-                <FacebookIcon className="h-3.5 w-3.5" />
-              </span>
-              <span
-                title="X"
-                aria-label="X"
-                className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-zinc-950 text-white"
-              >
-                <XIcon className="h-3 w-3" />
-              </span>
+              {platformBadges.map(({ name, className, Icon, iconClass }) => (
+                <span
+                  key={name}
+                  title={name}
+                  className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-black ${className}`}
+                >
+                  <Icon className={iconClass} />
+                  <span className="sr-only">{name}</span>
+                </span>
+              ))}
             </div>
             <div className="text-left leading-tight">
               <p className="text-xs font-extrabold text-white">5 Platforms</p>
-              <p className="text-[10px] text-zinc-400">Global Creators</p>
+              <p className="text-[10px] text-zinc-400">
+                Nigeria &amp; Approved Countries
+              </p>
             </div>
           </div>
 
@@ -127,17 +137,18 @@ export default function Hero() {
             </span>
           </h1>
 
-          {/* Subtitle from Specification */}
+          {/* Subtitle aligned with Specification */}
           <p className="mt-5 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-            Welcome to VidFunds, a global platform where video creators discover
-            creative opportunities, complete approved assignments, and earn{" "}
+            VidFunds connects registered and verified creators with funded
+            original and reaction video campaigns. Publish on eligible social
+            accounts and earn{" "}
             <span className="font-semibold text-zinc-200">
               VidFunds Points (1 VFP = ₦50)
             </span>{" "}
-            for approved work.
+            after approval.
           </p>
 
-          {/* Dual CTA Row (Solid Pill + Browse Pill) */}
+          {/* Dual CTA Row */}
           <div className="mt-8 flex w-full max-w-md flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
               href="/signup"
@@ -157,16 +168,15 @@ export default function Hero() {
           </div>
         </motion.div>
 
-        {/* BOTTOM CENTERED VISUAL SHOWCASE: Left Stacked Pills + Center hero.png + Right Tilted Cards */}
+        {/* BOTTOM CENTERED VISUAL SHOWCASE */}
         <div className="relative mx-auto mt-12 grid max-w-6xl items-center gap-8 lg:mt-14 lg:grid-cols-12 lg:gap-4">
-          {/* LEFT STACKED FEATURE PILLS (5-tier vertical stack matching reference) */}
+          {/* LEFT STACKED FEATURE PILLS */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.15 }}
             className="flex flex-col items-center space-y-2.5 pb-6 lg:col-span-4 lg:items-end lg:pb-16"
           >
-            {/* Faded Top Pill */}
             <div className="flex w-60 items-center gap-3 rounded-full border border-zinc-900 bg-zinc-950/40 px-4 py-2 opacity-45">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-900 text-zinc-400">
                 <CheckCircle2 className="h-3.5 w-3.5" />
@@ -176,17 +186,15 @@ export default function Hero() {
               </span>
             </div>
 
-            {/* Semi-faded Second Pill */}
             <div className="flex w-64 items-center gap-3 rounded-full border border-zinc-800/80 bg-zinc-950/75 px-4 py-2.5 opacity-75">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-500/15 text-purple-400">
                 <Clock className="h-4 w-4" />
               </span>
               <span className="text-xs font-medium text-zinc-300">
-                2-Hour Video Task Slots
+                2-Hour Default Task Slots
               </span>
             </div>
 
-            {/* Active Highlighted Center Pill (Purple Gradient Accent) */}
             <div className="flex w-72 items-center gap-3.5 rounded-full border border-purple-500/40 bg-zinc-900 px-4 py-3 shadow-xl shadow-purple-950/30">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-white shadow-md shadow-purple-500/30">
                 <ShieldCheck className="h-4 w-4" />
@@ -196,12 +204,11 @@ export default function Hero() {
                   100% Funded Campaigns
                 </p>
                 <p className="text-[11px] text-purple-300">
-                  Protected VFP creator budgets
+                  5-slot rolling reservations &amp; VFP ledger
                 </p>
               </div>
             </div>
 
-            {/* Semi-faded Fourth Pill */}
             <div className="flex w-64 items-center gap-3 rounded-full border border-zinc-800/80 bg-zinc-950/75 px-4 py-2.5 opacity-75">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-500/15 text-indigo-400">
                 <Sparkles className="h-4 w-4" />
@@ -211,13 +218,12 @@ export default function Hero() {
               </span>
             </div>
 
-            {/* Faded Bottom Pill */}
             <div className="flex w-60 items-center gap-3 rounded-full border border-zinc-900 bg-zinc-950/40 px-4 py-2 opacity-45">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-900 text-zinc-400">
                 <Coins className="h-3.5 w-3.5" />
               </span>
               <span className="text-xs font-medium text-zinc-400">
-                Global Currency Payouts
+                Fixed-Tier VFP Payouts
               </span>
             </div>
           </motion.div>
@@ -231,17 +237,16 @@ export default function Hero() {
           >
             <Image
               src="/hero.png"
-              alt="VidFunds creator dashboard showing 100.00 VFP available points and approved video tasks"
+              alt="VidFunds creator dashboard showing available VFP balance and approved video tasks"
               width={560}
               height={960}
               priority
               className="h-auto w-full max-w-[360px] object-contain object-bottom drop-shadow-[0_20px_50px_rgba(139,92,246,0.22)] select-none"
             />
-            {/* Smooth bottom fade into the black section edge */}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black via-black/70 to-transparent" />
           </motion.div>
 
-          {/* RIGHT TILTED STAT CARDS (Mirrors the two stacked tilted cards on the right of reference) */}
+          {/* RIGHT TILTED STAT CARDS */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -261,11 +266,11 @@ export default function Hero() {
                   <Coins className="h-3.5 w-3.5" />
                 </span>
                 <div className="flex gap-1.5 text-[10px] font-semibold text-zinc-400">
-                  <span>0.1 VFP</span>
+                  <span>0.10 VFP</span>
                   <span>•</span>
                   <span className="text-purple-400">100 VFP</span>
                   <span>•</span>
-                  <span>1,000 VFP</span>
+                  <span>300+ VFP</span>
                 </div>
               </div>
             </div>

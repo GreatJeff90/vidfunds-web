@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { cacheLife } from "next/cache";
 import { ArrowUpRight, Play, ShieldCheck } from "lucide-react";
+import CopyrightYear from "@/components/CopyrightYear";
 
 const platformLinks = [
   { label: "Home", href: "/" },
@@ -25,12 +25,6 @@ const legalAndSupportLinks = [
   { label: "Terms and Conditions", href: "/terms" },
   { label: "Privacy Policy", href: "/privacy" },
 ];
-
-async function CopyrightYear() {
-  "use cache";
-  cacheLife("days");
-  return <>{new Date().getFullYear()}</>;
-}
 
 export default function Footer() {
   return (

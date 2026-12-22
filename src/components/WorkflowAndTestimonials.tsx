@@ -6,11 +6,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
+  BookmarkCheck,
+  CheckCircle2,
   Coins,
   Link2,
   Search,
   Send,
   ShieldCheck,
+  Upload,
   UserPlus,
   Video,
   Wallet,
@@ -20,31 +23,31 @@ const workflowSteps = [
   { step: "01", title: "Register", icon: UserPlus },
   { step: "02", title: "Verify Account", icon: ShieldCheck },
   { step: "03", title: "Connect Socials", icon: Link2 },
-  { step: "04", title: "Find Tasks", icon: Search },
-  { step: "05", title: "Create Videos", icon: Video },
-  { step: "06", title: "Submit Work", icon: Send },
-  { step: "07", title: "Earn Points", icon: Coins },
-  { step: "08", title: "Redeem Rewards", icon: Wallet },
+  { step: "04", title: "Find & Grab Task", icon: Search },
+  { step: "05", title: "Create & Publish", icon: Video },
+  { step: "06", title: "Submit Link", icon: Send },
+  { step: "07", title: "Get Approved", icon: CheckCircle2 },
+  { step: "08", title: "Earn & Redeem VFP", icon: Wallet },
 ];
 
 const testimonials = [
   {
     quote:
-      "Overall, VidFunds has made monetizing my short-form reaction videos straightforward. Having a clear 1 VFP = ₦50 reference rate and seeing my approved tasks move directly into my wallet gives me real confidence.",
+      "VidFunds has made organizing my short-form reaction videos straightforward. Having a clear 1 VFP = ₦50 reference rate and seeing approved tasks move into my wallet gives me real clarity.",
     name: "Chidinma Okafor",
     username: "@chidinmacreates",
     role: "TikTok & Instagram Creator • Nigeria",
   },
   {
     quote:
-      "The 2-hour reservation timer keeps task slots fair so campaigns don't get hoarded. Once my YouTube and X profiles were verified, grabbing assignments and tracking pending reviews became part of my daily routine.",
+      "The 2-hour reservation timer keeps task slots fair so active campaigns don't sit locked up. Once my YouTube and X profiles were verified, grabbing assignments and tracking reviews fit right into my workflow.",
     name: "David Mensah",
     username: "@davidmensah_yt",
-    role: "YouTube & X Creator • Ghana",
+    role: "YouTube & X Creator • Approved Market",
   },
   {
     quote:
-      "I appreciate that VidFunds never asks for social media passwords and tracks every point in a transparent ledger. Knowing exactly what each video pays before I hit record helps me plan my content schedule.",
+      "I appreciate that VidFunds never asks for social media passwords and keeps every point in an auditable ledger. Knowing the task requirements upfront helps me plan my content.",
     name: "Amina Bello",
     username: "@aminabello_ng",
     role: "Original Video Creator • Nigeria",
@@ -69,12 +72,15 @@ export default function WorkflowAndTestimonials() {
   const current = testimonials[activeIndex];
 
   return (
-    <section className="relative overflow-hidden bg-black py-20 lg:py-28">
+    <section
+      aria-label="Creator workflow and stories"
+      className="relative overflow-hidden bg-black py-20 lg:py-28"
+    >
       {/* Subtle Ambient Purple Glow */}
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-[480px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-purple-600/10 blur-[160px]" />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* TOP BLOCK: 8-Step Workflow Grid */}
+        {/* TOP BLOCK: Workflow Grid */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -83,15 +89,16 @@ export default function WorkflowAndTestimonials() {
           className="text-center"
         >
           <h2 className="mx-auto max-w-xl text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
-            8 simple steps from sign-up to{" "}
+            From sign-up to{" "}
             <span className="bg-gradient-to-r from-purple-400 via-violet-400 to-indigo-400 bg-clip-text text-transparent">
               VidFunds
             </span>{" "}
-            payout
+            rewards
           </h2>
-          <p className="mx-auto mt-3 max-w-lg text-xs leading-relaxed text-zinc-400 sm:text-sm">
-            Create original or reaction videos across TikTok, Instagram,
-            YouTube, Facebook, and X and earn VFP for approved work.
+          <p className="mx-auto mt-3 max-w-2xl text-xs leading-relaxed text-zinc-400 sm:text-sm">
+            Register → Verify Account → Connect Social Media → Find Video Tasks →
+            Grab Task → Create &amp; Publish Video → Submit Link → Receive
+            Approval → Earn VFP → Withdraw.
           </p>
 
           <div className="mt-12 grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-4">
@@ -148,7 +155,7 @@ export default function WorkflowAndTestimonials() {
                 <div className="pointer-events-none absolute inset-0 m-auto h-56 w-56 rounded-full bg-purple-600/20 blur-3xl" />
                 <Image
                   src="/verified.png"
-                  alt="Verified VidFunds creator profile showing 100.00 VFP balance and approved video tasks"
+                  alt="Verified VidFunds creator profile showing VFP balance and approved video tasks"
                   width={480}
                   height={720}
                   className="relative z-10 h-auto w-60 select-none object-contain drop-shadow-[0_24px_48px_rgba(139,92,246,0.28)] sm:w-68 lg:-my-20 lg:w-72"
@@ -156,7 +163,7 @@ export default function WorkflowAndTestimonials() {
               </motion.div>
 
               {/* Right Quote + Author + Prev/Next Buttons */}
-              <div className="flex flex-col justify-between lg:col-span-7">
+              <div className="flex flex-col justify-between lg:col-span-7" aria-live="polite">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={current.username}
@@ -184,8 +191,11 @@ export default function WorkflowAndTestimonials() {
                         </p>
                       </div>
 
-                      {/* Circular Prev / Next Arrow Buttons */}
+                      {/* Circular Prev / Next Arrow Buttons + Step Indicator */}
                       <div className="flex items-center gap-3">
+                        <span className="text-xs font-medium text-zinc-500">
+                          {activeIndex + 1} / {testimonials.length}
+                        </span>
                         <button
                           type="button"
                           onClick={handlePrev}
