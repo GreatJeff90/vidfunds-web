@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   CheckCircle2,
   Clock,
@@ -9,10 +10,95 @@ import {
   ShieldCheck,
   User,
 } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
 
-export default function ProfilePage() {
+type ProfileRow = {
+  id: string;
+  member_id: string | null;
+  email: string | null;
+  full_name: string | null;
+  username: string | null;
+  country: string | null;
+  region: string | null;
+  whatsapp_number: string | null;
+  account_status: string | null;
+  whatsapp_verified: boolean | null;
+  social_verified: boolean | null;
+  created_at: string | null;
+};
+
+type BalanceRow = {
+  lifetime_earned_vfp: number | string | null;
+};
+
+function getInitials(name: string | null | undefined, username: string | null | undefined) {
+  const source = (name || username || "VF").trim();
+  const parts = source.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  }
+  return source.slice(0, 2).toUpperCase();
+}
+
+function formatVfp(value: number | string | null | undefined) {
+  const num = typeof value === "string" ? Number(value) : value;
+  if (typeof num !== "number" || Number.isNaN(num)) return "0.00";
+  return num.toFixed(2);
+}
+
+export default async function ProfilePage() {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    redirect("/login");
+  }
+
+  const [{ data: profileData }, { data: balanceData }] = await Promise.all([
+    supabase
+      .from("vf_profiles")
+      .select(
+        "id, member_id, email, full_name, username, country, region, whatsapp_number, account_status, whatsapp_verified, social_verified, created_at"
+      )
+      .eq("id", user.id)
+      .maybeSingle<ProfileRow>(),
+    supabase
+      .from("vf_points_balances")
+      .select("lifetime_earned_vfp")
+      .eq("user_id", user.id)
+      .maybeSingle<BalanceRow>(),
+  ]);
+
+  const fullName = profileData?.full_name || "VidFunds Creator";
+  const username = profileData?.username || "creator";
+  const country = profileData?.country || "Nigeria";
+  const region = profileData?.region;
+  const locationLabel = region ? `${country} • ${region}` : country;
+  const email = profileData?.email || user.email || "Private to account owner";
+  const whatsappNumber = profileData?.whatsapp_number || "Not added yet";
+  const memberId = profileData?.member_id || "Pending assignment";
+  const whatsappVerified = Boolean(profileData?.whatsapp_verified);
+  const socialVerified = Boolean(profileData?.social_verified);
+  const accountStatus = profileData?.account_status || "active";
+  const lifetimeEarnedVfp = formatVfp(balanceData?.lifetime_earned_vfp);
+
+  const infoItems = [
+    { label: "Full Name", value: fullName, icon: User },
+    { label: "Email Address", value: email, icon: Mail },
+    { label: "Country / Region", value: region ? `${country}, ${region}` : country, icon: Globe },
+    {
+      label: "WhatsApp Number",
+      value: whatsappVerified ? `${whatsappNumber} (Verified)` : whatsappNumber,
+      icon: MessageSquareCheck,
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <header className="flex flex-col justify-between gap-3 border-b border-zinc-900 pb-5 sm:flex-row sm:items-center">
@@ -36,29 +122,38 @@ export default function ProfilePage() {
         <section className="space-y-5 rounded-3xl border border-zinc-800/90 bg-zinc-900/60 p-6 lg:col-span-8">
           <div className="flex items-center gap-4">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-xl font-extrabold text-white shadow-lg shadow-purple-600/25">
-              VF
+              {getInitials(fullName, username)}
             </div>
             <div>
-              <h2 className="text-lg font-bold text-white">Creator Name</h2>
-              <p className="text-xs text-zinc-400">@username • Nigeria</p>
+              <h2 className="text-lg font-bold text-white">{fullName}</h2>
+              <p className="text-xs text-zinc-400">
+                @{username} • {locationLabel}
+              </p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-bold text-amber-300">
-                  <Clock className="h-3 w-3" /> WhatsApp Pending
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] font-bold text-zinc-300">
-                  <ShieldCheck className="h-3 w-3" /> Socials Not Verified
-                </span>
+                {whatsappVerified ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                    <CheckCircle2 className="h-3 w-3" /> WhatsApp Verified
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-bold text-amber-300">
+                    <Clock className="h-3 w-3" /> WhatsApp Pending
+                  </span>
+                )}
+                {socialVerified ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                    <CheckCircle2 className="h-3 w-3" /> Socials Verified
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] font-bold text-zinc-300">
+                    <ShieldCheck className="h-3 w-3" /> Socials Not Verified
+                  </span>
+                )}
               </div>
             </div>
           </div>
 
           <div className="grid gap-3 border-t border-zinc-800/80 pt-5 sm:grid-cols-2">
-            {[
-              { label: "Full Name", value: "Populates from vf_profiles", icon: User },
-              { label: "Email Address", value: "Private to account owner", icon: Mail },
-              { label: "Country / Region", value: "Nigeria", icon: Globe },
-              { label: "WhatsApp Number", value: "Pending verification", icon: MessageSquareCheck },
-            ].map((item) => {
+            {infoItems.map((item) => {
               const Icon = item.icon;
               return (
                 <div
@@ -69,7 +164,7 @@ export default function ProfilePage() {
                     <Icon className="h-3.5 w-3.5 text-purple-400" />
                     <span>{item.label}</span>
                   </div>
-                  <p className="mt-1.5 text-sm font-semibold text-zinc-200">
+                  <p className="mt-1.5 break-all text-sm font-semibold text-zinc-200">
                     {item.value}
                   </p>
                 </div>
@@ -92,7 +187,7 @@ export default function ProfilePage() {
           </div>
 
           <div className="rounded-2xl border border-zinc-800 bg-zinc-950 px-4 py-3 font-mono text-sm font-bold text-purple-300">
-            VF-00000000
+            {memberId}
           </div>
 
           <div className="space-y-2 border-t border-zinc-800/80 pt-4 text-xs text-zinc-400">
@@ -102,12 +197,12 @@ export default function ProfilePage() {
             </div>
             <div className="flex items-center justify-between">
               <span>Lifetime Earned</span>
-              <span className="font-bold text-purple-300">0.00 VFP</span>
+              <span className="font-bold text-purple-300">{lifetimeEarnedVfp} VFP</span>
             </div>
             <div className="flex items-center justify-between">
               <span>Account Status</span>
-              <span className="inline-flex items-center gap-1 font-bold text-emerald-400">
-                <CheckCircle2 className="h-3.5 w-3.5" /> Active
+              <span className="inline-flex items-center gap-1 font-bold capitalize text-emerald-400">
+                <CheckCircle2 className="h-3.5 w-3.5" /> {accountStatus}
               </span>
             </div>
           </div>
