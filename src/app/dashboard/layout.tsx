@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -40,7 +40,7 @@ const navSections = [
         href: "/dashboard/verify-whatsapp",
         icon: MessageSquareCheck,
       },
-      { label: "My Platforms (5)", href: "/dashboard/socials", icon: Link2 },
+      { label: "My Platforms (5)", href: "/dashboard/platforms", icon: Link2 },
     ],
   },
   {
@@ -189,7 +189,15 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
       {/* Main Workspace Container (extra bottom padding on mobile for bottom nav) */}
       <main className="flex-1 bg-zinc-950/90 px-4 pb-28 pt-6 sm:px-6 lg:rounded-[32px] lg:border lg:border-zinc-800/80 lg:p-8">
-        {children}
+        <Suspense
+          fallback={
+            <div className="flex min-h-[240px] items-center justify-center text-sm text-purple-200/70">
+              Loading...
+            </div>
+          }
+        >
+          {children}
+        </Suspense>
       </main>
 
       {/* Mobile "3 Dots" Pop-up Menu Backdrop & Grid Sheet */}
