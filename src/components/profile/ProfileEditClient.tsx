@@ -23,6 +23,7 @@ export interface ProfileEditData {
   whatsappVerified: boolean;
   socialVerified: boolean;
   accountStatus: string;
+  level: number;
 }
 
 export default function ProfileEditClient({
@@ -90,10 +91,15 @@ export default function ProfileEditClient({
           </div>
         </div>
 
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-purple-400/30 bg-purple-950/70 px-3 py-1 text-[11px] font-bold uppercase text-purple-200">
-          <ShieldCheck className="h-3.5 w-3.5 text-purple-300" />
-          {profile.accountStatus}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-fuchsia-400/30 bg-fuchsia-950/60 px-3 py-1 text-[11px] font-bold uppercase text-fuchsia-200">
+            Level {profile.level}
+          </span>
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-purple-400/30 bg-purple-950/70 px-3 py-1 text-[11px] font-bold uppercase text-purple-200">
+            <ShieldCheck className="h-3.5 w-3.5 text-purple-300" />
+            {profile.accountStatus}
+          </span>
+        </div>
       </header>
 
       {feedback && (

@@ -18,7 +18,7 @@ export default async function ProfilePage() {
     supabase
       .from("vf_profiles")
       .select(
-        "member_id, full_name, username, country, whatsapp_number, whatsapp_verified, social_verified, account_status"
+        "member_id, full_name, username, country, whatsapp_number, whatsapp_verified, social_verified, account_status, level"
       )
       .eq("id", user.id)
       .maybeSingle(),
@@ -56,6 +56,7 @@ export default async function ProfilePage() {
         socialVerified:
           Boolean(profile?.social_verified) || (verifiedSocialCount ?? 0) > 0,
         accountStatus: profile?.account_status || "active",
+        level: Number(profile?.level ?? 1),
       }}
     />
   );
