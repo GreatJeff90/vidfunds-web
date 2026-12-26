@@ -35,7 +35,7 @@ export default function Navbar() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname?.startsWith(href);
+    href === "/" ? pathname === "/" : Boolean(pathname?.startsWith(href));
 
   const isMoreActive = moreLinks.some((item) => isActive(item.href));
 
@@ -211,7 +211,7 @@ export default function Navbar() {
                 {item.label}
               </Link>
             ))}
-          </div>~
+          </div>
 
           <div className="mt-4 flex items-center gap-3 border-t border-zinc-900 pt-4">
             <Link

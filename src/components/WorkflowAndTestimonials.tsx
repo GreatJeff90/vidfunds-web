@@ -1,223 +1,323 @@
-"use client";
-
-import { useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
 import {
-  ArrowLeft,
   ArrowRight,
-  BookmarkCheck,
+  BarChart3,
   CheckCircle2,
+  Clapperboard,
   Coins,
-  Link2,
-  Search,
-  Send,
+  Crown,
+  MessageSquare,
+  Play,
   ShieldCheck,
-  Upload,
   UserPlus,
   Video,
-  Wallet,
 } from "lucide-react";
 
-const workflowSteps = [
-  { step: "01", title: "Register", icon: UserPlus },
-  { step: "02", title: "Verify Account", icon: ShieldCheck },
-  { step: "03", title: "Connect Socials", icon: Link2 },
-  { step: "04", title: "Find & Grab Task", icon: Search },
-  { step: "05", title: "Create & Publish", icon: Video },
-  { step: "06", title: "Submit Link", icon: Send },
-  { step: "07", title: "Get Approved", icon: CheckCircle2 },
-  { step: "08", title: "Earn & Redeem VFP", icon: Wallet },
+const steps = [
+  {
+    title: "1. Register & Verify",
+    description:
+      "Create your account and complete WhatsApp and social media verification.",
+    icon: UserPlus,
+  },
+  {
+    title: "2. Find Campaigns",
+    description:
+      "Browse original and reaction video tasks that fit you.",
+    icon: Play,
+  },
+  {
+    title: "3. Create & Submit",
+    description:
+      "Make your video, publish on an approved platform and submit the link.",
+    icon: Video,
+  },
+  {
+    title: "4. Earn VFP",
+    description:
+      "Get VidFunds Points after review and approval.",
+    icon: Coins,
+  },
 ];
 
-const testimonials = [
-  {
-    quote:
-      "VidFunds has made organizing my short-form reaction videos straightforward. Having a clear 1 VFP = ₦50 reference rate and seeing approved tasks move into my wallet gives me real clarity.",
-    name: "Chidinma Okafor",
-    username: "@chidinmacreates",
-    role: "TikTok & Instagram Creator • Nigeria",
-  },
-  {
-    quote:
-      "The 2-hour reservation timer keeps task slots fair so active campaigns don't sit locked up. Once my YouTube and X profiles were verified, grabbing assignments and tracking reviews fit right into my workflow.",
-    name: "David Mensah",
-    username: "@davidmensah_yt",
-    role: "YouTube & X Creator • Approved Market",
-  },
-  {
-    quote:
-      "I appreciate that VidFunds never asks for social media passwords and keeps every point in an auditable ledger. Knowing the task requirements upfront helps me plan my content.",
-    name: "Amina Bello",
-    username: "@aminabello_ng",
-    role: "Original Video Creator • Nigeria",
-  },
+const creatorLevels = [
+  { level: "Lv.1", reward: "0.8 VFP", highlight: false },
+  { level: "Lv.2", reward: "1.6 VFP", highlight: false },
+  { level: "Lv.3", reward: "3.4 VFP", highlight: false },
+  { level: "Lv.4", reward: "4.96 VFP", highlight: false },
+  { level: "Lv.5", reward: "8 VFP", highlight: false },
+  { level: "Lv.6", reward: "16 VFP", highlight: true },
 ];
+
+const trustItems = [
+  "WhatsApp verification (required)",
+  "Social media account verification",
+  "Manual & automated video review",
+  "Secure wallet and withdrawals",
+  "Report impersonation & fake accounts",
+];
+
+function LevelBadgeIcon({ highlight }: { highlight: boolean }) {
+  if (highlight) {
+    return <Crown className="h-4 w-4 text-amber-300" />;
+  }
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4 text-purple-200" aria-hidden="true">
+      <path d="M3 18h18v2H3v-2Zm0-11 5.2 4.5L12 5l3.8 6.5L21 7l-1.5 9h-15L3 7Z" />
+    </svg>
+  );
+}
 
 export default function WorkflowAndTestimonials() {
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  const handlePrev = () => {
-    setActiveIndex((prev) =>
-      prev === 0 ? testimonials.length - 1 : prev - 1
-    );
-  };
-
-  const handleNext = () => {
-    setActiveIndex((prev) =>
-      prev === testimonials.length - 1 ? 0 : prev + 1
-    );
-  };
-
-  const current = testimonials[activeIndex];
-
   return (
     <section
-      aria-label="Creator workflow and stories"
-      className="relative overflow-hidden bg-black py-20 lg:py-28"
+      id="how-it-works"
+      className="bg-[#07020f] py-8 text-white sm:py-10"
     >
-      {/* Subtle Ambient Purple Glow */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[480px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-purple-600/10 blur-[160px]" />
-
-      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* TOP BLOCK: Workflow Grid */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.45 }}
-          className="text-center"
-        >
-          <h2 className="mx-auto max-w-xl text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
-            From sign-up to{" "}
-            <span className="bg-gradient-to-r from-purple-400 via-violet-400 to-indigo-400 bg-clip-text text-transparent">
-              VidFunds
-            </span>{" "}
-            rewards
-          </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-xs leading-relaxed text-zinc-400 sm:text-sm">
-            Register → Verify Account → Connect Social Media → Find Video Tasks →
-            Grab Task → Create &amp; Publish Video → Submit Link → Receive
-            Approval → Earn VFP → Withdraw.
-          </p>
-
-          <div className="mt-12 grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-4">
-            {workflowSteps.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.step}
-                  className="group flex items-center justify-center gap-3 rounded-2xl border border-zinc-800/80 bg-zinc-950/90 px-4 py-6 transition-all hover:border-purple-500/40 hover:bg-zinc-900/80"
-                >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500/15 to-indigo-600/15 text-purple-400 transition-all group-hover:from-purple-500 group-hover:via-violet-600 group-hover:to-indigo-600 group-hover:text-white group-hover:shadow-lg group-hover:shadow-purple-500/25">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <div className="text-left">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-purple-400">
-                      Step {item.step}
-                    </span>
-                    <span className="text-sm font-bold text-zinc-200 group-hover:text-white">
-                      {item.title}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
+      <div className="mx-auto max-w-7xl space-y-5 px-4 sm:px-6 lg:px-8">
+        {/* 1. HOW IT WORKS — 4 STEPS */}
+        <div className="rounded-[26px] border border-purple-500/25 bg-gradient-to-b from-[#16072f] via-[#0d031d] to-[#090214] p-5 shadow-[0_0_60px_rgba(124,58,237,0.12)] sm:p-7">
+          <div className="text-center">
+            <span className="inline-flex items-center rounded-full border border-purple-400/35 bg-purple-950/80 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-purple-200">
+              How It Works
+            </span>
+            <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+              Start Earning in 4 Easy Steps
+            </h2>
           </div>
-        </motion.div>
 
-        {/* BOTTOM BLOCK: Creator Testimonial Split Card */}
-        <div className="mt-24 lg:mt-32">
-          {/* Headline aligned above right content on desktop */}
-          <div className="grid lg:grid-cols-12">
-            <div className="lg:col-span-5" />
-            <div className="lg:col-span-7">
-              <h2 className="max-w-lg text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
-                Join creators turning videos into{" "}
-                <span className="bg-gradient-to-r from-purple-400 via-violet-400 to-indigo-400 bg-clip-text text-transparent">
-                  verified rewards
-                </span>
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {steps.map(({ title, description, icon: Icon }, index) => (
+              <div key={title} className="relative flex items-stretch">
+                <div className="flex w-full flex-col rounded-2xl border border-purple-400/25 bg-gradient-to-b from-[#230c49] to-[#120526] p-5 transition hover:border-purple-400/55">
+                  <div className="mb-3.5 flex h-10 w-10 items-center justify-center rounded-xl border border-purple-300/25 bg-purple-600/30 text-purple-100 shadow-inner">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="text-sm font-bold text-white">{title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-purple-100/75">
+                    {description}
+                  </p>
+                </div>
+
+                {index < steps.length - 1 && (
+                  <ArrowRight
+                    className="pointer-events-none absolute -right-3.5 top-1/2 hidden h-4 w-4 -translate-y-1/2 text-purple-400 lg:block"
+                    aria-hidden="true"
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 2. VIDEO OPPORTUNITIES + VIDFUNDS POINTS (VFP) */}
+        <div className="grid gap-5 lg:grid-cols-12">
+          {/* Video Opportunities */}
+          <div className="rounded-[26px] border border-purple-500/25 bg-[#110524] p-5 sm:p-6 lg:col-span-8">
+            <div className="mb-4 flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-600/30 text-purple-200 ring-1 ring-purple-400/30">
+                <Play className="h-3.5 w-3.5 fill-current" />
+              </span>
+              <h2 className="text-base font-bold text-white">
+                Video Opportunities
               </h2>
             </div>
-          </div>
 
-          {/* Card with Overlapping verified.png Phone Mockup on Left + Quote & Controls on Right */}
-          <div className="relative mt-8 rounded-3xl border border-zinc-800/80 bg-zinc-950/90 p-6 sm:p-10 lg:mt-6 lg:py-10 lg:pl-10 lg:pr-12">
-            <div className="grid items-center gap-8 lg:grid-cols-12">
-              {/* Left Visual: /verified.png */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: "some" }}
-                transition={{ duration: 0.5 }}
-                className="relative flex justify-center lg:col-span-5 lg:justify-start"
-              >
-                <div className="pointer-events-none absolute inset-0 m-auto h-56 w-56 rounded-full bg-purple-600/20 blur-3xl" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              {/* Card 1: Create Original Video (/man.png) */}
+              <div className="group relative flex min-h-[190px] flex-col justify-between overflow-hidden rounded-2xl border border-purple-400/30 bg-[#1a0836] p-5">
                 <Image
-                  src="/verified.png"
-                  alt="Verified VidFunds creator profile showing VFP balance and approved video tasks"
-                  width={480}
-                  height={720}
-                  className="relative z-10 h-auto w-60 select-none object-contain drop-shadow-[0_24px_48px_rgba(139,92,246,0.28)] sm:w-68 lg:-my-20 lg:w-72"
+                  src="/man.png"
+                  alt="Male creator filming an original video on camera"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 35vw"
+                  className="object-cover object-top opacity-55 transition duration-500 group-hover:scale-105"
                 />
-              </motion.div>
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#14052b]/95 via-[#1c093b]/75 to-transparent" />
 
-              {/* Right Quote + Author + Prev/Next Buttons */}
-              <div className="flex flex-col justify-between lg:col-span-7" aria-live="polite">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={current.username}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.25 }}
+                <div className="relative z-10 max-w-[72%] space-y-2">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-purple-600/80 text-white ring-1 ring-purple-300/30">
+                    <Clapperboard className="h-4 w-4" />
+                  </span>
+                  <h3 className="text-base font-extrabold text-white">
+                    Create Original Video
+                  </h3>
+                  <p className="text-xs leading-relaxed text-purple-100/85">
+                    Produce new and creative videos based on campaign topics and
+                    instructions.
+                  </p>
+                </div>
+
+                <div className="relative z-10 mt-4 flex justify-end">
+                  <Link
+                    href="/creator-opportunities"
+                    aria-label="Browse Create Original Video tasks"
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-600 text-white shadow-lg shadow-purple-900/60 transition hover:bg-purple-500"
                   >
-                    <p className="text-sm leading-relaxed text-zinc-300 sm:text-base">
-                      &ldquo;{current.quote}&rdquo;
-                    </p>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
 
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <p className="text-base font-extrabold text-white">
-                            {current.name}
-                          </p>
-                          <span className="text-xs font-medium text-purple-400">
-                            {current.username}
-                          </span>
-                        </div>
-                        <p className="text-xs font-medium text-zinc-400">
-                          {current.role}
-                        </p>
-                      </div>
+              {/* Card 2: Create Reaction Video (/woman.png) */}
+              <div className="group relative flex min-h-[190px] flex-col justify-between overflow-hidden rounded-2xl border border-purple-400/30 bg-[#1a0836] p-5">
+                <Image
+                  src="/woman.png"
+                  alt="Female creator recording a reaction video with commentary"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 35vw"
+                  className="object-cover object-top opacity-55 transition duration-500 group-hover:scale-105"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#14052b]/95 via-[#1c093b]/75 to-transparent" />
 
-                      {/* Circular Prev / Next Arrow Buttons + Step Indicator */}
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs font-medium text-zinc-500">
-                          {activeIndex + 1} / {testimonials.length}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={handlePrev}
-                          aria-label="Previous creator story"
-                          className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900 text-zinc-300 transition-all hover:border-purple-500/50 hover:bg-zinc-800 hover:text-white"
-                        >
-                          <ArrowLeft className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleNext}
-                          aria-label="Next creator story"
-                          className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-purple-500 via-violet-600 to-indigo-600 text-white shadow-lg shadow-purple-600/30 transition-all hover:brightness-110"
-                        >
-                          <ArrowRight className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
+                <div className="relative z-10 max-w-[72%] space-y-2">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-fuchsia-600/80 text-white ring-1 ring-fuchsia-300/30">
+                    <MessageSquare className="h-4 w-4" />
+                  </span>
+                  <h3 className="text-base font-extrabold text-white">
+                    Create Reaction Video
+                  </h3>
+                  <p className="text-xs leading-relaxed text-purple-100/85">
+                    Watch a specified video and create your own reaction with
+                    meaningful commentary.
+                  </p>
+                </div>
+
+                <div className="relative z-10 mt-4 flex justify-end">
+                  <Link
+                    href="/creator-opportunities"
+                    aria-label="Browse Create Reaction Video tasks"
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-600 text-white shadow-lg shadow-purple-900/60 transition hover:bg-purple-500"
+                  >
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
               </div>
             </div>
+          </div>
+
+          {/* VidFunds Points (VFP) */}
+          <div className="flex flex-col justify-between rounded-[26px] border border-purple-500/25 bg-[#110524] p-5 sm:p-6 lg:col-span-4">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-600/30 text-purple-200 ring-1 ring-purple-400/30">
+                <Coins className="h-4 w-4" />
+              </span>
+              <h2 className="text-base font-bold text-white">
+                VidFunds Points (VFP)
+              </h2>
+            </div>
+
+            <div className="my-4 rounded-2xl border border-purple-400/35 bg-[#1e0a3d] px-4 py-5 text-center shadow-inner">
+              <p className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                1 VFP = ₦50
+              </p>
+            </div>
+
+            <div className="space-y-3 text-center">
+              <div className="text-xs text-purple-200/80">
+                <span>Minimum Withdrawal</span>
+                <p className="mt-0.5 text-sm font-extrabold text-white">
+                  300 VFP = ₦15,000
+                </p>
+              </div>
+
+              <Link
+                href="/vidfunds-points"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-500 via-violet-600 to-fuchsia-600 px-4 py-3 text-xs font-semibold text-white shadow-lg shadow-purple-900/40 transition hover:brightness-110"
+              >
+                <span>View Withdrawal Options</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* 3. CREATOR LEVELS + ACCOUNT SECURITY & TRUST */}
+        <div className="grid gap-5 lg:grid-cols-12">
+          {/* Creator Levels */}
+          <div className="flex flex-col justify-between rounded-[26px] border border-purple-500/25 bg-[#110524] p-5 sm:p-6 lg:col-span-7">
+            <div>
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-600/30 text-purple-200 ring-1 ring-purple-400/30">
+                  <BarChart3 className="h-4 w-4" />
+                </span>
+                <h2 className="text-base font-bold text-white">
+                  Creator Levels
+                </h2>
+              </div>
+              <p className="mt-1 text-xs text-purple-200/75">
+                Grow your earnings as you complete approved videos.
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap">
+                {creatorLevels.map(({ level, reward, highlight }, idx) => (
+                  <div key={level} className="flex items-center gap-1.5 sm:gap-2">
+                    <div
+                      className={`flex w-[74px] flex-col items-center rounded-2xl border px-2 py-3 text-center transition sm:w-auto sm:min-w-[78px] ${
+                        highlight
+                          ? "border-amber-400/70 bg-gradient-to-b from-amber-500/30 via-purple-900/60 to-[#180730] shadow-[0_0_24px_rgba(251,191,36,0.2)]"
+                          : "border-purple-400/25 bg-[#1b0936]"
+                      }`}
+                    >
+                      <span
+                        className={`mb-1.5 flex h-8 w-8 items-center justify-center rounded-xl ${
+                          highlight
+                            ? "bg-amber-400/20 ring-1 ring-amber-300/40"
+                            : "bg-purple-500/25 ring-1 ring-purple-300/20"
+                        }`}
+                      >
+                        <LevelBadgeIcon highlight={highlight} />
+                      </span>
+                      <span className="text-xs font-extrabold text-white">
+                        {level}
+                      </span>
+                      <span className="mt-0.5 text-[10px] font-medium text-purple-200/80">
+                        {reward}
+                      </span>
+                    </div>
+
+                    {idx < creatorLevels.length - 1 && (
+                      <ArrowRight
+                        className="hidden h-3.5 w-3.5 shrink-0 text-purple-400/75 md:block"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-5 flex justify-center">
+              <Link
+                href="/creator-opportunities"
+                className="inline-flex items-center gap-2 rounded-xl border border-purple-400/35 bg-[#1d0a3b] px-5 py-2.5 text-xs font-semibold text-purple-100 transition hover:border-purple-300/60 hover:bg-purple-900/50"
+              >
+                <span>Learn About Creator Levels</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Account Security & Trust */}
+          <div className="rounded-[26px] border border-purple-500/25 bg-[#110524] p-5 sm:p-6 lg:col-span-5">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-600/30 text-purple-200 ring-1 ring-purple-400/30">
+                <ShieldCheck className="h-4 w-4" />
+              </span>
+              <h2 className="text-base font-bold text-white">
+                Account Security &amp; Trust
+              </h2>
+            </div>
+
+            <ul className="mt-5 space-y-3 text-xs font-medium text-purple-100/90">
+              {trustItems.map((item) => (
+                <li key={item} className="flex items-center gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-purple-400" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>

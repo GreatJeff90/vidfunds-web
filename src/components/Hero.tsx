@@ -1,298 +1,254 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
-  ArrowUpRight,
-  Coins,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Video,
+  ArrowRight,
   CheckCircle2,
-  Clock,
+  Coins,
+  Globe,
+  PlayCircle,
+  ShieldCheck,
+  Smartphone,
+  Zap,
 } from "lucide-react";
 
-function TikTokIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
+function TikTokGlyph() {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5" aria-hidden="true">
       <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.3a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.7a8.16 8.16 0 0 0 4.76 1.52V6.77a4.85 4.85 0 0 1-1-.08Z" />
     </svg>
   );
 }
 
-function InstagramIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
+function InstagramGlyph() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-      <path d="M16 11.37A4 4.002 0 1 1 12.63 8 4 4.002 0 0 1 16 11.37z" />
-      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="h-3.5 w-3.5" aria-hidden="true">
+      <rect width="20" height="20" x="2" y="2" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
     </svg>
   );
 }
 
-function YouTubeIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
+function YouTubeGlyph() {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5" aria-hidden="true">
       <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
     </svg>
   );
 }
 
-function FacebookIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
+function FacebookGlyph() {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5" aria-hidden="true">
       <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5Z" />
     </svg>
   );
 }
 
-function XIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
+function XGylph() {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="currentColor" className="h-3 w-3" aria-hidden="true">
       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>
   );
 }
 
-const platformBadges = [
-  {
-    name: "TikTok",
-    className: "bg-zinc-900 text-white",
-    Icon: TikTokIcon,
-    iconClass: "h-3.5 w-3.5",
-  },
-  {
-    name: "Instagram",
-    className: "bg-gradient-to-br from-pink-500 via-purple-500 to-amber-500 text-white",
-    Icon: InstagramIcon,
-    iconClass: "h-3.5 w-3.5",
-  },
-  {
-    name: "YouTube",
-    className: "bg-red-600 text-white",
-    Icon: YouTubeIcon,
-    iconClass: "h-3.5 w-3.5",
-  },
-  {
-    name: "Facebook",
-    className: "bg-blue-600 text-white",
-    Icon: FacebookIcon,
-    iconClass: "h-3.5 w-3.5",
-  },
-  {
-    name: "X",
-    className: "bg-zinc-950 text-white",
-    Icon: XIcon,
-    iconClass: "h-3 w-3",
-  },
-];
+function StoreBadge({
+  eyebrow,
+  store,
+  variant,
+}: {
+  eyebrow: string;
+  store: string;
+  variant: "play" | "apple";
+}) {
+  return (
+    <span className="inline-flex items-center gap-2 rounded-lg border border-purple-300/20 bg-black/95 px-3 py-1.5 text-left text-white shadow-inner">
+      {variant === "play" ? (
+        <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
+          <path fill="#34A853" d="M3.6 2.3 14.3 13 3.6 21.7c-.4-.3-.6-.8-.6-1.4V3.7c0-.6.2-1.1.6-1.4Z" />
+          <path fill="#FBBC05" d="M17.8 9.5 14.3 13l3.5 3.5 3.9-2.2c.8-.5.8-1.6 0-2.1l-3.9-2.7Z" />
+          <path fill="#4285F4" d="M3.6 21.7 14.3 13l3.5 3.5-13.2 5.6c-.4.2-.8.1-1-.4Z" />
+          <path fill="#EA4335" d="M3.6 2.3c.2-.5.6-.6 1-.4l13.2 5.6-3.5 5.5L3.6 2.3Z" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4 shrink-0" aria-hidden="true">
+          <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
+        </svg>
+      )}
+      <span className="leading-none">
+        <span className="block text-[9px] text-zinc-300">{eyebrow}</span>
+        <span className="block text-[11px] font-bold tracking-tight text-white">
+          {store}
+        </span>
+      </span>
+    </span>
+  );
+}
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden bg-black pb-0 pt-12 sm:pt-16 lg:pt-20">
-      {/* Subtle Ambient Purple Glow behind the center hero image */}
-      <div className="pointer-events-none absolute left-1/2 top-44 z-0 h-[440px] w-[680px] -translate-x-1/2 rounded-full bg-purple-600/20 blur-[140px]" />
+    <section className="relative overflow-hidden border-b border-purple-500/25 bg-[#080212] shadow-[0_0_90px_rgba(139,92,246,0.2)]">
+      {/* Full-bleed dark-purple studio backdrop */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_25%,rgba(126,34,206,0.34),transparent_52%),radial-gradient(circle_at_82%_40%,rgba(147,51,234,0.42),transparent_55%),linear-gradient(135deg,#07020f_0%,#14052b_52%,#090214_100%)]" />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* TOP CENTERED BLOCK */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: "easeOut" }}
-          className="mx-auto flex max-w-3xl flex-col items-center text-center"
-        >
-          {/* Platform Logos + 5 Platforms Proof Pill */}
-          <div className="inline-flex items-center gap-3 rounded-full border border-zinc-800/90 bg-zinc-950/90 px-3.5 py-1.5 shadow-lg">
-            <div className="flex -space-x-2">
-              {platformBadges.map(({ name, className, Icon, iconClass }) => (
-                <span
-                  key={name}
-                  title={name}
-                  className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-black ${className}`}
-                >
-                  <Icon className={iconClass} />
-                  <span className="sr-only">{name}</span>
-                </span>
-              ))}
-            </div>
-            <div className="text-left leading-tight">
-              <p className="text-xs font-extrabold text-white">5 Platforms</p>
-              <p className="text-[10px] text-zinc-400">
-                Nigeria &amp; Approved Countries
-              </p>
-            </div>
+      {/* Main Hero Canvas (matched to Navbar's max-w-7xl container) */}
+      <div className="relative z-10 mx-auto grid min-h-[430px] max-w-7xl items-center px-4 sm:px-6 lg:min-h-[490px] lg:grid-cols-12 lg:px-8">
+        {/* Left Column: Copy, Dual CTAs, Trust Row */}
+        <div className="space-y-5 py-9 lg:col-span-6 lg:py-12 lg:pr-8">
+          <div className="inline-flex items-center gap-2 rounded-full border border-purple-400/35 bg-purple-950/75 px-3.5 py-1.5 text-xs font-medium text-purple-100 shadow-sm">
+            <span className="h-2 w-2 rounded-full bg-fuchsia-400" />
+            <span>The Video Creator Rewards Platform</span>
           </div>
 
-          {/* Main Centered Headline with Inline Visual Badge */}
-          <h1 className="mt-7 text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-6xl lg:text-[64px]">
-            Create{" "}
-            <span className="mx-1 inline-flex -translate-y-1 items-center gap-1.5 rounded-2xl border border-purple-500/30 bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 px-3.5 py-1.5 align-middle text-white shadow-lg shadow-purple-500/25">
-              <Video className="h-6 w-6 sm:h-8 sm:w-8" />
-            </span>{" "}
-            Videos,{" "}
-            <span className="block bg-gradient-to-r from-purple-400 via-violet-400 to-indigo-400 bg-clip-text text-transparent">
+          <h1 className="text-4xl font-extrabold leading-[1.03] tracking-tight text-white sm:text-5xl lg:text-[62px]">
+            Create Videos,
+            <span className="block bg-gradient-to-r from-purple-300 via-fuchsia-400 to-violet-400 bg-clip-text text-transparent">
               Earn Money.
             </span>
           </h1>
 
-          {/* Subtitle aligned with Specification */}
-          <p className="mt-5 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-            VidFunds connects registered and verified creators with funded
-            original and reaction video campaigns. Publish on eligible social
-            accounts and earn{" "}
-            <span className="font-semibold text-zinc-200">
-              VidFunds Points (1 VFP = ₦50)
-            </span>{" "}
-            after approval.
+          <p className="max-w-xl text-sm leading-relaxed text-purple-100/80 sm:text-[15px]">
+            Turn your creativity into real rewards. Join VidFunds, take video
+            campaigns, publish on your social media, and earn VidFunds Points
+            (VFP) after approval.
           </p>
 
-          {/* Dual CTA Row */}
-          <div className="mt-8 flex w-full max-w-md flex-col items-center justify-center gap-3 sm:flex-row">
+          <div className="flex flex-wrap items-center gap-3.5 pt-1">
             <Link
               href="/signup"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-purple-500 via-violet-600 to-indigo-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-purple-600/30 transition-all hover:brightness-110 sm:w-auto"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-500 via-violet-600 to-fuchsia-600 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_10px_30px_rgba(147,51,234,0.45)] transition hover:brightness-110"
             >
-              Create Free Account
-              <ArrowUpRight className="h-4 w-4" />
+              <span>Create Free Account</span>
+              <ArrowRight className="h-4 w-4" />
             </Link>
 
             <Link
-              href="/creator-opportunities"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-zinc-800 bg-zinc-950 px-6 py-3.5 text-sm font-medium text-zinc-300 transition-all hover:border-purple-500/50 hover:text-white sm:w-auto"
+              href="/how-it-works"
+              className="inline-flex items-center gap-2 rounded-xl border border-purple-400/35 bg-[#190833]/85 px-5 py-3.5 text-sm font-semibold text-purple-100 backdrop-blur transition hover:border-purple-300/60 hover:bg-purple-900/60"
             >
-              <Search className="h-4 w-4 text-purple-400" />
-              Browse Video Tasks
+              <PlayCircle className="h-4 w-4 text-purple-300" />
+              <span>Watch How It Works</span>
             </Link>
           </div>
-        </motion.div>
 
-        {/* BOTTOM CENTERED VISUAL SHOWCASE */}
-        <div className="relative mx-auto mt-12 grid max-w-6xl items-center gap-8 lg:mt-14 lg:grid-cols-12 lg:gap-4">
-          {/* LEFT STACKED FEATURE PILLS */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="flex flex-col items-center space-y-2.5 pb-6 lg:col-span-4 lg:items-end lg:pb-16"
-          >
-            <div className="flex w-60 items-center gap-3 rounded-full border border-zinc-900 bg-zinc-950/40 px-4 py-2 opacity-45">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-900 text-zinc-400">
-                <CheckCircle2 className="h-3.5 w-3.5" />
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs font-medium text-purple-200/85">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4 text-purple-300" />
+              Verified &amp; Secure
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Zap className="h-4 w-4 text-fuchsia-300" />
+              Fast &amp; Transparent
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Globe className="h-4 w-4 text-purple-300" />
+              Nigeria &amp; Global
+            </span>
+          </div>
+        </div>
+
+        {/* Right Column: Edge-blended Creator Photo + Floating Chips */}
+        <div className="relative h-[340px] w-full sm:h-[410px] lg:col-span-6 lg:h-full lg:min-h-[490px]">
+          <Image
+            src="/girl.png"
+            alt="VidFunds creator with headphones, ring light, and VidFunds hoodie"
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 45vw"
+            className="object-cover object-top"
+          />
+
+          {/* Floating Chip 1: Video Approved +16 VFP */}
+          <div className="absolute left-4 top-6 z-10 flex items-center gap-2.5 rounded-2xl border border-emerald-400/40 bg-[#0d071b]/90 px-3.5 py-2 shadow-[0_12px_32px_rgba(0,0,0,0.65)] backdrop-blur-md sm:left-6 sm:top-8">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
+              <CheckCircle2 className="h-4 w-4" />
+            </span>
+            <div className="leading-tight">
+              <p className="text-[10px] font-medium text-zinc-300">
+                Video Approved
+              </p>
+              <p className="text-xs font-extrabold text-emerald-300">
+                +16 VFP
+              </p>
+            </div>
+          </div>
+
+          {/* Floating Chip 2: My Wallet 1,500 VFP */}
+          <div className="absolute bottom-8 left-4 z-10 flex items-center gap-3 rounded-2xl border border-purple-400/45 bg-[#14072b]/92 px-4 py-2.5 shadow-[0_14px_36px_rgba(88,28,135,0.55)] backdrop-blur-md sm:bottom-10 sm:left-6">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-zinc-950 shadow-sm">
+              <Coins className="h-4 w-4" />
+            </span>
+            <div className="leading-tight">
+              <p className="text-[10px] font-medium text-purple-200/80">
+                My Wallet
+              </p>
+              <p className="text-base font-extrabold tracking-tight text-amber-300">
+                1,500 VFP
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Platforms & App Coming Soon Strip (matched to Navbar's max-w-7xl container) */}
+      <div className="relative z-10 border-t border-purple-500/25 bg-[#110524]/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3.5 px-4 py-3.5 sm:px-6 lg:flex-row lg:items-center lg:px-8">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-xs font-semibold text-purple-100">
+              Create on these Platforms
+            </span>
+            <div className="flex items-center gap-2">
+              <span
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-950 text-white ring-1 ring-white/15"
+                title="TikTok"
+              >
+                <TikTokGlyph />
               </span>
-              <span className="text-xs font-medium text-zinc-400">
-                WhatsApp &amp; Social Verified
+              <span
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white"
+                title="Instagram"
+              >
+                <InstagramGlyph />
+              </span>
+              <span
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-red-600 text-white"
+                title="YouTube"
+              >
+                <YouTubeGlyph />
+              </span>
+              <span
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white"
+                title="Facebook"
+              >
+                <FacebookGlyph />
+              </span>
+              <span
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-950 text-white ring-1 ring-white/15"
+                title="X"
+              >
+                <XGylph />
               </span>
             </div>
+          </div>
 
-            <div className="flex w-64 items-center gap-3 rounded-full border border-zinc-800/80 bg-zinc-950/75 px-4 py-2.5 opacity-75">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-500/15 text-purple-400">
-                <Clock className="h-4 w-4" />
+          <div className="flex flex-wrap items-center gap-2.5 lg:border-l lg:border-purple-400/20 lg:pl-5">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-purple-200">
+              <Smartphone className="h-3.5 w-3.5 text-purple-300" />
+              <span className="leading-tight">
+                App Coming
+                <span className="block text-[10px] text-purple-300/80">
+                  Soon
+                </span>
               </span>
-              <span className="text-xs font-medium text-zinc-300">
-                2-Hour Default Task Slots
-              </span>
-            </div>
-
-            <div className="flex w-72 items-center gap-3.5 rounded-full border border-purple-500/40 bg-zinc-900 px-4 py-3 shadow-xl shadow-purple-950/30">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-white shadow-md shadow-purple-500/30">
-                <ShieldCheck className="h-4 w-4" />
-              </span>
-              <div className="text-left">
-                <p className="text-xs font-bold text-white">
-                  100% Funded Campaigns
-                </p>
-                <p className="text-[11px] text-purple-300">
-                  5-slot rolling reservations &amp; VFP ledger
-                </p>
-              </div>
-            </div>
-
-            <div className="flex w-64 items-center gap-3 rounded-full border border-zinc-800/80 bg-zinc-950/75 px-4 py-2.5 opacity-75">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-500/15 text-indigo-400">
-                <Sparkles className="h-4 w-4" />
-              </span>
-              <span className="text-xs font-medium text-zinc-300">
-                Original &amp; Reaction Videos
-              </span>
-            </div>
-
-            <div className="flex w-60 items-center gap-3 rounded-full border border-zinc-900 bg-zinc-950/40 px-4 py-2 opacity-45">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-900 text-zinc-400">
-                <Coins className="h-3.5 w-3.5" />
-              </span>
-              <span className="text-xs font-medium text-zinc-400">
-                Fixed-Tier VFP Payouts
-              </span>
-            </div>
-          </motion.div>
-
-          {/* CENTER FOCAL IMAGE: /hero.png */}
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.1 }}
-            className="relative mx-auto flex w-full max-w-[340px] items-end justify-center self-end sm:max-w-[380px] lg:col-span-4 lg:max-w-none"
-          >
-            <Image
-              src="/hero.png"
-              alt="VidFunds creator dashboard showing available VFP balance and approved video tasks"
-              width={560}
-              height={960}
-              priority
-              className="h-auto w-full max-w-[360px] object-contain object-bottom drop-shadow-[0_20px_50px_rgba(139,92,246,0.22)] select-none"
+            </span>
+            <StoreBadge eyebrow="Get it on" store="Google Play" variant="play" />
+            <StoreBadge
+              eyebrow="Download on the"
+              store="App Store"
+              variant="apple"
             />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black via-black/70 to-transparent" />
-          </motion.div>
-
-          {/* RIGHT TILTED STAT CARDS */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="flex flex-col items-center space-y-4 pb-12 lg:col-span-4 lg:items-start lg:pb-16"
-          >
-            {/* Upper Tilted Card: Reward Value Scale */}
-            <div className="w-64 -rotate-3 rounded-3xl border border-zinc-800 bg-zinc-950 p-5 shadow-2xl transition-transform hover:rotate-0">
-              <p className="text-[11px] font-medium text-zinc-400">
-                Official Reward Rate
-              </p>
-              <p className="mt-1 text-2xl font-extrabold tracking-tight text-white">
-                1 VFP = ₦50
-              </p>
-              <div className="mt-3 flex items-center justify-between border-t border-zinc-800/80 pt-3">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 to-indigo-600 text-white">
-                  <Coins className="h-3.5 w-3.5" />
-                </span>
-                <div className="flex gap-1.5 text-[10px] font-semibold text-zinc-400">
-                  <span>0.10 VFP</span>
-                  <span>•</span>
-                  <span className="text-purple-400">100 VFP</span>
-                  <span>•</span>
-                  <span>300+ VFP</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Lower Tilted Card: Supported Social Platforms */}
-            <div className="w-64 rotate-3 rounded-3xl border border-purple-500/25 bg-zinc-950 p-5 shadow-2xl transition-transform hover:rotate-0">
-              <p className="text-[11px] font-medium text-zinc-400">
-                Supported Channels
-              </p>
-              <p className="mt-1 text-2xl font-extrabold tracking-tight text-white">
-                5 Platforms
-              </p>
-              <div className="mt-3 flex items-center justify-between border-t border-zinc-800/80 pt-3">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-purple-500/15 text-purple-400">
-                  <Video className="h-3.5 w-3.5" />
-                </span>
-                <span className="text-[11px] font-medium text-zinc-300">
-                  TT • IG • YT • FB • X
-                </span>
-              </div>
-            </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
