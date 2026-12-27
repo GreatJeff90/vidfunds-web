@@ -30,6 +30,7 @@ export default async function AdminPage() {
     { data: rateSetting },
     { data: socialQueue },
     { data: campaigns },
+    { data: features },
     { data: users },
   ] = await Promise.all([
     supabase
@@ -47,16 +48,20 @@ export default async function AdminPage() {
     supabase
       .from("vf_campaigns")
       .select(
-        "id, title, platform, task_type, reward_vfp, creator_limit, status"
+        "id, title, platform, task_type, reward_vfp, creator_limit, status, target_country, target_state, min_level"
       )
       .order("created_at", { ascending: false }),
-    hasMinRole(actorRole, "super_admin")
-      ? supabase
-          .from("vf_profiles")
-          .select("id, username, full_name, role, account_status, level")
-          .order("created_at", { ascending: false })
-          .limit(100)
-      : Promise.resolve({ data: [] }),
+    supabase
+      .from("vf_features")
+      .select("id, name, slug, description")
+      .order("name", { ascending: true }),
+    supabase
+      .from("vf_profiles")
+      .select(
+        "id, username, full_name, role, account_status, level, approved_videos_count, country_of_origin, state_of_origin, country_of_residence, state_of_residence"
+      )
+      .order("created_at", { ascending: false })
+      .limit(100),
   ]);
 
   return (
@@ -82,6 +87,15 @@ export default async function AdminPage() {
             rewardVfp: Number(c.reward_vfp ?? 0),
             creatorLimit: Number(c.creator_limit ?? 0),
             status: c.status,
+            targetCountry: c.target_country,
+            targetState: c.target_state,
+            minLevel: Number(c.min_level ?? 1),
+          }))}
+          features={(features ?? []).map((f) => ({
+            id: String(f.id),
+            name: f.name,
+            slug: f.slug,
+            description: f.description,
           }))}
           users={(users ?? []).map((u) => ({
             id: String(u.id),
@@ -90,6 +104,11 @@ export default async function AdminPage() {
             role: normalizeRole(u.role),
             accountStatus: u.account_status ?? "active",
             level: Number(u.level ?? 1),
+            approvedVideosCount: Number(u.approved_videos_count ?? 0),
+            countryOfOrigin: u.country_of_origin ?? "",
+            stateOfOrigin: u.state_of_origin ?? "",
+            countryOfResidence: u.country_of_residence ?? "",
+            stateOfResidence: u.state_of_residence ?? "",
           }))}
         />
       </div>

@@ -13,7 +13,10 @@ export interface UpdateProfileResult {
 export async function updateProfileAction(input: {
   fullName: string;
   username: string;
-  country: string;
+  countryOfOrigin: string;
+  stateOfOrigin: string;
+  countryOfResidence: string;
+  stateOfResidence: string;
 }): Promise<UpdateProfileResult> {
   const supabase = await createClient();
   const {
@@ -26,7 +29,10 @@ export async function updateProfileAction(input: {
 
   const fullName = input.fullName.trim();
   const username = input.username.trim().replace(/^@+/, "").toLowerCase();
-  const country = input.country.trim();
+  const countryOfOrigin = input.countryOfOrigin.trim();
+  const stateOfOrigin = input.stateOfOrigin.trim();
+  const countryOfResidence = input.countryOfResidence.trim();
+  const stateOfResidence = input.stateOfResidence.trim();
 
   if (fullName.length < 2 || fullName.length > 80) {
     return {
@@ -43,11 +49,19 @@ export async function updateProfileAction(input: {
     };
   }
 
-  if (country.length < 2 || country.length > 60) {
-    return { ok: false, message: "Enter a valid country name." };
+  if (
+    !countryOfOrigin ||
+    !stateOfOrigin ||
+    !countryOfResidence ||
+    !stateOfResidence
+  ) {
+    return {
+      ok: false,
+      message:
+        "Please fill in your country and state for both origin and residence.",
+    };
   }
 
-  // Check if another user already owns this username (case-insensitive)
   const { data: existing } = await supabase
     .from("vf_profiles")
     .select("id")
@@ -64,7 +78,11 @@ export async function updateProfileAction(input: {
     .update({
       full_name: fullName,
       username,
-      country,
+      country: countryOfResidence,
+      country_of_origin: countryOfOrigin,
+      state_of_origin: stateOfOrigin,
+      country_of_residence: countryOfResidence,
+      state_of_residence: stateOfResidence,
       updated_at: new Date().toISOString(),
     })
     .eq("id", user.id);

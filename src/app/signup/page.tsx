@@ -131,8 +131,15 @@ export default function SignUpPage() {
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
-  const [country, setCountry] = useState("Nigeria");
-  const [region, setRegion] = useState("Anambra");
+
+  // Origin (country & state)
+  const [countryOfOrigin, setCountryOfOrigin] = useState("Nigeria");
+  const [stateOfOrigin, setStateOfOrigin] = useState("Anambra");
+
+  // Residence (country & state)
+  const [countryOfResidence, setCountryOfResidence] = useState("Nigeria");
+  const [stateOfResidence, setStateOfResidence] = useState("Anambra");
+
   const [whatsappNumber, setWhatsappNumber] = useState("+234 ");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -143,14 +150,24 @@ export default function SignUpPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  const currentCountry =
-    countries.find((c) => c.name === country) ?? countries[0];
+  const originCountryObj =
+    countries.find((c) => c.name === countryOfOrigin) ?? countries[0];
+  const residenceCountryObj =
+    countries.find((c) => c.name === countryOfResidence) ?? countries[0];
 
-  const handleCountryChange = (selectedCountry: string) => {
-    setCountry(selectedCountry);
+  const handleOriginCountryChange = (selectedCountry: string) => {
+    setCountryOfOrigin(selectedCountry);
     const match = countries.find((c) => c.name === selectedCountry);
     if (match) {
-      setRegion(match.regions[0] ?? "");
+      setStateOfOrigin(match.regions[0] ?? "");
+    }
+  };
+
+  const handleResidenceCountryChange = (selectedCountry: string) => {
+    setCountryOfResidence(selectedCountry);
+    const match = countries.find((c) => c.name === selectedCountry);
+    if (match) {
+      setStateOfResidence(match.regions[0] ?? "");
       const stripped = whatsappNumber.trim();
       if (!stripped || stripped.startsWith("+")) {
         setWhatsappNumber(`${match.dial} `);
@@ -180,8 +197,13 @@ export default function SignUpPage() {
       return;
     }
 
-    if (!region.trim()) {
-      setErrorMsg("Please select your state, province, or region of residence.");
+    if (!countryOfOrigin.trim() || !stateOfOrigin.trim()) {
+      setErrorMsg("Please select your country and state/region of origin.");
+      return;
+    }
+
+    if (!countryOfResidence.trim() || !stateOfResidence.trim()) {
+      setErrorMsg("Please select your country and state/region of residence.");
       return;
     }
 
@@ -214,7 +236,6 @@ export default function SignUpPage() {
     try {
       const supabase = createClient();
 
-      // Optional pre-check if you have a username-availability RPC; DB unique constraint remains authoritative.
       const { data, error } = await supabase.auth.signUp({
         email: cleanEmail,
         password,
@@ -224,8 +245,14 @@ export default function SignUpPage() {
             app: "vidfunds",
             full_name: cleanFullName,
             username: cleanUsername,
-            country,
-            region,
+            // Legacy/compat aliases
+            country: countryOfResidence,
+            region: stateOfResidence,
+            // Canonical location fields
+            country_of_origin: countryOfOrigin,
+            state_of_origin: stateOfOrigin,
+            country_of_residence: countryOfResidence,
+            state_of_residence: stateOfResidence,
             whatsapp_number: cleanWhatsapp,
             accepted_terms: acceptedTerms,
             accepted_privacy: acceptedPrivacy,
@@ -238,7 +265,31 @@ export default function SignUpPage() {
         return;
       }
 
-      if (data.session) {
+      // If an immediate session exists, ensure vf_profiles has all 4 location fields synced
+      // (harmless if a DB trigger already handles profile creation; upsert keeps it aligned)
+      if (data.session && data.user) {
+        const { error: profileError } = await supabase
+          .from("vf_profiles")
+          .upsert(
+            {
+              id: data.user.id,
+              email: cleanEmail,
+              full_name: cleanFullName,
+              username: cleanUsername,
+              country: countryOfResidence,
+              country_of_origin: countryOfOrigin,
+              state_of_origin: stateOfOrigin,
+              country_of_residence: countryOfResidence,
+              state_of_residence: stateOfResidence,
+              whatsapp_number: cleanWhatsapp,
+            },
+            { onConflict: "id" }
+          );
+
+        if (profileError) {
+          console.error("Profile location sync warning:", profileError.message);
+        }
+
         router.push("/dashboard");
         router.refresh();
       } else {
@@ -285,7 +336,7 @@ export default function SignUpPage() {
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: "easeOut" }}
-        className="relative z-10 w-full max-w-[440px]"
+        className="relative z-10 w-full max-w-[460px]"
       >
         {/* Brand Icon */}
         <div className="flex justify-center">
@@ -399,48 +450,111 @@ export default function SignUpPage() {
             />
           </div>
 
-          {/* Country & State/Province/Region */}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="country" className="sr-only">
-                Country of Residence
-              </label>
-              <select
-                id="country"
-                name="country"
-                value={country}
-                onChange={(e) => handleCountryChange(e.target.value)}
-                className="w-full rounded-xl border border-zinc-800/90 bg-zinc-900/75 px-4 py-3 text-sm text-white outline-none backdrop-blur-xs transition focus:border-purple-500/60 focus:bg-zinc-900 focus:ring-2 focus:ring-purple-500/20"
-              >
-                {countries.map((c) => (
-                  <option
-                    key={c.code}
-                    value={c.name}
-                    className="bg-zinc-900 text-white"
-                  >
-                    {c.name} ({c.dial})
-                  </option>
-                ))}
-              </select>
-            </div>
+          {/* Origin: Country & State/Region */}
+          <div className="space-y-1.5 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-purple-300">
+              Origin
+            </p>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="countryOfOrigin" className="sr-only">
+                  Country of Origin
+                </label>
+                <select
+                  id="countryOfOrigin"
+                  name="countryOfOrigin"
+                  value={countryOfOrigin}
+                  onChange={(e) => handleOriginCountryChange(e.target.value)}
+                  className="w-full rounded-xl border border-zinc-800/90 bg-zinc-900/85 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20"
+                >
+                  {countries.map((c) => (
+                    <option
+                      key={`origin-${c.code}`}
+                      value={c.name}
+                      className="bg-zinc-900 text-white"
+                    >
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div>
-              <label htmlFor="region" className="sr-only">
-                State, Province, or Region of Residence
-              </label>
-              <select
-                id="region"
-                name="region"
-                value={region}
-                onChange={(e) => setRegion(e.target.value)}
-                className="w-full rounded-xl border border-zinc-800/90 bg-zinc-900/75 px-4 py-3 text-sm text-white outline-none backdrop-blur-xs transition focus:border-purple-500/60 focus:bg-zinc-900 focus:ring-2 focus:ring-purple-500/20"
-              >
-                {currentCountry.regions.map((r) => (
-                  <option key={r} value={r} className="bg-zinc-900 text-white">
-                    {r}
-                  </option>
-                ))}
-              </select>
+              <div>
+                <label htmlFor="stateOfOrigin" className="sr-only">
+                  State, Province, or Region of Origin
+                </label>
+                <select
+                  id="stateOfOrigin"
+                  name="stateOfOrigin"
+                  value={stateOfOrigin}
+                  onChange={(e) => setStateOfOrigin(e.target.value)}
+                  className="w-full rounded-xl border border-zinc-800/90 bg-zinc-900/85 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20"
+                >
+                  {originCountryObj.regions.map((r) => (
+                    <option
+                      key={`origin-region-${r}`}
+                      value={r}
+                      className="bg-zinc-900 text-white"
+                    >
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Residence: Country & State/Region */}
+          <div className="space-y-1.5 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-purple-300">
+              Current Residence
+            </p>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="countryOfResidence" className="sr-only">
+                  Country of Residence
+                </label>
+                <select
+                  id="countryOfResidence"
+                  name="countryOfResidence"
+                  value={countryOfResidence}
+                  onChange={(e) => handleResidenceCountryChange(e.target.value)}
+                  className="w-full rounded-xl border border-zinc-800/90 bg-zinc-900/85 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20"
+                >
+                  {countries.map((c) => (
+                    <option
+                      key={`residence-${c.code}`}
+                      value={c.name}
+                      className="bg-zinc-900 text-white"
+                    >
+                      {c.name} ({c.dial})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="stateOfResidence" className="sr-only">
+                  State, Province, or Region of Residence
+                </label>
+                <select
+                  id="stateOfResidence"
+                  name="stateOfResidence"
+                  value={stateOfResidence}
+                  onChange={(e) => setStateOfResidence(e.target.value)}
+                  className="w-full rounded-xl border border-zinc-800/90 bg-zinc-900/85 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/20"
+                >
+                  {residenceCountryObj.regions.map((r) => (
+                    <option
+                      key={`residence-region-${r}`}
+                      value={r}
+                      className="bg-zinc-900 text-white"
+                    >
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
 

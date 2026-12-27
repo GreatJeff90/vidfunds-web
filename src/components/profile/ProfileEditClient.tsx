@@ -3,27 +3,35 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
+  Award,
   CheckCircle2,
+  Film,
   Loader2,
   Lock,
   Mail,
+  MapPin,
   ShieldCheck,
   User,
   XCircle,
 } from "lucide-react";
 import { updateProfileAction } from "@/app/dashboard/profile/actions";
+import { getLevelProgress } from "@/lib/levels";
 
 export interface ProfileEditData {
   memberId: string;
   email: string;
   fullName: string;
   username: string;
-  country: string;
+  countryOfOrigin: string;
+  stateOfOrigin: string;
+  countryOfResidence: string;
+  stateOfResidence: string;
   whatsappNumber: string;
   whatsappVerified: boolean;
   socialVerified: boolean;
   accountStatus: string;
   level: number;
+  approvedVideosCount: number;
 }
 
 export default function ProfileEditClient({
@@ -33,12 +41,21 @@ export default function ProfileEditClient({
 }) {
   const [fullName, setFullName] = useState(profile.fullName);
   const [username, setUsername] = useState(profile.username);
-  const [country, setCountry] = useState(profile.country);
+  const [countryOfOrigin, setCountryOfOrigin] = useState(profile.countryOfOrigin);
+  const [stateOfOrigin, setStateOfOrigin] = useState(profile.stateOfOrigin);
+  const [countryOfResidence, setCountryOfResidence] = useState(
+    profile.countryOfResidence
+  );
+  const [stateOfResidence, setStateOfResidence] = useState(
+    profile.stateOfResidence
+  );
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "ok" | "err";
     text: string;
   } | null>(null);
+
+  const progress = getLevelProgress(profile.approvedVideosCount);
 
   const initials =
     fullName
@@ -58,7 +75,10 @@ export default function ProfileEditClient({
       const res = await updateProfileAction({
         fullName,
         username,
-        country,
+        countryOfOrigin,
+        stateOfOrigin,
+        countryOfResidence,
+        stateOfResidence,
       });
       if (!res.ok) {
         setFeedback({ type: "err", text: res.message || "Update failed." });
@@ -93,7 +113,8 @@ export default function ProfileEditClient({
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-fuchsia-400/30 bg-fuchsia-950/60 px-3 py-1 text-[11px] font-bold uppercase text-fuchsia-200">
-            Level {profile.level}
+            <Award className="h-3.5 w-3.5" />
+            Level {progress.level}
           </span>
           <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-purple-400/30 bg-purple-950/70 px-3 py-1 text-[11px] font-bold uppercase text-purple-200">
             <ShieldCheck className="h-3.5 w-3.5 text-purple-300" />
@@ -101,6 +122,33 @@ export default function ProfileEditClient({
           </span>
         </div>
       </header>
+
+      {/* Creator Level Progress Bar */}
+      <div className="rounded-3xl border border-purple-500/25 bg-[#110524] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="inline-flex items-center gap-2 font-bold text-white">
+            <Film className="h-4 w-4 text-purple-300" />
+            Creator Level Progress
+          </span>
+          <span className="font-semibold text-purple-200">
+            {progress.current.toLocaleString()} /{" "}
+            {progress.nextThreshold.toLocaleString()} approved videos
+          </span>
+        </div>
+
+        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-zinc-900">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-purple-500 via-violet-500 to-fuchsia-500 transition-all duration-500"
+            style={{ width: `${progress.percent}%` }}
+          />
+        </div>
+
+        <p className="mt-2 text-[11px] text-purple-200/70">
+          {progress.level >= 6
+            ? "You've reached the maximum tier (Level 6 — Master Creator)."
+            : `${(progress.nextThreshold - progress.current).toLocaleString()} more approved videos to reach Level ${progress.level + 1}.`}
+        </p>
+      </div>
 
       {feedback && (
         <div
@@ -165,9 +213,7 @@ export default function ProfileEditClient({
                 required
                 value={username}
                 onChange={(e) =>
-                  setUsername(
-                    e.target.value.replace(/^@+/, "").toLowerCase()
-                  )
+                  setUsername(e.target.value.replace(/^@+/, "").toLowerCase())
                 }
                 className="w-full rounded-xl border border-purple-500/30 bg-[#090214] py-2.5 pl-8 pr-4 text-sm text-white focus:border-purple-400 focus:outline-none"
               />
@@ -177,21 +223,85 @@ export default function ProfileEditClient({
             </p>
           </div>
 
-          <div>
-            <label
-              htmlFor="country"
-              className="mb-1.5 block text-xs font-semibold text-purple-100"
-            >
-              Country
-            </label>
-            <input
-              id="country"
-              type="text"
-              required
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-              className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-4 py-2.5 text-sm text-white focus:border-purple-400 focus:outline-none"
-            />
+          <div className="border-t border-purple-500/20 pt-3">
+            <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-purple-300">
+              <MapPin className="h-3.5 w-3.5" />
+              <span>Origin &amp; Residence</span>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="country-origin"
+                  className="mb-1.5 block text-xs font-semibold text-purple-100"
+                >
+                  Country of Origin
+                </label>
+                <input
+                  id="country-origin"
+                  type="text"
+                  required
+                  value={countryOfOrigin}
+                  onChange={(e) => setCountryOfOrigin(e.target.value)}
+                  placeholder="e.g. Nigeria"
+                  className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3.5 py-2.5 text-sm text-white focus:border-purple-400 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="state-origin"
+                  className="mb-1.5 block text-xs font-semibold text-purple-100"
+                >
+                  State of Origin
+                </label>
+                <input
+                  id="state-origin"
+                  type="text"
+                  required
+                  value={stateOfOrigin}
+                  onChange={(e) => setStateOfOrigin(e.target.value)}
+                  placeholder="e.g. Lagos"
+                  className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3.5 py-2.5 text-sm text-white focus:border-purple-400 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="country-residence"
+                  className="mb-1.5 block text-xs font-semibold text-purple-100"
+                >
+                  Country of Residence
+                </label>
+                <input
+                  id="country-residence"
+                  type="text"
+                  required
+                  value={countryOfResidence}
+                  onChange={(e) => setCountryOfResidence(e.target.value)}
+                  placeholder="e.g. Nigeria"
+                  className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3.5 py-2.5 text-sm text-white focus:border-purple-400 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="state-residence"
+                  className="mb-1.5 block text-xs font-semibold text-purple-100"
+                >
+                  State of Residence
+                </label>
+                <input
+                  id="state-residence"
+                  type="text"
+                  required
+                  value={stateOfResidence}
+                  onChange={(e) => setStateOfResidence(e.target.value)}
+                  placeholder="e.g. Abuja (FCT)"
+                  className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3.5 py-2.5 text-sm text-white focus:border-purple-400 focus:outline-none"
+                />
+              </div>
+            </div>
           </div>
 
           <button
@@ -247,7 +357,9 @@ export default function ProfileEditClient({
               </p>
               <div className="mt-1 flex items-center justify-between gap-2">
                 <span className="text-zinc-300">
-                  {profile.socialVerified ? "Verified account linked" : "Not verified yet"}
+                  {profile.socialVerified
+                    ? "Verified account linked"
+                    : "Not verified yet"}
                 </span>
                 <Link
                   href="/dashboard/platforms"

@@ -18,7 +18,7 @@ export default async function ProfilePage() {
     supabase
       .from("vf_profiles")
       .select(
-        "member_id, full_name, username, country, whatsapp_number, whatsapp_verified, social_verified, account_status, level"
+        "member_id, full_name, username, country, country_of_origin, state_of_origin, country_of_residence, state_of_residence, whatsapp_number, whatsapp_verified, social_verified, account_status, level, approved_videos_count"
       )
       .eq("id", user.id)
       .maybeSingle(),
@@ -47,16 +47,18 @@ export default async function ProfilePage() {
           (user.user_metadata?.username as string | undefined) ||
           user.email?.split("@")[0] ||
           "",
-        country:
-          profile?.country ||
-          (user.user_metadata?.country as string | undefined) ||
-          "",
+        countryOfOrigin: profile?.country_of_origin || "",
+        stateOfOrigin: profile?.state_of_origin || "",
+        countryOfResidence:
+          profile?.country_of_residence || profile?.country || "",
+        stateOfResidence: profile?.state_of_residence || "",
         whatsappNumber: profile?.whatsapp_number || "",
         whatsappVerified: Boolean(profile?.whatsapp_verified),
         socialVerified:
           Boolean(profile?.social_verified) || (verifiedSocialCount ?? 0) > 0,
         accountStatus: profile?.account_status || "active",
         level: Number(profile?.level ?? 1),
+        approvedVideosCount: Number(profile?.approved_videos_count ?? 0),
       }}
     />
   );

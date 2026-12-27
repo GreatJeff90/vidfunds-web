@@ -42,12 +42,12 @@ const steps = [
 ];
 
 const creatorLevels = [
-  { level: "Lv.1", reward: "0.8 VFP", highlight: false },
-  { level: "Lv.2", reward: "1.6 VFP", highlight: false },
-  { level: "Lv.3", reward: "3.4 VFP", highlight: false },
-  { level: "Lv.4", reward: "4.96 VFP", highlight: false },
-  { level: "Lv.5", reward: "8 VFP", highlight: false },
-  { level: "Lv.6", reward: "16 VFP", highlight: true },
+  { level: "Lv.1", videos: "0–999 videos", highlight: false },
+  { level: "Lv.2", videos: "1,000–1,999", highlight: false },
+  { level: "Lv.3", videos: "2,000–2,999", highlight: false },
+  { level: "Lv.4", videos: "3,000–3,999", highlight: false },
+  { level: "Lv.5", videos: "4,000–4,999", highlight: false },
+  { level: "Lv.6", videos: "5,000–6,000+", highlight: true },
 ];
 
 const trustItems = [
@@ -247,14 +247,15 @@ export default function WorkflowAndTestimonials() {
                 </h2>
               </div>
               <p className="mt-1 text-xs text-purple-200/75">
-                Grow your earnings as you complete approved videos.
+                Levels are based on total approved videos completed — not your
+                VFP balance.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap">
-                {creatorLevels.map(({ level, reward, highlight }, idx) => (
+                {creatorLevels.map(({ level, videos, highlight }, idx) => (
                   <div key={level} className="flex items-center gap-1.5 sm:gap-2">
                     <div
-                      className={`flex w-[74px] flex-col items-center rounded-2xl border px-2 py-3 text-center transition sm:w-auto sm:min-w-[78px] ${
+                      className={`flex w-[86px] flex-col items-center rounded-2xl border px-2 py-3 text-center transition sm:w-auto sm:min-w-[82px] ${
                         highlight
                           ? "border-amber-400/70 bg-gradient-to-b from-amber-500/30 via-purple-900/60 to-[#180730] shadow-[0_0_24px_rgba(251,191,36,0.2)]"
                           : "border-purple-400/25 bg-[#1b0936]"
@@ -272,8 +273,8 @@ export default function WorkflowAndTestimonials() {
                       <span className="text-xs font-extrabold text-white">
                         {level}
                       </span>
-                      <span className="mt-0.5 text-[10px] font-medium text-purple-200/80">
-                        {reward}
+                      <span className="mt-0.5 whitespace-nowrap text-[10px] font-medium text-purple-200/80">
+                        {videos}
                       </span>
                     </div>
 
