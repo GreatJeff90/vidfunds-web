@@ -1,13 +1,14 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import TaskMarketplace, {
-  type CreatorEligibility,
-  type MarketplaceCampaign,
-  type SocialPlatform,
+import type {
+  CreatorEligibility,
+  MarketplaceCampaign,
+  SocialPlatform,
 } from "@/components/tasks/TaskMarketplace";
 import TaskMarketplaceClient from "@/components/tasks/TaskMarketplaceClient";
 
 export const instant = false;
+
 const SAMPLE_CAMPAIGNS: MarketplaceCampaign[] = [
   {
     id: "camp-1",
@@ -69,34 +70,45 @@ export default async function TasksPage() {
     redirect("/login");
   }
 
-  const [{ data: profile }, { data: socialAccounts }, { data: dbCampaigns }] =
-    await Promise.all([
-      supabase
-        .from("vf_profiles")
-        .select("whatsapp_verified, account_status")
-        .eq("id", user.id)
-        .maybeSingle(),
-      supabase
-        .from("vf_social_accounts")
-        .select("platform, status")
-        .eq("user_id", user.id)
-        .eq("status", "verified"),
-      supabase
-        .from("vf_campaigns")
-        .select(
-          "id, title, platform, task_type, description, reward_vfp, creator_limit, approved_count, pending_count, active_reservations_count, reservation_minutes, status"
-        )
-        .order("created_at", { ascending: false })
-        .limit(30),
-    ]);
+  const serverNowIso = new Date().toISOString();
 
-    const { data: rateSetting } = await supabase
-  .from("vf_platform_settings")
-  .select("value_numeric")
-  .eq("key", "vfp_to_ngn_rate")
-  .maybeSingle();
+  const [
+    { data: profile },
+    { data: socialAccounts },
+    { data: dbCampaigns },
+    { data: rateSetting },
+    { data: userReservations },
+  ] = await Promise.all([
+    supabase
+      .from("vf_profiles")
+      .select("whatsapp_verified, account_status")
+      .eq("id", user.id)
+      .maybeSingle(),
+    supabase
+      .from("vf_social_accounts")
+      .select("platform, status")
+      .eq("user_id", user.id)
+      .eq("status", "verified"),
+    supabase
+      .from("vf_campaigns")
+      .select(
+        "id, title, platform, task_type, description, reward_vfp, creator_limit, approved_count, pending_count, active_reservations_count, reservation_minutes, status, closes_at"
+      )
+      .order("created_at", { ascending: false })
+      .limit(30),
+    supabase
+      .from("vf_platform_settings")
+      .select("value_numeric")
+      .eq("key", "vfp_to_ngn_rate")
+      .maybeSingle(),
+    supabase
+      .from("vf_task_reservations")
+      .select("id, campaign_id, status, expires_at, reserved_at, submission_url")
+      .eq("user_id", user.id)
+      .in("status", ["reserved", "submitted"]),
+  ]);
 
-const ngnPerVfp = Number(rateSetting?.value_numeric ?? 50);
+  const ngnPerVfp = Number(rateSetting?.value_numeric ?? 50);
 
   const verifiedPlatforms = (socialAccounts ?? [])
     .map((row) => row.platform as SocialPlatform)
@@ -123,7 +135,12 @@ const ngnPerVfp = Number(rateSetting?.value_numeric ?? 50);
           pendingCount: Number(row.pending_count ?? 0),
           activeReservationsCount: Number(row.active_reservations_count ?? 0),
           reservationMinutes: Number(row.reservation_minutes ?? 120),
-          deadlineLabel: "Soon",
+          deadlineLabel: row.closes_at
+            ? new Date(row.closes_at).toLocaleDateString("en-US", {
+                month: "short",
+                day: "2-digit",
+              })
+            : "Soon",
           status:
             row.status === "paused" || row.status === "closed"
               ? row.status
@@ -131,11 +148,22 @@ const ngnPerVfp = Number(rateSetting?.value_numeric ?? 50);
         }))
       : SAMPLE_CAMPAIGNS;
 
+  const activeReservations = (userReservations ?? []).map((r) => ({
+    id: String(r.id),
+    campaignId: String(r.campaign_id),
+    status: r.status as "reserved" | "submitted",
+    expiresAt: r.expires_at,
+    reservedAt: r.reserved_at,
+    submissionUrl: r.submission_url,
+  }));
+
   return (
-  <TaskMarketplaceClient
-    campaigns={campaigns}
-    eligibility={eligibility}
-    ngnPerVfp={ngnPerVfp}
-  />
-);
+    <TaskMarketplaceClient
+      campaigns={campaigns}
+      eligibility={eligibility}
+      ngnPerVfp={ngnPerVfp}
+      serverNowIso={serverNowIso}
+      activeReservations={activeReservations}
+    />
+  );
 }

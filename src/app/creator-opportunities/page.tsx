@@ -43,12 +43,12 @@ const PLATFORMS: Platform[] = [
 ];
 
 const CREATOR_LEVELS = [
-  { level: "Level 1", gross: "₦50", commission: "10%", net: "₦45", vfp: "0.90 VFP", req: "1,000 videos" },
-  { level: "Level 2", gross: "₦100", commission: "10%", net: "₦90", vfp: "1.80 VFP", req: "2,000 videos" },
-  { level: "Level 3", gross: "₦200", commission: "15%", net: "₦170", vfp: "3.40 VFP", req: "3,000 videos" },
-  { level: "Level 4", gross: "₦300", commission: "17%", net: "₦249", vfp: "4.98 VFP", req: "4,000 videos" },
-  { level: "Level 5", gross: "₦500", commission: "20%", net: "₦400", vfp: "8.00 VFP", req: "5,000 videos" },
-  { level: "Level 6", gross: "₦1,000", commission: "20%", net: "₦800", vfp: "16.00 VFP", req: "Highest default" },
+  { level: "Level 1", gross: "₦50", commission: "10%", net: "₦45", vfp: "0.90 VFP", req: "Free (Default start)" },
+  { level: "Level 2", gross: "₦100", commission: "10%", net: "₦90", vfp: "1.80 VFP", req: "1,000 approved videos" },
+  { level: "Level 3", gross: "₦200", commission: "15%", net: "₦170", vfp: "3.40 VFP", req: "2,000 approved videos" },
+  { level: "Level 4", gross: "₦300", commission: "17%", net: "₦249", vfp: "4.98 VFP", req: "3,000 approved videos" },
+  { level: "Level 5", gross: "₦500", commission: "20%", net: "₦400", vfp: "8.00 VFP", req: "4,000 approved videos" },
+  { level: "Level 6", gross: "₦1,000", commission: "20%", net: "₦800", vfp: "16.00 VFP", req: "5,000 approved videos" },
 ];
 
 const SAMPLE_OPPORTUNITIES: OpportunityPreview[] = [
@@ -63,8 +63,8 @@ const SAMPLE_OPPORTUNITIES: OpportunityPreview[] = [
     vfpReward: "1.80 VFP",
     ngnReference: "₦90 net ref",
     slotsAvailable: "Slots controlled live",
-    deadline: "2h default",
-    audience: "Nigeria & Approved Countries",
+    deadline: "Set per campaign",
+    audience: "Origin / Residence Targeted",
   },
   {
     id: "react-1",
@@ -77,7 +77,7 @@ const SAMPLE_OPPORTUNITIES: OpportunityPreview[] = [
     vfpReward: "8.00 VFP",
     ngnReference: "₦400 net ref",
     slotsAvailable: "Slots controlled live",
-    deadline: "2h default",
+    deadline: "Set per campaign",
     audience: "Targeted / Worldwide",
   },
   {
@@ -91,8 +91,8 @@ const SAMPLE_OPPORTUNITIES: OpportunityPreview[] = [
     vfpReward: "16.00 VFP",
     ngnReference: "₦800 net ref",
     slotsAvailable: "Slots controlled live",
-    deadline: "2h default",
-    audience: "Worldwide (Active Countries)",
+    deadline: "Set per campaign",
+    audience: "All Eligible Creators",
   },
 ];
 
@@ -152,7 +152,7 @@ export default function CreatorOpportunitiesPage() {
             </div>
           </div>
 
-          {/* 1. Create Original Video vs 2. Create Reaction Video (Exact Spec Order) */}
+          {/* 1. Create Original Video vs 2. Create Reaction Video */}
           <div className="mt-14 grid gap-6 md:grid-cols-2">
             <div className="rounded-3xl border border-zinc-800/90 bg-zinc-950/90 p-7">
               <div className="flex items-center justify-between">
@@ -228,11 +228,12 @@ export default function CreatorOpportunitiesPage() {
               <Clock className="mt-0.5 h-5 w-5 shrink-0 text-purple-400" />
               <div>
                 <h3 className="text-sm font-bold text-white">
-                  2-Hour Default Deadline
+                  Server-Synced Deadlines
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                  Each reservation has an independent server-synced countdown.
-                  Expired slots reopen for other eligible creators.
+                  Each campaign sets its own reservation duration with a
+                  server-authoritative countdown. Expired slots reopen for other
+                  eligible creators automatically.
                 </p>
               </div>
             </div>
@@ -371,8 +372,8 @@ export default function CreatorOpportunitiesPage() {
                   Six Default Creator Levels
                 </h2>
                 <p className="mt-1 text-sm text-zinc-400">
-                  New creators start at Level 1 (0 VFP). Progression counts
-                  only approved qualifying videos while at the current level.
+                  New creators start at Level 1 (Free). Upgrades are based on
+                  total approved videos completed—or manual Super Admin upgrade.
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
@@ -389,7 +390,7 @@ export default function CreatorOpportunitiesPage() {
                     <th className="py-3 px-4">Commission</th>
                     <th className="py-3 px-4">Creator Net</th>
                     <th className="py-3 px-4">VFP Reward</th>
-                    <th className="py-3 pl-4">Auto Progression</th>
+                    <th className="py-3 pl-4">Videos to Upgrade</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-900">

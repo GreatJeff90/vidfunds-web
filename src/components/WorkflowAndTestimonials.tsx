@@ -42,12 +42,12 @@ const steps = [
 ];
 
 const creatorLevels = [
-  { level: "Lv.1", videos: "0–999 videos", highlight: false },
-  { level: "Lv.2", videos: "1,000–1,999", highlight: false },
-  { level: "Lv.3", videos: "2,000–2,999", highlight: false },
-  { level: "Lv.4", videos: "3,000–3,999", highlight: false },
-  { level: "Lv.5", videos: "4,000–4,999", highlight: false },
-  { level: "Lv.6", videos: "5,000–6,000+", highlight: true },
+  { level: "Lv.1", videos: "Free", rate: "₦50/vid", highlight: false },
+  { level: "Lv.2", videos: "1,000", rate: "₦100/vid", highlight: false },
+  { level: "Lv.3", videos: "2,000", rate: "₦200/vid", highlight: false },
+  { level: "Lv.4", videos: "3,000", rate: "₦300/vid", highlight: false },
+  { level: "Lv.5", videos: "4,000", rate: "₦500/vid", highlight: false },
+  { level: "Lv.6", videos: "5,000", rate: "₦1,000/vid", highlight: true },
 ];
 
 const trustItems = [
@@ -236,7 +236,7 @@ export default function WorkflowAndTestimonials() {
         {/* 3. CREATOR LEVELS + ACCOUNT SECURITY & TRUST */}
         <div className="grid gap-5 lg:grid-cols-12">
           {/* Creator Levels */}
-          <div className="flex flex-col justify-between rounded-[26px] border border-purple-500/25 bg-[#110524] p-5 sm:p-6 lg:col-span-7">
+          <div className="flex min-w-0 flex-col justify-between rounded-[26px] border border-purple-500/25 bg-[#110524] p-5 sm:p-6 lg:col-span-7">
             <div>
               <div className="flex items-center gap-2.5">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-600/30 text-purple-200 ring-1 ring-purple-400/30">
@@ -247,43 +247,38 @@ export default function WorkflowAndTestimonials() {
                 </h2>
               </div>
               <p className="mt-1 text-xs text-purple-200/75">
-                Levels are based on total approved videos completed — not your
-                VFP balance.
+                Levels are based on approved videos completed — not your VFP
+                balance.
               </p>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap">
-                {creatorLevels.map(({ level, videos, highlight }, idx) => (
-                  <div key={level} className="flex items-center gap-1.5 sm:gap-2">
-                    <div
-                      className={`flex w-[86px] flex-col items-center rounded-2xl border px-2 py-3 text-center transition sm:w-auto sm:min-w-[82px] ${
+              <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+                {creatorLevels.map(({ level, videos, rate, highlight }) => (
+                  <div
+                    key={level}
+                    className={`flex min-w-0 flex-col items-center rounded-2xl border px-2 py-3 text-center transition ${
+                      highlight
+                        ? "border-amber-400/70 bg-gradient-to-b from-amber-500/30 via-purple-900/60 to-[#180730] shadow-[0_0_24px_rgba(251,191,36,0.2)]"
+                        : "border-purple-400/25 bg-[#1b0936]"
+                    }`}
+                  >
+                    <span
+                      className={`mb-1.5 flex h-8 w-8 items-center justify-center rounded-xl ${
                         highlight
-                          ? "border-amber-400/70 bg-gradient-to-b from-amber-500/30 via-purple-900/60 to-[#180730] shadow-[0_0_24px_rgba(251,191,36,0.2)]"
-                          : "border-purple-400/25 bg-[#1b0936]"
+                          ? "bg-amber-400/20 ring-1 ring-amber-300/40"
+                          : "bg-purple-500/25 ring-1 ring-purple-300/20"
                       }`}
                     >
-                      <span
-                        className={`mb-1.5 flex h-8 w-8 items-center justify-center rounded-xl ${
-                          highlight
-                            ? "bg-amber-400/20 ring-1 ring-amber-300/40"
-                            : "bg-purple-500/25 ring-1 ring-purple-300/20"
-                        }`}
-                      >
-                        <LevelBadgeIcon highlight={highlight} />
-                      </span>
-                      <span className="text-xs font-extrabold text-white">
-                        {level}
-                      </span>
-                      <span className="mt-0.5 whitespace-nowrap text-[10px] font-medium text-purple-200/80">
-                        {videos}
-                      </span>
-                    </div>
-
-                    {idx < creatorLevels.length - 1 && (
-                      <ArrowRight
-                        className="hidden h-3.5 w-3.5 shrink-0 text-purple-400/75 md:block"
-                        aria-hidden="true"
-                      />
-                    )}
+                      <LevelBadgeIcon highlight={highlight} />
+                    </span>
+                    <span className="text-xs font-extrabold text-white">
+                      {level}
+                    </span>
+                    <span className="mt-0.5 text-[10px] font-semibold text-purple-100/90">
+                      {videos}
+                    </span>
+                    <span className="mt-0.5 text-[10px] font-medium text-purple-300/80">
+                      {rate}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -301,7 +296,7 @@ export default function WorkflowAndTestimonials() {
           </div>
 
           {/* Account Security & Trust */}
-          <div className="rounded-[26px] border border-purple-500/25 bg-[#110524] p-5 sm:p-6 lg:col-span-5">
+          <div className="min-w-0 rounded-[26px] border border-purple-500/25 bg-[#110524] p-5 sm:p-6 lg:col-span-5">
             <div className="flex items-center gap-2.5">
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-600/30 text-purple-200 ring-1 ring-purple-400/30">
                 <ShieldCheck className="h-4 w-4" />
