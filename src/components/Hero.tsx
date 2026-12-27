@@ -92,7 +92,7 @@ export default function Hero() {
       {/* Full-bleed dark-purple studio backdrop */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_25%,rgba(126,34,206,0.34),transparent_52%),radial-gradient(circle_at_82%_40%,rgba(147,51,234,0.42),transparent_55%),linear-gradient(135deg,#07020f_0%,#14052b_52%,#090214_100%)]" />
 
-      {/* Main Hero Canvas (matched to Navbar's max-w-7xl container) */}
+      {/* Main Hero Canvas */}
       <div className="relative z-10 mx-auto grid min-h-[430px] max-w-7xl items-center px-4 sm:px-6 lg:min-h-[490px] lg:grid-cols-12 lg:px-8">
         {/* Left Column: Copy, Dual CTAs, Trust Row */}
         <div className="space-y-5 py-9 lg:col-span-6 lg:py-12 lg:pr-8">
@@ -148,19 +148,21 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Right Column: Edge-blended Creator Photo + Floating Chips */}
-        <div className="relative h-[340px] w-full sm:h-[410px] lg:col-span-6 lg:h-full lg:min-h-[490px]">
-          <Image
-            src="/girl.png"
-            alt="VidFunds creator with headphones, ring light, and VidFunds hoodie"
-            fill
-            priority
-            sizes="(max-width: 1024px) 100vw, 45vw"
-            className="object-cover object-top"
-          />
+        {/* Right Column: Full Uncropped Creator Photo + Floating Chips */}
+        <div className="relative flex w-full items-end justify-center pt-2 lg:col-span-6 lg:h-full lg:min-h-[490px] lg:pt-6">
+          <div className="relative aspect-[4/3] w-full max-w-[600px] lg:aspect-auto lg:h-[460px]">
+            <Image
+              src="/girl.png"
+              alt="VidFunds creator with headphones, ring light, and VidFunds hoodie"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-contain object-bottom"
+            />
+          </div>
 
           {/* Floating Chip 1: Video Approved +16 VFP */}
-          <div className="absolute left-4 top-6 z-10 flex items-center gap-2.5 rounded-2xl border border-emerald-400/40 bg-[#0d071b]/90 px-3.5 py-2 shadow-[0_12px_32px_rgba(0,0,0,0.65)] backdrop-blur-md sm:left-6 sm:top-8">
+          <div className="absolute left-2 top-4 z-10 flex items-center gap-2.5 rounded-2xl border border-emerald-400/40 bg-[#0d071b]/90 px-3.5 py-2 shadow-[0_12px_32px_rgba(0,0,0,0.65)] backdrop-blur-md sm:left-4 sm:top-6 lg:left-2 lg:top-8">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
               <CheckCircle2 className="h-4 w-4" />
             </span>
@@ -175,7 +177,7 @@ export default function Hero() {
           </div>
 
           {/* Floating Chip 2: My Wallet 1,500 VFP */}
-          <div className="absolute bottom-8 left-4 z-10 flex items-center gap-3 rounded-2xl border border-purple-400/45 bg-[#14072b]/92 px-4 py-2.5 shadow-[0_14px_36px_rgba(88,28,135,0.55)] backdrop-blur-md sm:bottom-10 sm:left-6">
+          <div className="absolute bottom-6 left-2 z-10 flex items-center gap-3 rounded-2xl border border-purple-400/45 bg-[#14072b]/92 px-4 py-2.5 shadow-[0_14px_36px_rgba(88,28,135,0.55)] backdrop-blur-md sm:bottom-8 sm:left-4 lg:bottom-10 lg:left-2">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-zinc-950 shadow-sm">
               <Coins className="h-4 w-4" />
             </span>
@@ -191,7 +193,7 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Bottom Platforms & App Coming Soon Strip (matched to Navbar's max-w-7xl container) */}
+      {/* Bottom Platforms & App Coming Soon Strip */}
       <div className="relative z-10 border-t border-purple-500/25 bg-[#110524]/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3.5 px-4 py-3.5 sm:px-6 lg:flex-row lg:items-center lg:px-8">
           <div className="flex flex-wrap items-center gap-3">
