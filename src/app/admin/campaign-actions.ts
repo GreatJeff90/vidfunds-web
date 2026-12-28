@@ -19,8 +19,9 @@ export interface CreateTargetedCampaignInput {
   rewardVfp: number;
   rewardLevel: number;
   description: string;
+  audioInstructionUrl?: string | null;
+  videoInstructionUrl?: string | null;
   reservationDurationSeconds: number;
-  closesAt?: string | null;
   audienceMode: AudienceMode;
   combineRule?: CombineRule | null;
   originCountries: string[];
@@ -80,6 +81,8 @@ export async function createTargetedCampaignAction(
       allowed_platforms: input.allowedPlatforms,
       task_type: input.taskType,
       description: input.description.trim(),
+      audio_instruction_url: input.audioInstructionUrl ?? null,
+      video_instruction_url: input.videoInstructionUrl ?? null,
       creator_limit: Math.floor(input.creatorLimit),
       budget_vfp: Number(input.budgetVfp),
       reward_vfp: Number(input.rewardVfp),
@@ -92,7 +95,6 @@ export async function createTargetedCampaignAction(
         1,
         Math.round(input.reservationDurationSeconds / 60)
       ),
-      closes_at: input.closesAt ? new Date(input.closesAt).toISOString() : null,
       status: "open",
       audience_mode: input.audienceMode,
       combine_rule: normalizedCombineRule,
@@ -126,6 +128,8 @@ export async function createTargetedCampaignAction(
       included_count: input.includedUserIds.length,
       excluded_count: input.excludedUserIds.length,
       reservation_duration_seconds: input.reservationDurationSeconds,
+      has_audio_instruction: Boolean(input.audioInstructionUrl),
+      has_video_instruction: Boolean(input.videoInstructionUrl),
     },
   });
 

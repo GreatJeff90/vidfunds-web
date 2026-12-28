@@ -1,16 +1,25 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
+  Camera,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   Clock,
   Eye,
+  Mic,
   Search,
   ShieldAlert,
+  Square,
+  Trash2,
+  Upload,
   UserMinus,
   UserPlus,
+  Video,
   XCircle,
 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 import {
   createTargetedCampaignAction,
   runReservationExpirationCronAction,
@@ -67,6 +76,219 @@ function toggleNumber(list: number[], value: number): number[] {
     : [...list, value];
 }
 
+async function uploadInstructionBlob(
+  blob: Blob,
+  kind: "audio" | "video",
+  ext: string
+): Promise<string> {
+  const supabase = createClient();
+  const path = `${kind}/${crypto.randomUUID()}.${ext}`;
+
+  const { error } = await supabase.storage
+    .from("campaign-instructions")
+    .upload(path, blob, {
+      contentType: blob.type || (kind === "audio" ? "audio/webm" : "video/mp4"),
+      upsert: false,
+    });
+
+  if (error) {
+    throw new Error(`Failed to upload ${kind} instruction: ${error.message}`);
+  }
+
+  const { data } = supabase.storage
+    .from("campaign-instructions")
+    .getPublicUrl(path);
+
+  return data.publicUrl;
+}
+
+function NestedLocationPicker({
+  label,
+  allCountries,
+  locationCatalog,
+  selectedCountries,
+  selectedStates,
+  onChangeCountries,
+  onChangeStates,
+}: {
+  label: string;
+  allCountries: string[];
+  locationCatalog: Record<string, string[]>;
+  selectedCountries: string[];
+  selectedStates: string[];
+  onChangeCountries: (countries: string[]) => void;
+  onChangeStates: (states: string[]) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [expandedCountry, setExpandedCountry] = useState<string | null>(null);
+
+  const allCountriesSelected =
+    allCountries.length > 0 &&
+    allCountries.every((c) => selectedCountries.includes(c));
+
+  function handleToggleAllCountries() {
+    if (allCountriesSelected) {
+      onChangeCountries([]);
+      onChangeStates([]);
+    } else {
+      onChangeCountries([...allCountries]);
+    }
+  }
+
+  function handleToggleCountry(country: string) {
+    setExpandedCountry((prev) => (prev === country ? null : country));
+  }
+
+  function handleToggleAllStates(country: string) {
+    const statesInCountry = locationCatalog[country] ?? [];
+    const allInCountrySelected =
+      statesInCountry.length > 0 &&
+      statesInCountry.every((s) => selectedStates.includes(s));
+
+    if (allInCountrySelected) {
+      const nextStates = selectedStates.filter(
+        (s) => !statesInCountry.includes(s)
+      );
+      onChangeStates(nextStates);
+      onChangeCountries(selectedCountries.filter((c) => c !== country));
+    } else {
+      const nextStates = Array.from(
+        new Set([...selectedStates, ...statesInCountry])
+      );
+      onChangeStates(nextStates);
+      if (!selectedCountries.includes(country)) {
+        onChangeCountries([...selectedCountries, country]);
+      }
+    }
+  }
+
+  function handleToggleState(country: string, state: string) {
+    const exists = selectedStates.includes(state);
+    const nextStates = exists
+      ? selectedStates.filter((s) => s !== state)
+      : [...selectedStates, state];
+    onChangeStates(nextStates);
+
+    const statesInCountry = locationCatalog[country] ?? [];
+    const hasAnySelectedInCountry = statesInCountry.some((s) =>
+      nextStates.includes(s)
+    );
+    if (hasAnySelectedInCountry && !selectedCountries.includes(country)) {
+      onChangeCountries([...selectedCountries, country]);
+    } else if (!hasAnySelectedInCountry && selectedCountries.includes(country)) {
+      onChangeCountries(selectedCountries.filter((c) => c !== country));
+    }
+  }
+
+  const summaryText = allCountriesSelected
+    ? "All Countries"
+    : selectedStates.length > 0
+      ? `${selectedCountries.length} countr${selectedCountries.length === 1 ? "y" : "ies"} • ${selectedStates.length} state${selectedStates.length === 1 ? "" : "s"}`
+      : selectedCountries.length > 0
+        ? `${selectedCountries.length} countr${selectedCountries.length === 1 ? "y" : "ies"} selected`
+        : "Any (no restriction)";
+
+  return (
+    <div className="space-y-2 rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+      <p className="text-xs font-bold text-purple-300">{label}</p>
+
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className="flex w-full items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-left text-xs text-white transition hover:border-purple-500/50"
+      >
+        <span className="truncate">{summaryText}</span>
+        {open ? (
+          <ChevronDown className="h-4 w-4 shrink-0 text-purple-300" />
+        ) : (
+          <ChevronRight className="h-4 w-4 shrink-0 text-zinc-400" />
+        )}
+      </button>
+
+      {open && (
+        <div className="max-h-64 space-y-1 overflow-y-auto rounded-xl border border-zinc-800 bg-[#090214] p-2 text-xs">
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 font-bold text-purple-200 hover:bg-zinc-900">
+            <input
+              type="checkbox"
+              checked={allCountriesSelected}
+              onChange={handleToggleAllCountries}
+              className="accent-purple-500"
+            />
+            <span>All Countries</span>
+          </label>
+
+          <div className="my-1 border-t border-zinc-800/80" />
+
+          {allCountries.map((country) => {
+            const states = locationCatalog[country] ?? [];
+            const selectedInCountryCount = states.filter((s) =>
+              selectedStates.includes(s)
+            ).length;
+            const allInCountrySelected =
+              states.length > 0 && selectedInCountryCount === states.length;
+            const isExpanded = expandedCountry === country;
+
+            return (
+              <div key={country} className="rounded-lg bg-zinc-950/60">
+                <button
+                  type="button"
+                  onClick={() => handleToggleCountry(country)}
+                  className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left hover:bg-zinc-900"
+                >
+                  <span className="flex items-center gap-2 font-semibold text-white">
+                    {isExpanded ? (
+                      <ChevronDown className="h-3.5 w-3.5 text-purple-300" />
+                    ) : (
+                      <ChevronRight className="h-3.5 w-3.5 text-zinc-500" />
+                    )}
+                    <span>{country}</span>
+                  </span>
+                  <span className="text-[10px] text-zinc-400">
+                    {allInCountrySelected
+                      ? "All States"
+                      : selectedInCountryCount > 0
+                        ? `${selectedInCountryCount} selected`
+                        : `${states.length} states`}
+                  </span>
+                </button>
+
+                {isExpanded && (
+                  <div className="ml-5 space-y-1 border-l border-zinc-800 pb-2 pl-2 pt-1">
+                    <label className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 font-bold text-fuchsia-300 hover:bg-zinc-900">
+                      <input
+                        type="checkbox"
+                        checked={allInCountrySelected}
+                        onChange={() => handleToggleAllStates(country)}
+                        className="accent-fuchsia-500"
+                      />
+                      <span>All States</span>
+                    </label>
+
+                    {states.map((state) => (
+                      <label
+                        key={`${country}-${state}`}
+                        className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-zinc-300 hover:bg-zinc-900"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selectedStates.includes(state)}
+                          onChange={() => handleToggleState(country, state)}
+                          className="accent-purple-500"
+                        />
+                        <span>{state}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function CampaignBuilderClient({
   creators,
   locationCatalog,
@@ -81,7 +303,7 @@ export default function CampaignBuilderClient({
     [locationCatalog]
   );
 
-  // 1-5 Campaign basics
+  // 1-5 Campaign basics (Reward Level removed)
   const [title, setTitle] = useState("");
   const [taskType, setTaskType] = useState<TaskTypeId>("topic");
   const [allowedPlatforms, setAllowedPlatforms] = useState<PlatformId[]>([
@@ -90,17 +312,35 @@ export default function CampaignBuilderClient({
   const [creatorLimit, setCreatorLimit] = useState(50);
   const [budgetVfp, setBudgetVfp] = useState(500);
   const [rewardVfp, setRewardVfp] = useState(10);
-  const [rewardLevel, setRewardLevel] = useState(1);
   const [description, setDescription] = useState("");
 
-  // 6. Task reservation duration (separate from campaign closing time)
+  // Audio recording instructions (mic only, no upload)
+  const [isRecordingAudio, setIsRecordingAudio] = useState(false);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [audioError, setAudioError] = useState<string | null>(null);
+  const audioRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const audioBlobRef = useRef<Blob | null>(null);
+
+  // Video instructions (open camera OR upload from gallery)
+  const [showVideoOptions, setShowVideoOptions] = useState(false);
+  const [isRecordingVideo, setIsRecordingVideo] = useState(false);
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [videoError, setVideoError] = useState<string | null>(null);
+  const videoRecorderRef = useRef<MediaRecorder | null>(null);
+  const videoStreamRef = useRef<MediaStream | null>(null);
+  const videoChunksRef = useRef<Blob[]>([]);
+  const videoBlobRef = useRef<Blob | null>(null);
+  const liveVideoPreviewRef = useRef<HTMLVideoElement | null>(null);
+  const galleryInputRef = useRef<HTMLInputElement | null>(null);
+
+  // 6. Task reservation duration (no campaign closing date)
   const [useCustomDuration, setUseCustomDuration] = useState(false);
   const [presetSeconds, setPresetSeconds] = useState(2 * 3600);
   const [customValue, setCustomValue] = useState(4);
   const [customUnit, setCustomUnit] = useState<"minutes" | "hours" | "days">(
     "hours"
   );
-  const [closesAt, setClosesAt] = useState("");
 
   // 7-8. Audience targeting
   const [audienceMode, setAudienceMode] = useState<AudienceMode>("all_users");
@@ -124,21 +364,112 @@ export default function CampaignBuilderClient({
     text: string;
   } | null>(null);
 
-  const originStateOptions = useMemo(() => {
-    const source =
-      originCountries.length > 0 ? originCountries : allCountries;
-    return Array.from(
-      new Set(source.flatMap((c) => locationCatalog[c] ?? []))
-    ).sort();
-  }, [originCountries, allCountries, locationCatalog]);
+  useEffect(() => {
+    return () => {
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      if (videoUrl) URL.revokeObjectURL(videoUrl);
+      videoStreamRef.current?.getTracks().forEach((t) => t.stop());
+    };
+  }, [audioUrl, videoUrl]);
 
-  const residenceStateOptions = useMemo(() => {
-    const source =
-      residenceCountries.length > 0 ? residenceCountries : allCountries;
-    return Array.from(
-      new Set(source.flatMap((c) => locationCatalog[c] ?? []))
-    ).sort();
-  }, [residenceCountries, allCountries, locationCatalog]);
+  async function startAudioRecording() {
+    setAudioError(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      audioChunksRef.current = [];
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) audioChunksRef.current.push(ev.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(audioChunksRef.current, { type: "audio/webm" });
+        audioBlobRef.current = blob;
+        if (audioUrl) URL.revokeObjectURL(audioUrl);
+        setAudioUrl(URL.createObjectURL(blob));
+        stream.getTracks().forEach((t) => t.stop());
+      };
+
+      recorder.start();
+      audioRecorderRef.current = recorder;
+      setIsRecordingAudio(true);
+    } catch {
+      setAudioError("Microphone access denied or unavailable in this browser.");
+    }
+  }
+
+  function stopAudioRecording() {
+    audioRecorderRef.current?.stop();
+    setIsRecordingAudio(false);
+  }
+
+  function clearAudioRecording() {
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
+    audioBlobRef.current = null;
+    setAudioUrl(null);
+    setAudioError(null);
+  }
+
+  async function startCameraRecording() {
+    setVideoError(null);
+    setShowVideoOptions(false);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: true,
+      });
+      videoStreamRef.current = stream;
+      if (liveVideoPreviewRef.current) {
+        liveVideoPreviewRef.current.srcObject = stream;
+      }
+
+      const recorder = new MediaRecorder(stream);
+      videoChunksRef.current = [];
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) videoChunksRef.current.push(ev.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(videoChunksRef.current, { type: "video/webm" });
+        videoBlobRef.current = blob;
+        if (videoUrl) URL.revokeObjectURL(videoUrl);
+        setVideoUrl(URL.createObjectURL(blob));
+        stream.getTracks().forEach((t) => t.stop());
+        videoStreamRef.current = null;
+      };
+
+      recorder.start();
+      videoRecorderRef.current = recorder;
+      setIsRecordingVideo(true);
+    } catch {
+      setVideoError("Camera access denied or unavailable in this browser.");
+    }
+  }
+
+  function stopCameraRecording() {
+    videoRecorderRef.current?.stop();
+    setIsRecordingVideo(false);
+  }
+
+  function handleGalleryVideoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    videoBlobRef.current = file;
+    if (videoUrl) URL.revokeObjectURL(videoUrl);
+    setVideoUrl(URL.createObjectURL(file));
+    setShowVideoOptions(false);
+    setVideoError(null);
+  }
+
+  function clearVideoInstruction() {
+    if (videoUrl) URL.revokeObjectURL(videoUrl);
+    videoBlobRef.current = null;
+    setVideoUrl(null);
+    setVideoError(null);
+    if (galleryInputRef.current) {
+      galleryInputRef.current.value = "";
+    }
+  }
 
   const reservationDurationSeconds = useCustomDuration
     ? durationToSeconds(customValue, customUnit)
@@ -204,6 +535,29 @@ export default function CampaignBuilderClient({
 
     setSubmitting(true);
     try {
+      let audioInstructionUrl: string | null = null;
+      let videoInstructionUrl: string | null = null;
+
+      if (audioBlobRef.current) {
+        audioInstructionUrl = await uploadInstructionBlob(
+          audioBlobRef.current,
+          "audio",
+          "webm"
+        );
+      }
+
+      if (videoBlobRef.current) {
+        const isGalleryFile = videoBlobRef.current instanceof File;
+        const ext = isGalleryFile
+          ? (videoBlobRef.current as File).name.split(".").pop() || "mp4"
+          : "webm";
+        videoInstructionUrl = await uploadInstructionBlob(
+          videoBlobRef.current,
+          "video",
+          ext
+        );
+      }
+
       const res = await createTargetedCampaignAction({
         title,
         taskType,
@@ -211,10 +565,12 @@ export default function CampaignBuilderClient({
         creatorLimit,
         budgetVfp,
         rewardVfp,
-        rewardLevel,
+        rewardLevel: targetLevels[0] ?? 1,
         description,
+        audioInstructionUrl,
+        videoInstructionUrl,
         reservationDurationSeconds,
-        closesAt: closesAt || null,
+        // closesAt: null,
         audienceMode,
         combineRule: audienceMode === "combined" ? combineRule : null,
         originCountries,
@@ -233,8 +589,18 @@ export default function CampaignBuilderClient({
       if (res.ok) {
         setTitle("");
         setDescription("");
+        clearAudioRecording();
+        clearVideoInstruction();
         setConfirmedPreview(false);
       }
+    } catch (err) {
+      setFeedback({
+        type: "err",
+        text:
+          err instanceof Error
+            ? err.message
+            : "Failed to upload instruction media.",
+      });
     } finally {
       setSubmitting(false);
     }
@@ -316,7 +682,7 @@ export default function CampaignBuilderClient({
           })}
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-3">
           <label className="space-y-1 text-xs text-purple-200/80">
             <span>Creator Slots</span>
             <input
@@ -347,20 +713,6 @@ export default function CampaignBuilderClient({
               className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-sm text-white"
             />
           </label>
-          <label className="space-y-1 text-xs text-purple-200/80">
-            <span>Reward Level</span>
-            <select
-              value={rewardLevel}
-              onChange={(e) => setRewardLevel(Number(e.target.value))}
-              className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-sm text-white"
-            >
-              {[1, 2, 3, 4, 5, 6].map((lvl) => (
-                <option key={lvl} value={lvl}>
-                  Level {lvl}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
 
         <textarea
@@ -371,7 +723,151 @@ export default function CampaignBuilderClient({
           className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-4 py-2.5 text-sm"
         />
 
-        {/* 6. Task Reservation Duration vs Campaign Closing */}
+        {/* Audio & Video Instructions (Record Audio, Record or Upload Video) */}
+        <div className="grid gap-4 md:grid-cols-2">
+          {/* Audio Mic Record */}
+          <div className="space-y-3 rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-purple-300">
+              Voice Instructions (Record Audio)
+            </p>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {!isRecordingAudio ? (
+                <button
+                  type="button"
+                  onClick={startAudioRecording}
+                  className="inline-flex items-center gap-2 rounded-xl border border-purple-400/50 bg-purple-600/25 px-3.5 py-2 text-xs font-bold text-white hover:bg-purple-600/40"
+                >
+                  <Mic className="h-4 w-4 text-purple-200" />
+                  <span>{audioUrl ? "Re-record Audio" : "Record Audio"}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={stopAudioRecording}
+                  className="inline-flex items-center gap-2 rounded-xl border border-rose-400 bg-rose-600/30 px-3.5 py-2 text-xs font-bold text-rose-100"
+                >
+                  <Square className="h-3.5 w-3.5 fill-current" />
+                  <span>Stop Recording</span>
+                </button>
+              )}
+
+              {audioUrl && !isRecordingAudio && (
+                <button
+                  type="button"
+                  onClick={clearAudioRecording}
+                  className="inline-flex items-center gap-1 rounded-xl border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-300 hover:bg-zinc-900"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Remove</span>
+                </button>
+              )}
+            </div>
+
+            {audioError && (
+              <p className="text-xs text-rose-300">{audioError}</p>
+            )}
+
+            {audioUrl && (
+              <audio controls src={audioUrl} className="w-full pt-1" />
+            )}
+          </div>
+
+          {/* Video Instructions (Open Camera OR Upload from Gallery) */}
+          <div className="space-y-3 rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-purple-300">
+              Video Instructions (Record or Upload)
+            </p>
+
+            <input
+              ref={galleryInputRef}
+              type="file"
+              accept="video/*"
+              onChange={handleGalleryVideoChange}
+              className="hidden"
+            />
+
+            <div className="flex flex-wrap items-center gap-2">
+              {!isRecordingVideo ? (
+                <button
+                  type="button"
+                  onClick={() => setShowVideoOptions((prev) => !prev)}
+                  className="inline-flex items-center gap-2 rounded-xl border border-fuchsia-400/50 bg-fuchsia-600/25 px-3.5 py-2 text-xs font-bold text-white hover:bg-fuchsia-600/40"
+                >
+                  <Video className="h-4 w-4 text-fuchsia-200" />
+                  <span>
+                    {videoUrl ? "Replace Video" : "Add Video Instruction"}
+                  </span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={stopCameraRecording}
+                  className="inline-flex items-center gap-2 rounded-xl border border-rose-400 bg-rose-600/30 px-3.5 py-2 text-xs font-bold text-rose-100"
+                >
+                  <Square className="h-3.5 w-3.5 fill-current" />
+                  <span>Stop Camera</span>
+                </button>
+              )}
+
+              {videoUrl && !isRecordingVideo && (
+                <button
+                  type="button"
+                  onClick={clearVideoInstruction}
+                  className="inline-flex items-center gap-1 rounded-xl border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-300 hover:bg-zinc-900"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Remove</span>
+                </button>
+              )}
+            </div>
+
+            {showVideoOptions && !isRecordingVideo && (
+              <div className="flex flex-wrap gap-2 rounded-xl border border-zinc-800 bg-[#090214] p-2.5">
+                <button
+                  type="button"
+                  onClick={startCameraRecording}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-purple-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-purple-500"
+                >
+                  <Camera className="h-3.5 w-3.5" />
+                  <span>Open Camera</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => galleryInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-zinc-800"
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  <span>Upload from Gallery</span>
+                </button>
+              </div>
+            )}
+
+            {videoError && (
+              <p className="text-xs text-rose-300">{videoError}</p>
+            )}
+
+            {isRecordingVideo && (
+              <video
+                ref={liveVideoPreviewRef}
+                autoPlay
+                muted
+                playsInline
+                className="max-h-48 w-full rounded-xl border border-rose-500/40 bg-black"
+              />
+            )}
+
+            {videoUrl && !isRecordingVideo && (
+              <video
+                controls
+                src={videoUrl}
+                className="max-h-48 w-full rounded-xl border border-zinc-800 bg-black"
+              />
+            )}
+          </div>
+        </div>
+
+        {/* 6. Task Reservation Duration / Expiration Time */}
         <div className="space-y-3 rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-purple-300">
             <Clock className="h-4 w-4" />
@@ -434,15 +930,11 @@ export default function CampaignBuilderClient({
             </div>
           )}
 
-          <label className="block max-w-xs space-y-1 text-xs text-zinc-400">
-            <span>Campaign Closing / Expiration (separate)</span>
-            <input
-              type="datetime-local"
-              value={closesAt}
-              onChange={(e) => setClosesAt(e.target.value)}
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
-            />
-          </label>
+          <p className="text-[11px] text-zinc-400">
+            Campaign stays live until paused or all slots are filled. When a
+            reserved task expires without submission, its slot reopens
+            automatically.
+          </p>
         </div>
 
         {/* 7. Who Should Receive This Campaign? */}
@@ -498,92 +990,28 @@ export default function CampaignBuilderClient({
             </div>
           )}
 
-          {/* Filters (independent Origin vs Residence) */}
+          {/* Filters (Nested Origin & Residence dropdowns) */}
           {(audienceMode === "filters" || audienceMode === "combined") && (
             <div className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-2 rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-                <p className="text-xs font-bold text-purple-300">
-                  Origin (Independent of Residence)
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {allCountries.map((c) => (
-                    <button
-                      key={`oc-${c}`}
-                      type="button"
-                      onClick={() =>
-                        setOriginCountries((prev) => toggleString(prev, c))
-                      }
-                      className={`rounded-lg px-2 py-1 text-[11px] ${
-                        originCountries.includes(c)
-                          ? "bg-purple-600 text-white"
-                          : "bg-zinc-900 text-zinc-400"
-                      }`}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {originStateOptions.slice(0, 20).map((s) => (
-                    <button
-                      key={`os-${s}`}
-                      type="button"
-                      onClick={() =>
-                        setOriginStates((prev) => toggleString(prev, s))
-                      }
-                      className={`rounded-lg px-2 py-1 text-[11px] ${
-                        originStates.includes(s)
-                          ? "bg-fuchsia-600 text-white"
-                          : "bg-zinc-900 text-zinc-400"
-                      }`}
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <NestedLocationPicker
+                label="Origin (Independent of Residence)"
+                allCountries={allCountries}
+                locationCatalog={locationCatalog}
+                selectedCountries={originCountries}
+                selectedStates={originStates}
+                onChangeCountries={setOriginCountries}
+                onChangeStates={setOriginStates}
+              />
 
-              <div className="space-y-2 rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-                <p className="text-xs font-bold text-purple-300">
-                  Residence (Independent of Origin)
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {allCountries.map((c) => (
-                    <button
-                      key={`rc-${c}`}
-                      type="button"
-                      onClick={() =>
-                        setResidenceCountries((prev) => toggleString(prev, c))
-                      }
-                      className={`rounded-lg px-2 py-1 text-[11px] ${
-                        residenceCountries.includes(c)
-                          ? "bg-purple-600 text-white"
-                          : "bg-zinc-900 text-zinc-400"
-                      }`}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {residenceStateOptions.slice(0, 20).map((s) => (
-                    <button
-                      key={`rs-${s}`}
-                      type="button"
-                      onClick={() =>
-                        setResidenceStates((prev) => toggleString(prev, s))
-                      }
-                      className={`rounded-lg px-2 py-1 text-[11px] ${
-                        residenceStates.includes(s)
-                          ? "bg-fuchsia-600 text-white"
-                          : "bg-zinc-900 text-zinc-400"
-                      }`}
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <NestedLocationPicker
+                label="Residence (Independent of Origin)"
+                allCountries={allCountries}
+                locationCatalog={locationCatalog}
+                selectedCountries={residenceCountries}
+                selectedStates={residenceStates}
+                onChangeCountries={setResidenceCountries}
+                onChangeStates={setResidenceStates}
+              />
 
               <div className="space-y-2 rounded-xl border border-zinc-800 bg-zinc-950 p-3 md:col-span-2">
                 <p className="text-xs font-bold text-purple-300">
