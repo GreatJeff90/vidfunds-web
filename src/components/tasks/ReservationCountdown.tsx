@@ -32,7 +32,6 @@ export default function ReservationCountdown({
   useEffect(() => {
     const expiresMs = new Date(expiresAtIso).getTime();
     const serverMs = new Date(serverNowIso).getTime();
-    // Positive if server is ahead of client; negative if behind
     const serverOffsetMs = serverMs - Date.now();
 
     const tick = () => {
@@ -54,21 +53,23 @@ export default function ReservationCountdown({
 
   return (
     <div
-      className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-bold tabular-nums ${
+      className={`inline-flex items-center gap-2 rounded-md border px-2.5 py-1 text-xs font-medium tabular-nums ${
         isExpired
-          ? "border-rose-500/40 bg-rose-950/50 text-rose-200"
+          ? "border-rose-800 bg-rose-950/60 text-rose-200"
           : isUrgent
-            ? "border-amber-400/40 bg-amber-950/40 text-amber-200"
-            : "border-purple-400/35 bg-purple-950/60 text-purple-100"
+            ? "border-rose-800/70 bg-zinc-900 text-rose-300"
+            : "border-zinc-700 bg-zinc-900 text-zinc-200"
       }`}
     >
       {isExpired ? (
         <AlertTriangle className="h-3.5 w-3.5 text-rose-400" />
       ) : (
-        <Clock className="h-3.5 w-3.5 text-purple-300" />
+        <Clock className="h-3.5 w-3.5 text-zinc-400" />
       )}
       <span>
-        {isExpired ? "Expired" : `Time remaining: ${formatRemaining(remainingMs)}`}
+        {isExpired
+          ? "Expired"
+          : `Time remaining: ${formatRemaining(remainingMs)}`}
       </span>
     </div>
   );
