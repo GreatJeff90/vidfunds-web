@@ -18,7 +18,7 @@ export default async function ProfilePage() {
     supabase
       .from("vf_profiles")
       .select(
-        "member_id, full_name, username, country, country_of_origin, state_of_origin, country_of_residence, state_of_residence, whatsapp_number, whatsapp_verified, social_verified, account_status, level, approved_videos_count"
+        "member_id, full_name, username, avatar_url, country, country_of_origin, state_of_origin, country_of_residence, state_of_residence, whatsapp_number, whatsapp_verified, social_verified, account_status, level, approved_videos_count"
       )
       .eq("id", user.id)
       .maybeSingle(),
@@ -35,6 +35,7 @@ export default async function ProfilePage() {
 
   return (
     <ProfileEditClient
+      userId={user.id}
       profile={{
         memberId,
         email: user.email || "",
@@ -47,6 +48,7 @@ export default async function ProfilePage() {
           (user.user_metadata?.username as string | undefined) ||
           user.email?.split("@")[0] ||
           "",
+        avatarUrl: profile?.avatar_url || "",
         countryOfOrigin: profile?.country_of_origin || "",
         stateOfOrigin: profile?.state_of_origin || "",
         countryOfResidence:

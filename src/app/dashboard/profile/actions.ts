@@ -10,6 +10,54 @@ export interface UpdateProfileResult {
   message?: string;
 }
 
+function isValidAvatarUrl(url: string | undefined): boolean {
+  if (!url) return true;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+export async function updateAvatarUrlAction(
+  avatarUrl: string | null
+): Promise<UpdateProfileResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false, message: "Please sign in first." };
+  }
+
+  const normalizedUrl = avatarUrl?.trim() || null;
+  if (normalizedUrl && !isValidAvatarUrl(normalizedUrl)) {
+    return { ok: false, message: "Invalid avatar URL." };
+  }
+
+  const { error } = await supabase
+    .from("vf_profiles")
+    .update({
+      avatar_url: normalizedUrl,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", user.id);
+
+  if (error) {
+    return {
+      ok: false,
+      message: error.message || "Could not update profile picture.",
+    };
+  }
+
+  revalidatePath("/dashboard/profile");
+  revalidatePath("/dashboard");
+
+  return { ok: true, message: "Profile picture updated." };
+}
+
 export async function updateProfileAction(input: {
   fullName: string;
   username: string;
@@ -17,6 +65,7 @@ export async function updateProfileAction(input: {
   stateOfOrigin: string;
   countryOfResidence: string;
   stateOfResidence: string;
+  avatarUrl?: string | null;
 }): Promise<UpdateProfileResult> {
   const supabase = await createClient();
   const {
@@ -33,6 +82,8 @@ export async function updateProfileAction(input: {
   const stateOfOrigin = input.stateOfOrigin.trim();
   const countryOfResidence = input.countryOfResidence.trim();
   const stateOfResidence = input.stateOfResidence.trim();
+  const avatarUrl =
+    input.avatarUrl === undefined ? undefined : input.avatarUrl?.trim() || null;
 
   if (fullName.length < 2 || fullName.length > 80) {
     return {
@@ -62,6 +113,10 @@ export async function updateProfileAction(input: {
     };
   }
 
+  if (avatarUrl && !isValidAvatarUrl(avatarUrl)) {
+    return { ok: false, message: "Invalid avatar URL." };
+  }
+
   const { data: existing } = await supabase
     .from("vf_profiles")
     .select("id")
@@ -73,18 +128,24 @@ export async function updateProfileAction(input: {
     return { ok: false, message: `Username @${username} is already taken.` };
   }
 
+  const payload: Record<string, string | null> = {
+    full_name: fullName,
+    username,
+    country: countryOfResidence,
+    country_of_origin: countryOfOrigin,
+    state_of_origin: stateOfOrigin,
+    country_of_residence: countryOfResidence,
+    state_of_residence: stateOfResidence,
+    updated_at: new Date().toISOString(),
+  };
+
+  if (avatarUrl !== undefined) {
+    payload.avatar_url = avatarUrl;
+  }
+
   const { error } = await supabase
     .from("vf_profiles")
-    .update({
-      full_name: fullName,
-      username,
-      country: countryOfResidence,
-      country_of_origin: countryOfOrigin,
-      state_of_origin: stateOfOrigin,
-      country_of_residence: countryOfResidence,
-      state_of_residence: stateOfResidence,
-      updated_at: new Date().toISOString(),
-    })
+    .update(payload)
     .eq("id", user.id);
 
   if (error) {
