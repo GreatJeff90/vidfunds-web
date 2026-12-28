@@ -314,13 +314,14 @@ export default function CampaignBuilderClient({
   const [rewardVfp, setRewardVfp] = useState(10);
   const [description, setDescription] = useState("");
 
-  // Audio recording instructions (mic only, no upload)
+  // Audio instructions (record with mic OR upload audio file)
   const [isRecordingAudio, setIsRecordingAudio] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [audioError, setAudioError] = useState<string | null>(null);
   const audioRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const audioBlobRef = useRef<Blob | null>(null);
+  const audioFileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Video instructions (open camera OR upload from gallery)
   const [showVideoOptions, setShowVideoOptions] = useState(false);
@@ -403,11 +404,23 @@ export default function CampaignBuilderClient({
     setIsRecordingAudio(false);
   }
 
+  function handleAudioFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    audioBlobRef.current = file;
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
+    setAudioUrl(URL.createObjectURL(file));
+    setAudioError(null);
+  }
+
   function clearAudioRecording() {
     if (audioUrl) URL.revokeObjectURL(audioUrl);
     audioBlobRef.current = null;
     setAudioUrl(null);
     setAudioError(null);
+    if (audioFileInputRef.current) {
+      audioFileInputRef.current.value = "";
+    }
   }
 
   async function startCameraRecording() {
@@ -539,10 +552,14 @@ export default function CampaignBuilderClient({
       let videoInstructionUrl: string | null = null;
 
       if (audioBlobRef.current) {
+        const isUploadedAudio = audioBlobRef.current instanceof File;
+        const ext = isUploadedAudio
+          ? (audioBlobRef.current as File).name.split(".").pop() || "mp3"
+          : "webm";
         audioInstructionUrl = await uploadInstructionBlob(
           audioBlobRef.current,
           "audio",
-          "webm"
+          ext
         );
       }
 
@@ -723,24 +740,45 @@ export default function CampaignBuilderClient({
           className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-4 py-2.5 text-sm"
         />
 
-        {/* Audio & Video Instructions (Record Audio, Record or Upload Video) */}
+        {/* Audio & Video Instructions (Record or Upload Audio, Record or Upload Video) */}
         <div className="grid gap-4 md:grid-cols-2">
-          {/* Audio Mic Record */}
+          {/* Audio Mic Record OR Upload Audio File */}
           <div className="space-y-3 rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
             <p className="text-xs font-bold uppercase tracking-wider text-purple-300">
-              Voice Instructions (Record Audio)
+              Voice Instructions (Record or Upload Audio)
             </p>
+
+            <input
+              ref={audioFileInputRef}
+              type="file"
+              accept="audio/*"
+              onChange={handleAudioFileChange}
+              className="hidden"
+            />
 
             <div className="flex flex-wrap items-center gap-2">
               {!isRecordingAudio ? (
-                <button
-                  type="button"
-                  onClick={startAudioRecording}
-                  className="inline-flex items-center gap-2 rounded-xl border border-purple-400/50 bg-purple-600/25 px-3.5 py-2 text-xs font-bold text-white hover:bg-purple-600/40"
-                >
-                  <Mic className="h-4 w-4 text-purple-200" />
-                  <span>{audioUrl ? "Re-record Audio" : "Record Audio"}</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={startAudioRecording}
+                    className="inline-flex items-center gap-2 rounded-xl border border-purple-400/50 bg-purple-600/25 px-3.5 py-2 text-xs font-bold text-white hover:bg-purple-600/40"
+                  >
+                    <Mic className="h-4 w-4 text-purple-200" />
+                    <span>{audioUrl ? "Re-record Audio" : "Record Audio"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => audioFileInputRef.current?.click()}
+                    className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-zinc-800"
+                  >
+                    <Upload className="h-4 w-4 text-purple-200" />
+                    <span>
+                      {audioUrl ? "Replace Audio File" : "Upload Audio File"}
+                    </span>
+                  </button>
+                </>
               ) : (
                 <button
                   type="button"
