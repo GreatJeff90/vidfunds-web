@@ -1,13 +1,11 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
-// export const dynamic = "force-dynamic";
-
 export async function GET(request: Request) {
   const authHeader = request.headers.get("authorization");
-  const expected = process.env.CRON_SECRET;
+  const cronSecret = process.env.CRON_SECRET;
 
-  if (!expected || authHeader !== `Bearer ${expected}`) {
+  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -16,7 +14,7 @@ export async function GET(request: Request) {
 
   if (!supabaseUrl || !serviceRoleKey) {
     return NextResponse.json(
-      { error: "Missing Supabase service-role configuration" },
+      { error: "Missing Supabase server environment variables." },
       { status: 500 }
     );
   }
@@ -25,15 +23,33 @@ export async function GET(request: Request) {
     auth: { persistSession: false },
   });
 
-  const { data, error } = await supabase.rpc("expire_overdue_reservations");
+  // Uses your existing expiration RPC if present; fallback updates directly.
+  const { data: rpcData, error: rpcError } = await supabase.rpc(
+    "expire_overdue_task_reservations"
+  );
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!rpcError) {
+    return NextResponse.json({ ok: true, result: rpcData });
+  }
+
+  // Fallback if the RPC name differs or hasn't been created yet
+  const nowIso = new Date().toISOString();
+  const { data: expiredRows, error: updateError } = await supabase
+    .from("vf_task_reservations")
+    .update({ status: "expired" })
+    .in("status", ["reserved", "active"])
+    .lt("expires_at", nowIso)
+    .select("id");
+
+  if (updateError) {
+    return NextResponse.json(
+      { ok: false, error: updateError.message },
+      { status: 500 }
+    );
   }
 
   return NextResponse.json({
     ok: true,
-    expiredCount: Number(data ?? 0),
-    ranAt: new Date().toISOString(),
+    expiredCount: expiredRows?.length ?? 0,
   });
 }

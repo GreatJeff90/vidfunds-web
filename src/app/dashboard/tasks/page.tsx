@@ -9,57 +9,6 @@ import TaskMarketplaceClient from "@/components/tasks/TaskMarketplaceClient";
 
 export const instant = false;
 
-const SAMPLE_CAMPAIGNS: MarketplaceCampaign[] = [
-  {
-    id: "camp-1",
-    title: "Reaction: Creators Building Side Businesses in Lagos",
-    platform: "tiktok",
-    taskType: "reaction",
-    description:
-      "Watch the source clip and record an authentic reaction with commentary on monetization.",
-    rewardVfp: 1,
-    creatorLimit: 500,
-    approvedCount: 120,
-    pendingCount: 18,
-    activeReservationsCount: 24,
-    reservationMinutes: 120,
-    deadlineLabel: "Open",
-    status: "open",
-  },
-  {
-    id: "camp-2",
-    title: "How to Spot Fake Giveaway Links Safely",
-    platform: "instagram",
-    taskType: "topic",
-    description:
-      "Create a short Reel explaining 3 practical checks before clicking promo links.",
-    rewardVfp: 2,
-    creatorLimit: 250,
-    approvedCount: 64,
-    pendingCount: 9,
-    activeReservationsCount: 11,
-    reservationMinutes: 120,
-    deadlineLabel: "Open",
-    status: "open",
-  },
-  {
-    id: "camp-3",
-    title: "60-Second Review: Mobile Video Editing Gear",
-    platform: "youtube",
-    taskType: "topic",
-    description:
-      "Share an honest Shorts walkthrough of lighting or audio setups for phone creators.",
-    rewardVfp: 4,
-    creatorLimit: 100,
-    approvedCount: 31,
-    pendingCount: 6,
-    activeReservationsCount: 5,
-    reservationMinutes: 120,
-    deadlineLabel: "Open",
-    status: "open",
-  },
-];
-
 function isCampaignEligibleForUser(
   row: {
     audience_mode?: string | null;
@@ -198,52 +147,43 @@ export default async function TasksPage() {
     (userReservations ?? []).map((r) => String(r.campaign_id))
   );
 
-  const campaigns: MarketplaceCampaign[] =
-    dbCampaigns && dbCampaigns.length > 0
-      ? dbCampaigns
-          .filter((row) => isCampaignEligibleForUser(row, user.id, creatorMeta))
-          .map((row) => {
-            const primaryPlatform =
-              (row.platform as SocialPlatform) ||
-              ((row.allowed_platforms as SocialPlatform[] | null)?.[0] ??
-                "tiktok");
-            const durationMins = row.reservation_duration_seconds
-              ? Math.max(
-                  1,
-                  Math.round(Number(row.reservation_duration_seconds) / 60)
-                )
-              : Number(row.reservation_minutes ?? 120);
+  const campaigns: MarketplaceCampaign[] = (dbCampaigns ?? [])
+    .filter((row) => isCampaignEligibleForUser(row, user.id, creatorMeta))
+    .map((row) => {
+      const primaryPlatform =
+        (row.platform as SocialPlatform) ||
+        ((row.allowed_platforms as SocialPlatform[] | null)?.[0] ?? "tiktok");
+      const durationMins = row.reservation_duration_seconds
+        ? Math.max(1, Math.round(Number(row.reservation_duration_seconds) / 60))
+        : Number(row.reservation_minutes ?? 120);
 
-            return {
-              id: String(row.id),
-              title: row.title,
-              platform: primaryPlatform,
-              taskType: row.task_type === "reaction" ? "reaction" : "topic",
-              description: row.description ?? "",
-              audioInstructionUrl: row.audio_instruction_url ?? null,
-              videoInstructionUrl: row.video_instruction_url ?? null,
-              rewardVfp: Number(row.reward_vfp ?? 0),
-              creatorLimit: Number(row.creator_limit ?? 0),
-              approvedCount: Number(row.approved_count ?? 0),
-              pendingCount: Number(row.pending_count ?? 0),
-              activeReservationsCount: Number(
-                row.active_reservations_count ?? 0
-              ),
-              reservationMinutes: durationMins,
-              deadlineLabel: row.closes_at
-                ? new Date(row.closes_at).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "2-digit",
-                  })
-                : "Open",
-              status:
-                row.status === "paused" || row.status === "closed"
-                  ? row.status
-                  : "open",
-              alreadyParticipated: reservedCampaignIds.has(String(row.id)),
-            };
-          })
-      : SAMPLE_CAMPAIGNS;
+      return {
+        id: String(row.id),
+        title: row.title,
+        platform: primaryPlatform,
+        taskType: row.task_type === "reaction" ? "reaction" : "topic",
+        description: row.description ?? "",
+        audioInstructionUrl: row.audio_instruction_url ?? null,
+        videoInstructionUrl: row.video_instruction_url ?? null,
+        rewardVfp: Number(row.reward_vfp ?? 0),
+        creatorLimit: Number(row.creator_limit ?? 0),
+        approvedCount: Number(row.approved_count ?? 0),
+        pendingCount: Number(row.pending_count ?? 0),
+        activeReservationsCount: Number(row.active_reservations_count ?? 0),
+        reservationMinutes: durationMins,
+        deadlineLabel: row.closes_at
+          ? new Date(row.closes_at).toLocaleDateString("en-US", {
+              month: "short",
+              day: "2-digit",
+            })
+          : "Open",
+        status:
+          row.status === "paused" || row.status === "closed"
+            ? row.status
+            : "open",
+        alreadyParticipated: reservedCampaignIds.has(String(row.id)),
+      };
+    });
 
   const activeReservations = (userReservations ?? []).map((r) => ({
     id: String(r.id),

@@ -2,7 +2,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { canAccessSection, isAnyStaff, normalizeRole } from "@/lib/auth/roles";
+import {
+  canAccessSectionWithCustomRole,
+  formatRoleLabel,
+  isAnyStaff,
+  loadUserCustomRole,
+  normalizeRole,
+} from "@/lib/auth/roles";
 import { AdminMobileNav, AdminSidebar, type AdminNavItem } from "./AdminNavClient";
 
 export const instant = false;
@@ -46,11 +52,15 @@ export default async function AdminLayout({
     .eq("id", user.id)
     .maybeSingle();
 
-  const role = normalizeRole(profile?.role);
-  if (!isAnyStaff(role)) redirect("/dashboard");
+  const customRole = await loadUserCustomRole(supabase, user.id);
 
- const visibleNav = NAV_ITEMS.filter((item) => canAccessSection(role, item.key));
-  const roleLabel = role.replaceAll("_", " ");
+  const role = normalizeRole(profile?.role);
+  if (!isAnyStaff(role, customRole)) redirect("/dashboard");
+
+  const visibleNav = NAV_ITEMS.filter((item) =>
+    canAccessSectionWithCustomRole(role, item.key, customRole)
+  );
+  const roleLabel = formatRoleLabel(role, customRole?.name);
 
   return (
     <div className="flex min-h-screen flex-col bg-zinc-950 text-zinc-100 md:flex-row">
