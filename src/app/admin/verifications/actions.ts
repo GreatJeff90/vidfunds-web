@@ -1,0 +1,83 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { canAccessSection, normalizeRole } from "@/lib/auth/roles";
+
+async function requireVerifier() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Sign in required." as const };
+
+  const { data: profile } = await supabase
+    .from("vf_profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  const role = normalizeRole(profile?.role);
+  if (!canAccessSection(role, "verifications")) {
+    return { error: "Insufficient permissions." as const };
+  }
+  return { supabase, userId: user.id };
+}
+
+export async function approveCreatorVerificationAction(params: {
+  userId: string;
+  socialAccountId?: string | null;
+  approveWhatsapp: boolean;
+  approveSocial: boolean;
+}) {
+  const auth = await requireVerifier();
+  if ("error" in auth) return { ok: false, message: auth.error };
+  const { supabase, userId: actorId } = auth;
+
+  const { data: target } = await supabase
+    .from("vf_profiles")
+    .select("whatsapp_verified, social_verified")
+    .eq("id", params.userId)
+    .maybeSingle();
+
+  const nextWhatsapp = params.approveWhatsapp
+    ? true
+    : Boolean(target?.whatsapp_verified);
+  const nextSocial = params.approveSocial
+    ? true
+    : Boolean(target?.social_verified);
+
+  const nowIso = new Date().toISOString();
+
+  const { error: profileErr } = await supabase
+    .from("vf_profiles")
+    .update({
+      whatsapp_verified: nextWhatsapp,
+      whatsapp_verified_at: params.approveWhatsapp ? nowIso : undefined,
+      whatsapp_verified_by: params.approveWhatsapp ? actorId : undefined,
+      social_verified: nextSocial,
+      social_verified_at: params.approveSocial ? nowIso : undefined,
+      social_verified_by: params.approveSocial ? actorId : undefined,
+      account_verified: nextWhatsapp && nextSocial,
+    })
+    .eq("id", params.userId);
+
+  if (profileErr) return { ok: false, message: profileErr.message };
+
+  if (params.approveSocial && params.socialAccountId) {
+    await supabase
+      .from("vf_social_accounts")
+      .update({
+        status: "verified",
+        reviewed_by: actorId,
+        reviewed_at: nowIso,
+        rejection_reason: null,
+      })
+      .eq("id", params.socialAccountId);
+  }
+
+  revalidatePath("/admin/verifications");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/tasks");
+  return { ok: true, message: "Verification updated." };
+}

@@ -1,39 +1,19 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { hasMinRole, normalizeRole } from "@/lib/auth/roles";
+import {
+  canAccessSection,
+  formatRoleLabel,
+  isAnyStaff,
+  normalizeRole,
+} from "@/lib/auth/roles";
 import SuperAdminDeckClient, {
   type SuperAdminUserRow,
 } from "./SuperAdminDeckClient";
-import CampaignBuilderClient, {
-  type ReservationHistoryRow,
-} from "./CampaignBuilderClient";
-import type { CreatorRecord } from "@/lib/campaigns/targeting";
 
 export const instant = false;
 
-const LOCATION_CATALOG: Record<string, string[]> = {
-  Nigeria: [
-    "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue",
-    "Borno", "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu",
-    "FCT - Abuja", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano", "Katsina",
-    "Kebbi", "Kogi", "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo",
-    "Osun", "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara",
-  ],
-  Ghana: [
-    "Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern",
-    "Greater Accra", "North East", "Northern", "Oti", "Savannah",
-    "Upper East", "Upper West", "Volta", "Western", "Western North",
-  ],
-  Kenya: ["Nairobi", "Mombasa", "Kisumu", "Nakuru", "Kiambu", "Uasin Gishu"],
-  "South Africa": [
-    "Eastern Cape", "Free State", "Gauteng", "KwaZulu-Natal", "Limpopo",
-    "Mpumalanga", "Northern Cape", "North West", "Western Cape",
-  ],
-  "United Kingdom": ["England", "Northern Ireland", "Scotland", "Wales"],
-  "United States": ["California", "Florida", "Georgia", "New York", "Texas"],
-};
-
-export default async function AdminPage() {
+export default async function AdminOverviewPage() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -50,36 +30,40 @@ export default async function AdminPage() {
     .maybeSingle();
 
   const actorRole = normalizeRole(selfProfile?.role);
-  if (!hasMinRole(actorRole, "moderator")) {
+  if (!isAnyStaff(actorRole)) {
     redirect("/dashboard");
   }
 
-  const [{ data: users }, { data: campaigns }, { data: reservations }] =
-    await Promise.all([
-      supabase
-        .from("vf_profiles")
-        .select(
-          "id, member_id, username, full_name, role, account_status, level, approved_videos_count, country_of_origin, state_of_origin, country_of_residence, state_of_residence"
-        )
-        .order("created_at", { ascending: false })
-        .limit(500),
-      supabase.from("vf_campaigns").select("id, title"),
-      supabase
-        .from("vf_task_reservations")
-        .select(
-          "id, campaign_id, user_id, status, duration_seconds, reserved_at, expires_at, submitted_at, expired_at"
-        )
-        .order("reserved_at", { ascending: false })
-        .limit(100),
-    ]);
+  const [
+    { count: pendingVerificationsCount },
+    { count: openCampaignsCount },
+    { count: activeReservationsCount },
+    { data: users },
+  ] = await Promise.all([
+    supabase
+      .from("vf_profiles")
+      .select("id", { count: "exact", head: true })
+      .eq("account_verified", false),
+    supabase
+      .from("vf_campaigns")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "open"),
+    supabase
+      .from("vf_task_reservations")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "reserved"),
+    canAccessSection(actorRole, "team")
+      ? supabase
+          .from("vf_profiles")
+          .select(
+            "id, member_id, username, full_name, role, account_status, level, approved_videos_count, country_of_origin, state_of_origin, country_of_residence, state_of_residence"
+          )
+          .order("created_at", { ascending: false })
+          .limit(500)
+      : Promise.resolve({ data: [] }),
+  ]);
 
-  const userList = users ?? [];
-  const campaignList = campaigns ?? [];
-
-  const userById = new Map(userList.map((u) => [String(u.id), u]));
-  const campaignById = new Map(campaignList.map((c) => [String(c.id), c]));
-
-  const superAdminUsers: SuperAdminUserRow[] = userList.map((u) => {
+  const superAdminUsers: SuperAdminUserRow[] = (users ?? []).map((u) => {
     const status =
       u.account_status === "pending" || u.account_status === "suspended"
         ? u.account_status
@@ -103,59 +87,83 @@ export default async function AdminPage() {
     };
   });
 
-  const creators: CreatorRecord[] = userList.map((u) => ({
-    id: String(u.id),
-    memberId:
-      u.member_id ||
-      `VF-${String(u.id).replace(/-/g, "").slice(0, 8).toUpperCase()}`,
-    fullName: u.full_name ?? "",
-    username: u.username ?? "",
-    countryOfOrigin: u.country_of_origin ?? "",
-    stateOfOrigin: u.state_of_origin ?? "",
-    countryOfResidence: u.country_of_residence ?? "",
-    stateOfResidence: u.state_of_residence ?? "",
-    level: Number(u.level ?? 1),
-    accountStatus: u.account_status ?? "active",
-  }));
-
-  const reservationHistory: ReservationHistoryRow[] = (reservations ?? []).map(
-    (r) => {
-      const creator = userById.get(String(r.user_id));
-      const camp = campaignById.get(String(r.campaign_id));
-      return {
-        id: String(r.id),
-        creatorName: creator?.full_name || creator?.username || "Creator",
-        memberId:
-          creator?.member_id ||
-          `VF-${String(r.user_id).replace(/-/g, "").slice(0, 8).toUpperCase()}`,
-        campaignTitle: camp?.title || "Campaign",
-        reservedAt: r.reserved_at
-          ? new Date(r.reserved_at).toLocaleString()
-          : "—",
-        durationSeconds: Number(r.duration_seconds ?? 7200),
-        expiresAt: r.expires_at ? new Date(r.expires_at).toLocaleString() : "—",
-        submittedAt: r.submitted_at
-          ? new Date(r.submitted_at).toLocaleString()
-          : null,
-        expiredAt: r.expired_at
-          ? new Date(r.expired_at).toLocaleString()
-          : null,
-        status: r.status as ReservationHistoryRow["status"],
-      };
-    }
-  );
+  const quickLinks = [
+    {
+      key: "verifications" as const,
+      title: "Account Verifications",
+      desc: "Approve WhatsApp & social handles to unlock tasks.",
+      href: "/admin/verifications",
+      stat: `${pendingVerificationsCount ?? 0} pending`,
+    },
+    {
+      key: "campaigns" as const,
+      title: "Campaign Builder",
+      desc: "Create campaigns, voice/video instructions & targeting.",
+      href: "/admin/campaigns",
+      stat: `${openCampaignsCount ?? 0} open`,
+    },
+    {
+      key: "reviews" as const,
+      title: "Video Reviews",
+      desc: "Inspect, approve, or flag submitted creator videos.",
+      href: "/admin/reviews",
+      stat: `${activeReservationsCount ?? 0} reserved`,
+    },
+    {
+      key: "payouts" as const,
+      title: "Payout Agents",
+      desc: "Claim, process, and complete withdrawal requests.",
+      href: "/admin/payouts",
+      stat: "Queue",
+    },
+    {
+      key: "support" as const,
+      title: "Support Desk",
+      desc: "Answer creator tickets & manage FAQ responses.",
+      href: "/admin/support",
+      stat: "Tickets",
+    },
+    {
+      key: "team" as const,
+      title: "Staff & Roles",
+      desc: "Assign staff roles across your admin logins.",
+      href: "/admin/team",
+      stat: `${superAdminUsers.length} users`,
+    },
+  ].filter((item) => canAccessSection(actorRole, item.key));
 
   return (
-    <main className="min-h-screen bg-[#07020f] px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl space-y-8">
-        <SuperAdminDeckClient actorRole={actorRole} users={superAdminUsers} />
-
-        <CampaignBuilderClient
-          creators={creators}
-          locationCatalog={LOCATION_CATALOG}
-          reservationHistory={reservationHistory}
-        />
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold text-white">Admin Overview</h1>
+          <p className="text-xs text-purple-200/80">
+            Signed in as {formatRoleLabel(actorRole)}.
+          </p>
+        </div>
       </div>
-    </main>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {quickLinks.map((card) => (
+          <Link
+            key={card.href}
+            href={card.href}
+            className="rounded-2xl border border-purple-500/25 bg-[#110524] p-4 transition hover:border-fuchsia-400/60"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-bold text-white">{card.title}</p>
+              <span className="rounded-lg bg-purple-950 px-2 py-0.5 text-[11px] font-semibold text-purple-200">
+                {card.stat}
+              </span>
+            </div>
+            <p className="mt-1.5 text-xs text-zinc-400">{card.desc}</p>
+          </Link>
+        ))}
+      </div>
+
+      {canAccessSection(actorRole, "team") && (
+        <SuperAdminDeckClient actorRole={actorRole} users={superAdminUsers} />
+      )}
+    </div>
   );
 }
