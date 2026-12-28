@@ -26,7 +26,7 @@ export default async function VerifyWhatsappPage() {
     supabase
       .from("vf_whatsapp_verifications")
       .select(
-        "id, whatsapp_number, verification_code, status, expires_at, reviewed_at, reviewed_by, created_at"
+        "id, whatsapp_number, status, reviewed_at, reviewed_by, created_at"
       )
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
@@ -39,9 +39,6 @@ export default async function VerifyWhatsappPage() {
       memberId={profile?.member_id ?? "PENDING-VF"}
       initialPhone={profile?.whatsapp_number ?? ""}
       initialVerified={Boolean(profile?.whatsapp_verified)}
-      officialWhatsAppNumber={
-        process.env.NEXT_PUBLIC_VIDFUNDS_WHATSAPP_NUMBER ?? ""
-      }
       initialLatest={latest ?? null}
     />
   );

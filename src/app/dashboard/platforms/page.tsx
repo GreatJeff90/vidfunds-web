@@ -5,6 +5,8 @@ import SocialVerificationClient, {
 } from "@/components/platforms/SocialVerificationClient";
 import type { SocialPlatform } from "@/app/dashboard/platforms/actions";
 
+export const instant = false;
+
 export default async function PlatformsPage() {
   const supabase = await createClient();
   const {
@@ -18,7 +20,7 @@ export default async function PlatformsPage() {
   const { data } = await supabase
     .from("vf_social_accounts")
     .select(
-      "id, platform, handle, profile_url, verification_code, status, rejection_reason"
+      "id, platform, handle, profile_url, status, rejection_reason"
     )
     .eq("user_id", user.id);
 
@@ -27,7 +29,6 @@ export default async function PlatformsPage() {
     platform: row.platform as SocialPlatform,
     handle: row.handle,
     profileUrl: row.profile_url,
-    verificationCode: row.verification_code,
     status: row.status as "pending" | "verified" | "rejected",
     rejectionReason: row.rejection_reason ?? null,
   }));
