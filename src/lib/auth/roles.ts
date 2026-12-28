@@ -51,24 +51,49 @@ const ROLE_RANK: Record<AdminRole, number> = {
   super_admin: 4,
 };
 
+const ALL_ADMIN_SECTIONS: AdminSectionKey[] = [
+  "overview",
+  "verifications",
+  "campaigns",
+  "reviews",
+  "payouts",
+  "support",
+  "impersonation",
+  "locations",
+  "location-requests",
+  "rewards",
+  "withdrawals-config",
+  "announcements",
+  "departments",
+  "team",
+  "audit-logs",
+  "settings",
+];
+
 const ROLE_SECTIONS: Record<AdminRole, AdminSectionKey[]> = {
   user: [],
-  support_agent: ["overview", "support"],
+  support_agent: ["overview", "support", "announcements"],
   payout_agent: ["overview", "payouts"],
-  video_reviewer: ["overview", "reviews"],
-  verification_officer: ["overview", "verifications"],
-  campaign_manager: ["overview", "campaigns"],
-  moderator: ["overview", "verifications", "campaigns", "reviews"],
-  finance_admin: ["overview", "payouts", "support"],
-  super_admin: [
+  video_reviewer: ["overview", "reviews", "impersonation"],
+  verification_officer: ["overview", "verifications", "location-requests"],
+  campaign_manager: ["overview", "campaigns", "announcements"],
+  moderator: [
     "overview",
     "verifications",
     "campaigns",
     "reviews",
+    "impersonation",
+    "location-requests",
+    "announcements",
+  ],
+  finance_admin: [
+    "overview",
     "payouts",
     "support",
-    "team",
+    "rewards",
+    "withdrawals-config",
   ],
+  super_admin: ALL_ADMIN_SECTIONS,
 };
 
 export function normalizeRole(raw: string | null | undefined): AdminRole {
@@ -99,6 +124,7 @@ export function canAccessSection(
   role: AdminRole,
   section: AdminSectionKey
 ): boolean {
+  if (role === "super_admin") return true;
   return ROLE_SECTIONS[role]?.includes(section) ?? false;
 }
 
