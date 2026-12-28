@@ -22,6 +22,8 @@ interface CountryOption {
   regions: string[];
 }
 
+type GenderOption = "" | "male" | "female";
+
 const countries: CountryOption[] = [
   {
     name: "Nigeria",
@@ -131,6 +133,7 @@ export default function SignUpPage() {
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
+  const [gender, setGender] = useState<GenderOption>("");
 
   // Origin (country & state)
   const [countryOfOrigin, setCountryOfOrigin] = useState("Nigeria");
@@ -197,6 +200,11 @@ export default function SignUpPage() {
       return;
     }
 
+    if (gender !== "male" && gender !== "female") {
+      setErrorMsg("Please select your gender (Male or Female).");
+      return;
+    }
+
     if (!countryOfOrigin.trim() || !stateOfOrigin.trim()) {
       setErrorMsg("Please select your country and state/region of origin.");
       return;
@@ -245,6 +253,7 @@ export default function SignUpPage() {
             app: "vidfunds",
             full_name: cleanFullName,
             username: cleanUsername,
+            gender,
             // Legacy/compat aliases
             country: countryOfResidence,
             region: stateOfResidence,
@@ -265,8 +274,6 @@ export default function SignUpPage() {
         return;
       }
 
-      // If an immediate session exists, ensure vf_profiles has all 4 location fields synced
-      // (harmless if a DB trigger already handles profile creation; upsert keeps it aligned)
       if (data.session && data.user) {
         const { error: profileError } = await supabase
           .from("vf_profiles")
@@ -276,6 +283,7 @@ export default function SignUpPage() {
               email: cleanEmail,
               full_name: cleanFullName,
               username: cleanUsername,
+              gender,
               country: countryOfResidence,
               country_of_origin: countryOfOrigin,
               state_of_origin: stateOfOrigin,
@@ -287,7 +295,7 @@ export default function SignUpPage() {
           );
 
         if (profileError) {
-          console.error("Profile location sync warning:", profileError.message);
+          console.error("Profile sync warning:", profileError.message);
         }
 
         router.push("/dashboard");
@@ -448,6 +456,38 @@ export default function SignUpPage() {
               placeholder="Email address"
               className="w-full rounded-xl border border-zinc-800/90 bg-zinc-900/75 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none backdrop-blur-xs transition focus:border-purple-500/60 focus:bg-zinc-900 focus:ring-2 focus:ring-purple-500/20"
             />
+          </div>
+
+          {/* Gender */}
+          <div className="space-y-1.5 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-purple-300">
+              Gender
+            </p>
+            <div className="grid grid-cols-2 gap-2.5">
+              {(
+                [
+                  { value: "male", label: "Male" },
+                  { value: "female", label: "Female" },
+                ] as const
+              ).map((option) => {
+                const isSelected = gender === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => setGender(option.value)}
+                    aria-pressed={isSelected}
+                    className={`rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${
+                      isSelected
+                        ? "border-purple-500 bg-purple-500/15 text-white ring-2 ring-purple-500/20"
+                        : "border-zinc-800/90 bg-zinc-900/85 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Origin: Country & State/Region */}

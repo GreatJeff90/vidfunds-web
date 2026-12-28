@@ -29,6 +29,7 @@ export interface CreateTargetedCampaignInput {
   residenceCountries: string[];
   residenceStates: string[];
   targetLevels: number[];
+  targetGenders?: string[];
   includedUserIds: string[];
   excludedUserIds: string[];
 }
@@ -73,6 +74,16 @@ export async function createTargetedCampaignAction(
   const isFilterMode =
     input.audienceMode === "filters" || input.audienceMode === "combined";
 
+  const normalizedGenders = isFilterMode
+    ? Array.from(
+        new Set(
+          (input.targetGenders ?? [])
+            .map((g) => g.trim().toLowerCase())
+            .filter((g) => g === "male" || g === "female")
+        )
+      )
+    : [];
+
   const { data: created, error } = await supabase
     .from("vf_campaigns")
     .insert({
@@ -103,6 +114,7 @@ export async function createTargetedCampaignAction(
       residence_countries: isFilterMode ? input.residenceCountries : [],
       residence_states: isFilterMode ? input.residenceStates : [],
       target_levels: isFilterMode ? input.targetLevels : [],
+      target_genders: normalizedGenders,
       included_user_ids:
         input.audienceMode === "specific_users" ||
         input.audienceMode === "combined"
@@ -125,6 +137,7 @@ export async function createTargetedCampaignAction(
     metadata: {
       audience_mode: input.audienceMode,
       combine_rule: normalizedCombineRule,
+      target_genders: normalizedGenders,
       included_count: input.includedUserIds.length,
       excluded_count: input.excludedUserIds.length,
       reservation_duration_seconds: input.reservationDurationSeconds,

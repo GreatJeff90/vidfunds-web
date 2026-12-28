@@ -23,6 +23,7 @@ export type SocialPlatform =
   | "x";
 export type TaskType = "reaction" | "topic";
 export type CampaignStatus = "open" | "paused" | "closed";
+export type TargetGender = "male" | "female";
 
 export interface MarketplaceCampaign {
   id: string;
@@ -41,6 +42,7 @@ export interface MarketplaceCampaign {
   deadlineLabel: string;
   status: CampaignStatus;
   alreadyParticipated?: boolean;
+  targetGenders?: TargetGender[];
 }
 
 export interface CreatorEligibility {
@@ -87,6 +89,14 @@ function formatNaira(vfp: number, ngnPerVfp: number) {
   }).format(vfp * ngnPerVfp);
 }
 
+function formatGenderLabel(targetGenders?: TargetGender[]): string {
+  if (!targetGenders || targetGenders.length === 0) return "Male & Female";
+  if (targetGenders.includes("male") && targetGenders.includes("female")) {
+    return "Male & Female";
+  }
+  return targetGenders.includes("male") ? "Male Only" : "Female Only";
+}
+
 export default function TaskMarketplace({
   campaigns,
   eligibility,
@@ -97,6 +107,7 @@ export default function TaskMarketplace({
     "all"
   );
   const [typeFilter, setTypeFilter] = useState<"all" | TaskType>("all");
+  const [genderFilter, setGenderFilter] = useState<"all" | TargetGender>("all");
   const [onlyAvailable, setOnlyAvailable] = useState(true);
   const [query, setQuery] = useState("");
   const [grabbingId, setGrabbingId] = useState<string | null>(null);
@@ -112,6 +123,10 @@ export default function TaskMarketplace({
       if (platformFilter !== "all" && c.platform !== platformFilter)
         return false;
       if (typeFilter !== "all" && c.taskType !== typeFilter) return false;
+      if (genderFilter !== "all") {
+        const tg = c.targetGenders ?? [];
+        if (tg.length > 0 && !tg.includes(genderFilter)) return false;
+      }
       const slots = getAvailableSlots(c);
       if (onlyAvailable && (c.status !== "open" || slots <= 0)) return false;
       if (q) {
@@ -120,7 +135,7 @@ export default function TaskMarketplace({
       }
       return true;
     });
-  }, [campaigns, platformFilter, typeFilter, onlyAvailable, query]);
+  }, [campaigns, platformFilter, typeFilter, genderFilter, onlyAvailable, query]);
 
   const fullyVerified =
     eligibility.accountStatus === "active" &&
@@ -286,7 +301,7 @@ export default function TaskMarketplace({
 
       {/* Search & Secondary Filters */}
       <div className="grid gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 p-3.5 sm:grid-cols-12 sm:items-center">
-        <div className="relative sm:col-span-6">
+        <div className="relative sm:col-span-5">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input
             type="search"
@@ -297,7 +312,7 @@ export default function TaskMarketplace({
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:col-span-6 sm:justify-end">
+        <div className="flex flex-wrap items-center gap-2 sm:col-span-7 sm:justify-end">
           <select
             aria-label="Filter by task type"
             value={typeFilter}
@@ -307,6 +322,19 @@ export default function TaskMarketplace({
             <option value="all">All Types</option>
             <option value="topic">Original Video</option>
             <option value="reaction">Reaction Video</option>
+          </select>
+
+          <select
+            aria-label="Filter by gender"
+            value={genderFilter}
+            onChange={(e) =>
+              setGenderFilter(e.target.value as "all" | TargetGender)
+            }
+            className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-200 focus:border-zinc-600 focus:outline-none"
+          >
+            <option value="all">All Genders</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
           </select>
 
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-300">
@@ -364,6 +392,9 @@ export default function TaskMarketplace({
                         {campaign.taskType === "reaction"
                           ? "Reaction Video"
                           : "Original Topic"}
+                      </span>
+                      <span className="rounded-md border border-zinc-800 bg-zinc-950 px-2 py-0.5 text-[10px] text-zinc-400">
+                        {formatGenderLabel(campaign.targetGenders)}
                       </span>
                     </div>
 

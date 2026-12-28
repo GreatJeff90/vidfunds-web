@@ -54,6 +54,8 @@ export interface ReservationHistoryRow {
     | "cancelled";
 }
 
+type GenderTargetMode = "both" | "male" | "female";
+
 const PRESET_DURATIONS = [
   { label: "30 mins", seconds: 30 * 60 },
   { label: "1 hour", seconds: 60 * 60 },
@@ -555,8 +557,15 @@ export default function CampaignBuilderClient({
   const [residenceCountries, setResidenceCountries] = useState<string[]>([]);
   const [residenceStates, setResidenceStates] = useState<string[]>([]);
   const [targetLevels, setTargetLevels] = useState<number[]>([]);
+  const [genderTarget, setGenderTarget] = useState<GenderTargetMode>("both");
   const [includedUserIds, setIncludedUserIds] = useState<string[]>([]);
   const [excludedUserIds, setExcludedUserIds] = useState<string[]>([]);
+
+  const targetGenders = useMemo<string[]>(() => {
+    if (genderTarget === "male") return ["male"];
+    if (genderTarget === "female") return ["female"];
+    return [];
+  }, [genderTarget]);
 
   // Manual user search & confirmation
   const [userSearch, setUserSearch] = useState("");
@@ -700,6 +709,7 @@ export default function CampaignBuilderClient({
         residenceCountries,
         residenceStates,
         targetLevels,
+        targetGenders,
         includedUserIds,
         excludedUserIds,
       }),
@@ -712,6 +722,7 @@ export default function CampaignBuilderClient({
       residenceCountries,
       residenceStates,
       targetLevels,
+      targetGenders,
       includedUserIds,
       excludedUserIds,
     ]
@@ -796,6 +807,7 @@ export default function CampaignBuilderClient({
         residenceCountries,
         residenceStates,
         targetLevels,
+        targetGenders,
         includedUserIds,
         excludedUserIds,
       });
@@ -807,6 +819,7 @@ export default function CampaignBuilderClient({
       if (res.ok) {
         setTitle("");
         setDescription("");
+        setGenderTarget("both");
         clearAudioRecording();
         clearVideoInstruction();
         setConfirmedPreview(false);
@@ -835,7 +848,7 @@ export default function CampaignBuilderClient({
             Create Campaign &amp; Assign Audience
           </h2>
           <p className="text-xs text-zinc-400">
-            Configure task instructions, reservation duration, and zone/country/state or user targeting.
+            Configure task instructions, reservation duration, and zone/country/state, gender, or user targeting.
           </p>
         </div>
 
@@ -1152,7 +1165,7 @@ export default function CampaignBuilderClient({
         <div className="space-y-4 rounded-lg border border-zinc-800 bg-zinc-950 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-white">
-              Target Audience (Zones, Countries, States &amp; Users)
+              Target Audience (Zones, Countries, States, Gender &amp; Users)
             </h3>
             <span className="text-xs text-zinc-400">
               {preview.estimatedCount} eligible creators
@@ -1228,7 +1241,37 @@ export default function CampaignBuilderClient({
                 onChangeStates={setResidenceStates}
               />
 
-              <div className="space-y-2 rounded-lg border border-zinc-800 bg-zinc-950 p-3.5 md:col-span-2">
+              {/* Target Gender */}
+              <div className="space-y-2 rounded-lg border border-zinc-800 bg-zinc-950 p-3.5">
+                <p className="text-xs font-medium text-zinc-300">
+                  Target Gender
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      ["both", "Both (Male & Female)"],
+                      ["male", "Male Only"],
+                      ["female", "Female Only"],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setGenderTarget(value)}
+                      className={`rounded-md border px-3 py-1.5 text-xs ${
+                        genderTarget === value
+                          ? "border-zinc-500 bg-zinc-800 font-medium text-white"
+                          : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Creator Levels */}
+              <div className="space-y-2 rounded-lg border border-zinc-800 bg-zinc-950 p-3.5">
                 <p className="text-xs font-medium text-zinc-300">
                   Creator Levels (empty = all levels)
                 </p>
@@ -1408,9 +1451,9 @@ export default function CampaignBuilderClient({
               className="accent-zinc-300"
             />
             <span>
-              I have reviewed the audience preview (mode: {audienceMode},{" "}
-              {preview.estimatedCount} eligible, {preview.excludedCreators.length}{" "}
-              excluded) and confirm publishing.
+              I have reviewed the audience preview (mode: {audienceMode},
+              gender: {genderTarget}, {preview.estimatedCount} eligible,{" "}
+              {preview.excludedCreators.length} excluded) and confirm publishing.
             </span>
           </label>
         </div>

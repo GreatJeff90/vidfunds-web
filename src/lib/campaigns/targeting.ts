@@ -14,12 +14,14 @@ export type AudienceMode =
   | "specific_users"
   | "combined";
 export type CombineRule = "include_either" | "must_match_filters";
+export type GenderTarget = "male" | "female";
 
 export interface CreatorRecord {
   id: string;
   memberId: string;
   fullName: string;
   username: string;
+  gender?: string | null;
   countryOfOrigin: string;
   stateOfOrigin: string;
   countryOfResidence: string;
@@ -36,6 +38,7 @@ export interface CampaignTargetingConfig {
   residenceCountries: string[]; // empty = unrestricted (All)
   residenceStates: string[]; // empty = unrestricted (All)
   targetLevels: number[]; // empty = unrestricted (All 1-6)
+  targetGenders?: string[]; // empty = unrestricted (Both male & female)
   includedUserIds: string[];
   excludedUserIds: string[];
 }
@@ -77,6 +80,14 @@ export function matchesTargetingFilters(
     !config.targetLevels.includes(creator.level)
   ) {
     return false;
+  }
+
+  const targetGenders = config.targetGenders ?? [];
+  if (targetGenders.length > 0) {
+    const creatorGender = (creator.gender ?? "").toLowerCase();
+    if (!targetGenders.includes(creatorGender)) {
+      return false;
+    }
   }
 
   return true;

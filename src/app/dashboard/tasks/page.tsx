@@ -4,6 +4,7 @@ import type {
   CreatorEligibility,
   MarketplaceCampaign,
   SocialPlatform,
+  TargetGender,
 } from "@/components/tasks/TaskMarketplace";
 import TaskMarketplaceClient from "@/components/tasks/TaskMarketplaceClient";
 
@@ -18,6 +19,7 @@ function isCampaignEligibleForUser(
     residence_countries?: string[] | null;
     residence_states?: string[] | null;
     target_levels?: number[] | null;
+    target_genders?: string[] | null;
     included_user_ids?: string[] | null;
     excluded_user_ids?: string[] | null;
   },
@@ -28,6 +30,7 @@ function isCampaignEligibleForUser(
     countryOfResidence: string;
     stateOfResidence: string;
     level: number;
+    gender: string;
   }
 ): boolean {
   const excluded = row.excluded_user_ids ?? [];
@@ -53,13 +56,17 @@ function isCampaignEligibleForUser(
     row.residence_states.includes(creator.stateOfResidence);
   const matchesLevel =
     !row.target_levels?.length || row.target_levels.includes(creator.level);
+  const matchesGender =
+    !row.target_genders?.length ||
+    row.target_genders.includes(creator.gender);
 
   const matchesFilters =
     matchesOriginCountry &&
     matchesOriginState &&
     matchesResidenceCountry &&
     matchesResidenceState &&
-    matchesLevel;
+    matchesLevel &&
+    matchesGender;
 
   if (mode === "specific_users") return isExplicitlyIncluded;
   if (mode === "filters") return matchesFilters;
@@ -94,7 +101,7 @@ export default async function TasksPage() {
     supabase
       .from("vf_profiles")
       .select(
-        "whatsapp_verified, account_status, country, country_of_origin, state_of_origin, country_of_residence, state_of_residence, level"
+        "whatsapp_verified, account_status, country, country_of_origin, state_of_origin, country_of_residence, state_of_residence, level, gender"
       )
       .eq("id", user.id)
       .maybeSingle(),
@@ -106,7 +113,7 @@ export default async function TasksPage() {
     supabase
       .from("vf_campaigns")
       .select(
-        "id, title, platform, allowed_platforms, task_type, description, audio_instruction_url, video_instruction_url, reward_vfp, creator_limit, approved_count, pending_count, active_reservations_count, reservation_minutes, reservation_duration_seconds, status, closes_at, audience_mode, combine_rule, origin_countries, origin_states, residence_countries, residence_states, target_levels, included_user_ids, excluded_user_ids"
+        "id, title, platform, allowed_platforms, task_type, description, audio_instruction_url, video_instruction_url, reward_vfp, creator_limit, approved_count, pending_count, active_reservations_count, reservation_minutes, reservation_duration_seconds, status, closes_at, audience_mode, combine_rule, origin_countries, origin_states, residence_countries, residence_states, target_levels, target_genders, included_user_ids, excluded_user_ids"
       )
       .order("created_at", { ascending: false })
       .limit(50),
@@ -141,6 +148,7 @@ export default async function TasksPage() {
     countryOfResidence: profile?.country_of_residence ?? profile?.country ?? "",
     stateOfResidence: profile?.state_of_residence ?? "",
     level: Number(profile?.level ?? 1),
+    gender: typeof profile?.gender === "string" ? profile.gender.toLowerCase() : "",
   };
 
   const reservedCampaignIds = new Set(
@@ -156,6 +164,11 @@ export default async function TasksPage() {
       const durationMins = row.reservation_duration_seconds
         ? Math.max(1, Math.round(Number(row.reservation_duration_seconds) / 60))
         : Number(row.reservation_minutes ?? 120);
+      const targetGenders = Array.isArray(row.target_genders)
+        ? row.target_genders.filter(
+            (g): g is TargetGender => g === "male" || g === "female"
+          )
+        : [];
 
       return {
         id: String(row.id),
@@ -182,6 +195,7 @@ export default async function TasksPage() {
             ? row.status
             : "open",
         alreadyParticipated: reservedCampaignIds.has(String(row.id)),
+        targetGenders,
       };
     });
 
