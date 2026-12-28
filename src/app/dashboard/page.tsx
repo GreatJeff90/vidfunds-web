@@ -66,7 +66,7 @@ export default async function DashboardPage() {
     supabase
       .from("vf_profiles")
       .select(
-        "member_id, full_name, username, country, whatsapp_number, account_status, whatsapp_verified, social_verified"
+        "member_id, full_name, username, avatar_url, country, whatsapp_number, account_status, whatsapp_verified, social_verified"
       )
       .eq("id", user.id)
       .maybeSingle(),
@@ -143,6 +143,7 @@ export default async function DashboardPage() {
     (user.user_metadata?.username as string | undefined) ||
     user.email?.split("@")[0] ||
     "creator";
+  const avatarUrl = profile?.avatar_url || "";
   const memberId =
     profile?.member_id || `VF-${user.id.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
   const country =
@@ -254,9 +255,17 @@ export default async function DashboardPage() {
       {/* TOP BAR */}
       <header className="flex flex-col justify-between gap-4 border-b border-zinc-900 pb-6 md:flex-row md:items-center">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-sm font-extrabold text-white shadow-lg shadow-purple-600/25">
-            {initials}
-          </div>
+          {avatarUrl ? (
+            <img
+              src={avatarUrl}
+              alt={fullName}
+              className="h-11 w-11 shrink-0 rounded-full border border-purple-500/40 object-cover"
+            />
+          ) : (
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-sm font-extrabold text-white shadow-lg shadow-purple-600/25">
+              {initials}
+            </div>
+          )}
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
