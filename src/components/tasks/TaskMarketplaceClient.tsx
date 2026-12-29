@@ -74,12 +74,12 @@ export default function TaskMarketplaceClient({
   return (
     <div className="space-y-6">
       {activeReservations.length > 0 && (
-        <section className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 text-zinc-100">
+        <section className="space-y-3 rounded-2xl border border-purple-500/25 bg-[#110524] p-5 text-purple-50">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold tracking-tight text-white">
+            <h2 className="text-base font-bold tracking-tight text-white">
               Your Active Reservations &amp; Submissions
             </h2>
-            <span className="text-xs text-zinc-400">
+            <span className="text-xs text-purple-300/75">
               Server-authoritative deadline tracking
             </span>
           </div>
@@ -87,10 +87,10 @@ export default function TaskMarketplaceClient({
           {feedback && (
             <div
               role="status"
-              className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-xs font-medium ${
+              className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-medium ${
                 feedback.type === "ok"
-                  ? "border-emerald-800 bg-emerald-950/50 text-emerald-200"
-                  : "border-rose-800 bg-rose-950/50 text-rose-200"
+                  ? "border-emerald-700/60 bg-emerald-950/50 text-emerald-200"
+                  : "border-rose-700/60 bg-rose-950/50 text-rose-200"
               }`}
             >
               {feedback.type === "ok" ? (
@@ -111,18 +111,18 @@ export default function TaskMarketplaceClient({
               return (
                 <div
                   key={res.id}
-                  className="flex flex-col justify-between gap-3 rounded-lg border border-zinc-800 bg-zinc-950 p-4 lg:flex-row lg:items-center"
+                  className="flex flex-col justify-between gap-3 rounded-xl border border-purple-500/20 bg-[#090214] p-4 lg:flex-row lg:items-center"
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold text-white">
+                      <span className="text-sm font-bold text-white">
                         {title}
                       </span>
                       <span
-                        className={`rounded-md border px-2 py-0.5 text-[10px] font-medium uppercase ${
+                        className={`rounded-lg border px-2 py-0.5 text-[10px] font-semibold uppercase ${
                           isSubmitted
-                            ? "border-emerald-800 bg-emerald-950/50 text-emerald-300"
-                            : "border-zinc-700 bg-zinc-900 text-zinc-300"
+                            ? "border-emerald-700/60 bg-emerald-950/50 text-emerald-300"
+                            : "border-fuchsia-500/35 bg-fuchsia-950/40 text-fuchsia-200"
                         }`}
                       >
                         {res.status}
@@ -130,9 +130,9 @@ export default function TaskMarketplaceClient({
                     </div>
 
                     {isSubmitted ? (
-                      <p className="break-all text-xs text-zinc-400">
+                      <p className="break-all text-xs text-purple-200/75">
                         Submitted URL:{" "}
-                        <span className="text-zinc-200">
+                        <span className="text-white">
                           {res.submissionUrl || "Recorded"}
                         </span>
                       </p>
@@ -161,12 +161,12 @@ export default function TaskMarketplaceClient({
                           }))
                         }
                         placeholder="https://www.tiktok.com/@you/video/..."
-                        className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-zinc-600 focus:outline-none sm:w-72"
+                        className="w-full rounded-xl border border-purple-500/30 bg-[#110524] px-3.5 py-2 text-xs text-white placeholder:text-purple-300/40 focus:border-fuchsia-500/60 focus:outline-none sm:w-72"
                       />
                       <button
                         type="submit"
                         disabled={submittingId === res.id}
-                        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white disabled:opacity-50"
+                        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-fuchsia-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-fuchsia-500 disabled:opacity-50"
                       >
                         <Send className="h-3.5 w-3.5" />
                         <span>

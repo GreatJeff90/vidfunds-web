@@ -263,16 +263,16 @@ export default function SocialVerificationClient({
   }
 
   return (
-    <div className="space-y-6 text-zinc-100">
-      <header className="border-b border-zinc-800 pb-5">
-        <div className="inline-flex items-center gap-2 rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1 text-[11px] font-medium text-zinc-300">
-          <ShieldCheck className="h-3.5 w-3.5 text-zinc-400" />
+    <div className="space-y-6 text-purple-50">
+      <header className="border-b border-purple-500/20 pb-5">
+        <div className="inline-flex items-center gap-2 rounded-lg border border-fuchsia-500/35 bg-fuchsia-950/40 px-3 py-1 text-[11px] font-semibold text-fuchsia-200">
+          <ShieldCheck className="h-3.5 w-3.5 text-fuchsia-300" />
           <span>Social Account Verification</span>
         </div>
-        <h1 className="mt-2.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+        <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
           Connect &amp; Verify Platforms
         </h1>
-        <p className="mt-1 text-xs text-zinc-400 sm:text-sm">
+        <p className="mt-1 text-xs text-purple-200/80 sm:text-sm">
           Submit your handle, profile URL, a full screenshot of your profile
           page (not just avatar), and a live picture/selfie of yourself.
         </p>
@@ -281,10 +281,10 @@ export default function SocialVerificationClient({
       {feedback && (
         <div
           role="status"
-          className={`flex items-center gap-2.5 rounded-lg border px-4 py-3 text-xs font-medium sm:text-sm ${
+          className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium sm:text-sm ${
             feedback.type === "ok"
-              ? "border-emerald-800 bg-emerald-950/50 text-emerald-200"
-              : "border-rose-800 bg-rose-950/50 text-rose-200"
+              ? "border-emerald-700/60 bg-emerald-950/50 text-emerald-200"
+              : "border-rose-700/60 bg-rose-950/50 text-rose-200"
           }`}
         >
           {feedback.type === "ok" ? (
@@ -306,22 +306,22 @@ export default function SocialVerificationClient({
           return (
             <article
               key={meta.id}
-              className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-900/50 p-5"
+              className="flex flex-col justify-between rounded-2xl border border-purple-500/25 bg-[#110524] p-5 transition hover:border-fuchsia-500/45"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-base font-semibold text-white">
+                  <h2 className="text-base font-bold text-white">
                     {meta.label}
                   </h2>
 
                   {account ? (
                     <span
-                      className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-[10px] font-medium uppercase ${
+                      className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
                         account.status === "verified"
-                          ? "border-emerald-800 bg-emerald-950/60 text-emerald-300"
+                          ? "border-emerald-700/60 bg-emerald-950/50 text-emerald-300"
                           : account.status === "rejected"
-                            ? "border-rose-800 bg-rose-950/60 text-rose-300"
-                            : "border-zinc-700 bg-zinc-800 text-zinc-200"
+                            ? "border-rose-700/60 bg-rose-950/50 text-rose-300"
+                            : "border-fuchsia-500/35 bg-fuchsia-950/40 text-fuchsia-200"
                       }`}
                     >
                       {account.status === "verified" && (
@@ -336,21 +336,21 @@ export default function SocialVerificationClient({
                       {account.status}
                     </span>
                   ) : (
-                    <span className="rounded-md border border-zinc-800 bg-zinc-950 px-2.5 py-0.5 text-[10px] font-medium uppercase text-zinc-500">
+                    <span className="rounded-lg border border-purple-500/20 bg-[#090214] px-2.5 py-0.5 text-[10px] font-medium uppercase text-purple-300/60">
                       Not connected
                     </span>
                   )}
                 </div>
 
                 {account?.status === "rejected" && account.rejectionReason && (
-                  <p className="rounded-lg border border-rose-800/70 bg-rose-950/40 px-3 py-2 text-xs text-rose-200">
+                  <p className="rounded-xl border border-rose-700/60 bg-rose-950/40 px-3 py-2 text-xs text-rose-200">
                     Reason: {account.rejectionReason}
                   </p>
                 )}
 
                 <div className="space-y-2.5">
                   <div>
-                    <label className="mb-1 block text-[11px] font-medium text-zinc-400">
+                    <label className="mb-1 block text-[11px] font-medium text-purple-300/80">
                       {meta.label} Handle / Username
                     </label>
                     <input
@@ -364,12 +364,12 @@ export default function SocialVerificationClient({
                         }))
                       }
                       placeholder={meta.placeholderHandle}
-                      className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none disabled:opacity-60"
+                      className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3.5 py-2.5 text-xs text-white placeholder:text-purple-300/40 focus:border-fuchsia-500/60 focus:outline-none disabled:opacity-60"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-[11px] font-medium text-zinc-400">
+                    <label className="mb-1 block text-[11px] font-medium text-purple-300/80">
                       {meta.label} Profile URL
                     </label>
                     <input
@@ -383,17 +383,17 @@ export default function SocialVerificationClient({
                         }))
                       }
                       placeholder={meta.placeholderUrl}
-                      className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none disabled:opacity-60"
+                      className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3.5 py-2.5 text-xs text-white placeholder:text-purple-300/40 focus:border-fuchsia-500/60 focus:outline-none disabled:opacity-60"
                     />
                   </div>
 
                   <div className="grid gap-2.5 sm:grid-cols-2">
-                    <label className="flex cursor-pointer flex-col gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-[11px] hover:border-zinc-700">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-zinc-200">
-                        <ImagePlus className="h-3.5 w-3.5 text-zinc-400" />
+                    <label className="flex cursor-pointer flex-col gap-1 rounded-xl border border-purple-500/25 bg-[#090214] p-3 text-[11px] transition hover:border-fuchsia-500/50">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-purple-100">
+                        <ImagePlus className="h-3.5 w-3.5 text-fuchsia-300" />
                         Profile Page Screenshot
                       </span>
-                      <span className="truncate text-zinc-500">
+                      <span className="truncate text-purple-300/65">
                         {draft.screenshotFile?.name ||
                           (draft.screenshotUrl ? "Uploaded ✓" : "Upload image")}
                       </span>
@@ -412,12 +412,12 @@ export default function SocialVerificationClient({
                       />
                     </label>
 
-                    <label className="flex cursor-pointer flex-col gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-[11px] hover:border-zinc-700">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-zinc-200">
-                        <Camera className="h-3.5 w-3.5 text-zinc-400" />
+                    <label className="flex cursor-pointer flex-col gap-1 rounded-xl border border-purple-500/25 bg-[#090214] p-3 text-[11px] transition hover:border-fuchsia-500/50">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-purple-100">
+                        <Camera className="h-3.5 w-3.5 text-fuchsia-300" />
                         Live Selfie / Photo
                       </span>
-                      <span className="truncate text-zinc-500">
+                      <span className="truncate text-purple-300/65">
                         {draft.selfieFile?.name ||
                           (draft.selfieUrl ? "Captured ✓" : "Take or upload")}
                       </span>
@@ -445,7 +445,7 @@ export default function SocialVerificationClient({
                           href={draft.screenshotUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-zinc-300 underline hover:text-white"
+                          className="text-fuchsia-300 underline hover:text-fuchsia-200"
                         >
                           Preview screenshot ↗
                         </a>
@@ -455,7 +455,7 @@ export default function SocialVerificationClient({
                           href={draft.selfieUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-zinc-300 underline hover:text-white"
+                          className="text-emerald-300 underline hover:text-emerald-200"
                         >
                           Preview selfie ↗
                         </a>
@@ -465,13 +465,13 @@ export default function SocialVerificationClient({
                 </div>
               </div>
 
-              <div className="mt-5 flex items-center justify-between gap-2 border-t border-zinc-800 pt-4">
+              <div className="mt-5 flex items-center justify-between gap-2 border-t border-purple-500/15 pt-4">
                 {account?.status === "verified" ? (
                   <a
                     href={account.profileUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-200 hover:text-white"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-fuchsia-300 hover:text-fuchsia-200"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                     View verified profile
@@ -481,7 +481,7 @@ export default function SocialVerificationClient({
                     type="button"
                     disabled={isBusy}
                     onClick={() => handleSubmit(meta.id)}
-                    className="rounded-lg bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white disabled:opacity-50"
+                    className="rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-purple-900/40 transition hover:from-purple-500 hover:to-fuchsia-500 disabled:opacity-50"
                   >
                     {isBusy
                       ? "Uploading & Saving..."
@@ -497,7 +497,7 @@ export default function SocialVerificationClient({
                     disabled={isBusy}
                     onClick={() => handleRemove(meta.id)}
                     aria-label={`Remove ${meta.label}`}
-                    className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs font-medium text-zinc-400 transition hover:border-rose-800 hover:text-rose-300"
+                    className="inline-flex items-center gap-1 rounded-xl border border-purple-500/25 bg-[#090214] px-3 py-2 text-xs font-medium text-purple-200/75 transition hover:border-rose-700/60 hover:bg-rose-950/40 hover:text-rose-200"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Remove

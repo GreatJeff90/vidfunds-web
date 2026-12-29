@@ -190,17 +190,17 @@ export default function TaskMarketplace({
   }
 
   return (
-    <div className="space-y-6 text-zinc-100">
+    <div className="space-y-6 text-purple-50">
       {/* Header */}
-      <header className="flex flex-col justify-between gap-4 border-b border-zinc-800 pb-5 sm:flex-row sm:items-end">
+      <header className="flex flex-col justify-between gap-4 border-b border-purple-500/20 pb-5 sm:flex-row sm:items-end">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-fuchsia-300">
             1 VFP = ₦{ngnPerVfp} Reference
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
             Task Marketplace
           </h1>
-          <p className="mt-1 text-xs text-zinc-400 sm:text-sm">
+          <p className="mt-1 text-xs text-purple-200/80 sm:text-sm">
             Reserve funded original or reaction video campaigns, publish from a
             verified account, and submit before the countdown ends.
           </p>
@@ -209,7 +209,7 @@ export default function TaskMarketplace({
         <div className="flex flex-wrap gap-2">
           <Link
             href="/dashboard/platforms"
-            className="rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-xs font-medium text-zinc-100 transition hover:bg-zinc-800"
+            className="rounded-xl border border-purple-500/35 bg-[#110524] px-4 py-2 text-xs font-semibold text-purple-100 transition hover:border-fuchsia-500/50 hover:bg-purple-950/60"
           >
             My Platforms ({eligibility.verifiedPlatforms.length} verified)
           </Link>
@@ -218,14 +218,14 @@ export default function TaskMarketplace({
 
       {/* Verification Gate Banner */}
       {!fullyVerified && (
-        <div className="flex flex-col justify-between gap-4 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-purple-500/30 bg-[#110524] p-4 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
-            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-zinc-300" />
+            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-fuchsia-300" />
             <div className="text-xs sm:text-sm">
               <p className="font-semibold text-white">
                 Verification required to grab paid tasks
               </p>
-              <p className="mt-0.5 text-zinc-400">
+              <p className="mt-0.5 text-purple-200/80">
                 {!eligibility.whatsappVerified
                   ? "Step 1: Verify your WhatsApp number. "
                   : "Step 1: WhatsApp verified. "}
@@ -239,14 +239,14 @@ export default function TaskMarketplace({
             {!eligibility.whatsappVerified && (
               <Link
                 href="/dashboard/verify-whatsapp"
-                className="rounded-lg bg-zinc-100 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-white"
+                className="rounded-xl bg-fuchsia-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-fuchsia-500"
               >
                 Verify WhatsApp
               </Link>
             )}
             <Link
               href="/dashboard/platforms"
-              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
+              className="rounded-xl border border-purple-500/35 bg-[#090214] px-3.5 py-2 text-xs font-semibold text-purple-100 transition hover:border-fuchsia-500/50 hover:bg-purple-950/60"
             >
               Connect Socials
             </Link>
@@ -258,10 +258,10 @@ export default function TaskMarketplace({
       {feedback && (
         <div
           role="status"
-          className={`flex items-center gap-2.5 rounded-lg border px-4 py-3 text-xs font-medium sm:text-sm ${
+          className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium sm:text-sm ${
             feedback.type === "ok"
-              ? "border-emerald-800 bg-emerald-950/50 text-emerald-200"
-              : "border-rose-800 bg-rose-950/50 text-rose-200"
+              ? "border-emerald-700/60 bg-emerald-950/50 text-emerald-200"
+              : "border-rose-700/60 bg-rose-950/50 text-rose-200"
           }`}
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -284,13 +284,17 @@ export default function TaskMarketplace({
               role="tab"
               aria-selected={active}
               onClick={() => setPlatformFilter(p.id)}
-              className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-1.5 text-xs font-medium transition ${
                 active
-                  ? "border-zinc-500 bg-zinc-800 text-white"
-                  : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200"
+                  ? "border-fuchsia-500/70 bg-fuchsia-950/55 text-white shadow-sm shadow-purple-900/40"
+                  : "border-purple-500/20 bg-[#110524] text-purple-200/75 hover:border-purple-500/40 hover:text-white"
               }`}
             >
-              <span className="font-mono text-[10px] text-zinc-500">
+              <span
+                className={`font-mono text-[10px] ${
+                  active ? "text-fuchsia-300" : "text-purple-400/70"
+                }`}
+              >
                 {p.short}
               </span>
               <span>{p.label}</span>
@@ -300,15 +304,15 @@ export default function TaskMarketplace({
       </div>
 
       {/* Search & Secondary Filters */}
-      <div className="grid gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 p-3.5 sm:grid-cols-12 sm:items-center">
+      <div className="grid gap-3 rounded-2xl border border-purple-500/25 bg-[#110524] p-3.5 sm:grid-cols-12 sm:items-center">
         <div className="relative sm:col-span-5">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-purple-300/60" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search campaigns, topics, or platforms..."
-            className="w-full rounded-lg border border-zinc-800 bg-zinc-950 py-2 pl-10 pr-4 text-xs text-white placeholder:text-zinc-500 focus:border-zinc-600 focus:outline-none sm:text-sm"
+            className="w-full rounded-xl border border-purple-500/25 bg-[#090214] py-2 pl-10 pr-4 text-xs text-white placeholder:text-purple-300/40 focus:border-fuchsia-500/60 focus:outline-none sm:text-sm"
           />
         </div>
 
@@ -317,7 +321,7 @@ export default function TaskMarketplace({
             aria-label="Filter by task type"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as "all" | TaskType)}
-            className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-200 focus:border-zinc-600 focus:outline-none"
+            className="rounded-xl border border-purple-500/25 bg-[#090214] px-3 py-2 text-xs text-purple-100 focus:border-fuchsia-500/60 focus:outline-none"
           >
             <option value="all">All Types</option>
             <option value="topic">Original Video</option>
@@ -330,19 +334,19 @@ export default function TaskMarketplace({
             onChange={(e) =>
               setGenderFilter(e.target.value as "all" | TargetGender)
             }
-            className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-200 focus:border-zinc-600 focus:outline-none"
+            className="rounded-xl border border-purple-500/25 bg-[#090214] px-3 py-2 text-xs text-purple-100 focus:border-fuchsia-500/60 focus:outline-none"
           >
             <option value="all">All Genders</option>
             <option value="male">Male</option>
             <option value="female">Female</option>
           </select>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-300">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-purple-500/25 bg-[#090214] px-3 py-2 text-xs text-purple-100">
             <input
               type="checkbox"
               checked={onlyAvailable}
               onChange={(e) => setOnlyAvailable(e.target.checked)}
-              className="h-3.5 w-3.5 rounded accent-zinc-300"
+              className="h-3.5 w-3.5 rounded accent-fuchsia-500"
             />
             <span>Available slots only</span>
           </label>
@@ -351,12 +355,12 @@ export default function TaskMarketplace({
 
       {/* Campaign Grid */}
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-10 text-center">
-          <Film className="mx-auto h-8 w-8 text-zinc-500" />
+        <div className="rounded-2xl border border-purple-500/25 bg-[#110524] p-10 text-center">
+          <Film className="mx-auto h-8 w-8 text-purple-400/70" />
           <h2 className="mt-3 text-base font-semibold text-white">
             No matching campaigns right now
           </h2>
-          <p className="mt-1 text-xs text-zinc-400">
+          <p className="mt-1 text-xs text-purple-200/75">
             Try clearing your search, switching platforms, or unchecking
             “Available slots only”.
           </p>
@@ -375,34 +379,34 @@ export default function TaskMarketplace({
             return (
               <article
                 key={campaign.id}
-                className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 transition hover:border-zinc-700"
+                className="flex flex-col justify-between rounded-2xl border border-purple-500/25 bg-[#110524] p-5 transition hover:border-fuchsia-500/50"
               >
                 <div className="space-y-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-md border border-zinc-700 bg-zinc-950 px-2 py-0.5 text-[10px] font-medium uppercase text-zinc-200">
+                      <span className="rounded-lg border border-fuchsia-500/35 bg-fuchsia-950/40 px-2 py-0.5 text-[10px] font-semibold uppercase text-fuchsia-200">
                         {campaign.platform}
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-950 px-2 py-0.5 text-[10px] text-zinc-300">
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-purple-500/25 bg-[#090214] px-2 py-0.5 text-[10px] text-purple-200">
                         {campaign.taskType === "reaction" ? (
-                          <MessageSquare className="h-3 w-3 text-zinc-400" />
+                          <MessageSquare className="h-3 w-3 text-purple-400" />
                         ) : (
-                          <Video className="h-3 w-3 text-zinc-400" />
+                          <Video className="h-3 w-3 text-purple-400" />
                         )}
                         {campaign.taskType === "reaction"
                           ? "Reaction Video"
                           : "Original Topic"}
                       </span>
-                      <span className="rounded-md border border-zinc-800 bg-zinc-950 px-2 py-0.5 text-[10px] text-zinc-400">
+                      <span className="rounded-lg border border-purple-500/20 bg-[#090214] px-2 py-0.5 text-[10px] text-purple-300/80">
                         {formatGenderLabel(campaign.targetGenders)}
                       </span>
                     </div>
 
                     <span
-                      className={`rounded-md border px-2 py-0.5 text-[10px] font-medium uppercase ${
+                      className={`rounded-lg border px-2 py-0.5 text-[10px] font-semibold uppercase ${
                         campaign.status === "open" && slotsLeft > 0
-                          ? "border-emerald-800 bg-emerald-950/50 text-emerald-300"
-                          : "border-zinc-800 bg-zinc-950 text-zinc-500"
+                          ? "border-emerald-700/60 bg-emerald-950/50 text-emerald-300"
+                          : "border-purple-500/20 bg-[#090214] text-purple-300/50"
                       }`}
                     >
                       {campaign.status === "open" && slotsLeft > 0
@@ -412,17 +416,17 @@ export default function TaskMarketplace({
                   </div>
 
                   <div>
-                    <h2 className="text-base font-semibold text-white">
+                    <h2 className="text-base font-bold text-white">
                       {campaign.title}
                     </h2>
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-zinc-400">
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-purple-200/75">
                       {campaign.description}
                     </p>
                   </div>
 
                   {(campaign.audioInstructionUrl ||
                     campaign.videoInstructionUrl) && (
-                    <div className="space-y-2 rounded-lg border border-zinc-800 bg-zinc-950 p-2.5">
+                    <div className="space-y-2 rounded-xl border border-purple-500/20 bg-[#090214] p-2.5">
                       {campaign.audioInstructionUrl && (
                         <audio
                           controls
@@ -434,47 +438,47 @@ export default function TaskMarketplace({
                         <video
                           controls
                           src={campaign.videoInstructionUrl}
-                          className="max-h-36 w-full rounded bg-black"
+                          className="max-h-36 w-full rounded-lg bg-black"
                         />
                       )}
                     </div>
                   )}
 
                   {/* Reward Row */}
-                  <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5">
+                  <div className="flex items-center justify-between rounded-xl border border-purple-500/25 bg-[#090214] px-3.5 py-2.5">
                     <div className="flex items-center gap-2">
-                      <Coins className="h-4 w-4 text-zinc-300" />
-                      <span className="text-sm font-semibold text-white">
+                      <Coins className="h-4 w-4 text-fuchsia-300" />
+                      <span className="text-sm font-bold text-white">
                         {formatVfp(campaign.rewardVfp)} VFP
                       </span>
                     </div>
-                    <span className="text-xs text-zinc-400">
+                    <span className="text-xs font-medium text-purple-200/80">
                       ≈ {formatNaira(campaign.rewardVfp, ngnPerVfp)}
                     </span>
                   </div>
 
                   {/* Slots & Window Meta */}
-                  <div className="grid grid-cols-2 gap-2 text-[11px] text-zinc-400">
-                    <div className="flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-950 px-2.5 py-1.5">
-                      <Users className="h-3.5 w-3.5 text-zinc-500" />
+                  <div className="grid grid-cols-2 gap-2 text-[11px] text-purple-200/80">
+                    <div className="flex items-center gap-1.5 rounded-lg border border-purple-500/20 bg-[#090214] px-2.5 py-1.5">
+                      <Users className="h-3.5 w-3.5 text-purple-400" />
                       <span>
-                        <strong className="text-zinc-200">{slotsLeft}</strong> /{" "}
+                        <strong className="text-white">{slotsLeft}</strong> /{" "}
                         {campaign.creatorLimit} slots
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-950 px-2.5 py-1.5">
-                      <Clock className="h-3.5 w-3.5 text-zinc-500" />
+                    <div className="flex items-center gap-1.5 rounded-lg border border-purple-500/20 bg-[#090214] px-2.5 py-1.5">
+                      <Clock className="h-3.5 w-3.5 text-purple-400" />
                       <span>{campaign.reservationMinutes}m window</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Footer Action */}
-                <div className="mt-5 space-y-2 border-t border-zinc-800 pt-4">
-                  <div className="flex items-center justify-between text-[11px] text-zinc-500">
+                <div className="mt-5 space-y-2 border-t border-purple-500/15 pt-4">
+                  <div className="flex items-center justify-between text-[11px] text-purple-300/70">
                     <span>{campaign.deadlineLabel}</span>
                     {!platformVerified && eligibility.whatsappVerified && (
-                      <span className="text-zinc-300">
+                      <span className="text-fuchsia-200">
                         Needs {campaign.platform.toUpperCase()} verify
                       </span>
                     )}
@@ -484,9 +488,9 @@ export default function TaskMarketplace({
                     <button
                       type="button"
                       disabled
-                      className="flex w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-2 text-xs font-medium text-zinc-400"
+                      className="flex w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-xl border border-purple-500/20 bg-[#090214] px-4 py-2 text-xs font-medium text-purple-300/70"
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
                       {isReserved ? "Slot Reserved Above" : "Already Reserved"}
                     </button>
                   ) : (
@@ -494,12 +498,12 @@ export default function TaskMarketplace({
                       type="button"
                       disabled={isClosed || isGrabbing}
                       onClick={() => handleGrab(campaign)}
-                      className={`flex w-full items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-xs font-semibold transition ${
+                      className={`flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
                         isClosed
-                          ? "cursor-not-allowed border border-zinc-800 bg-zinc-950 text-zinc-500"
+                          ? "cursor-not-allowed border border-purple-500/20 bg-[#090214] text-purple-300/50"
                           : !fullyVerified || !platformVerified
-                            ? "border border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
-                            : "bg-zinc-100 text-zinc-950 hover:bg-white"
+                            ? "border border-purple-500/35 bg-purple-950/60 text-purple-100 hover:bg-purple-900/60"
+                            : "bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white shadow-md shadow-purple-900/40 hover:from-purple-500 hover:to-fuchsia-500"
                       }`}
                     >
                       {!fullyVerified || !platformVerified ? (

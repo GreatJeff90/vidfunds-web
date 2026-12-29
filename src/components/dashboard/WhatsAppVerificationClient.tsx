@@ -28,6 +28,8 @@ interface Props {
   initialLatest: VerificationRecord | null;
 }
 
+const DUMMY_WHATSAPP_NUMBER = "+2348000000000";
+
 function normalizeWhatsAppLink(rawInput: string): {
   phone: string;
   link: string;
@@ -51,13 +53,10 @@ function normalizeWhatsAppLink(rawInput: string): {
 
 export default function WhatsAppVerificationClient({
   memberId,
-  initialPhone,
   initialVerified,
   initialLatest,
 }: Props) {
-  const [inputValue, setInputValue] = useState(
-    initialLatest?.whatsapp_number || initialPhone
-  );
+  const [inputValue, setInputValue] = useState(DUMMY_WHATSAPP_NUMBER);
   const [verified, setVerified] = useState(initialVerified);
   const [latest, setLatest] = useState<VerificationRecord | null>(initialLatest);
   const [loading, setLoading] = useState(false);
@@ -96,7 +95,8 @@ export default function WhatsAppVerificationClient({
         return;
       }
 
-      const storedNumber = normalizedPreview.phone || inputValue.trim();
+      const storedNumber =
+        normalizedPreview.phone || inputValue.trim() || DUMMY_WHATSAPP_NUMBER;
 
       const { data: inserted, error: insertError } = await supabase
         .from("vf_whatsapp_verifications")
@@ -134,27 +134,27 @@ export default function WhatsAppVerificationClient({
   };
 
   return (
-    <div className="space-y-6 text-zinc-100">
-      <header className="flex flex-col justify-between gap-3 border-b border-zinc-800 pb-5 sm:flex-row sm:items-center">
+    <div className="space-y-6 text-purple-50">
+      <header className="flex flex-col justify-between gap-3 border-b border-purple-500/20 pb-5 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+          <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
             WhatsApp Verification
           </h1>
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-purple-200/80">
             Submit your WhatsApp link or number. An admin will cross-check and
             approve it manually.
           </p>
         </div>
 
         <span
-          className={`inline-flex w-fit items-center gap-1.5 rounded-md border px-3 py-1 text-xs font-medium uppercase ${
+          className={`inline-flex w-fit items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-semibold uppercase ${
             currentStatus === "verified"
-              ? "border-emerald-800 bg-emerald-950/60 text-emerald-300"
+              ? "border-emerald-700/60 bg-emerald-950/50 text-emerald-300"
               : currentStatus === "rejected"
-                ? "border-rose-800 bg-rose-950/60 text-rose-300"
+                ? "border-rose-700/60 bg-rose-950/50 text-rose-300"
                 : currentStatus === "pending"
-                  ? "border-zinc-700 bg-zinc-800 text-zinc-200"
-                  : "border-zinc-800 bg-zinc-900 text-zinc-400"
+                  ? "border-fuchsia-500/35 bg-fuchsia-950/40 text-fuchsia-200"
+                  : "border-purple-500/25 bg-[#110524] text-purple-200/80"
           }`}
         >
           {currentStatus === "verified" ? (
@@ -175,14 +175,14 @@ export default function WhatsAppVerificationClient({
       </header>
 
       {error && (
-        <div className="flex items-start gap-2.5 rounded-lg border border-rose-800 bg-rose-950/50 p-4 text-xs text-rose-200">
+        <div className="flex items-start gap-2.5 rounded-xl border border-rose-700/60 bg-rose-950/50 p-4 text-xs text-rose-200">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
           <span>{error}</span>
         </div>
       )}
 
       {feedback && (
-        <div className="rounded-lg border border-zinc-700 bg-zinc-900 p-4 text-xs text-zinc-100">
+        <div className="rounded-xl border border-emerald-700/60 bg-emerald-950/50 p-4 text-xs text-emerald-200">
           {feedback}
         </div>
       )}
@@ -190,12 +190,12 @@ export default function WhatsAppVerificationClient({
       <div className="grid gap-6 lg:grid-cols-12">
         <form
           onSubmit={handleSubmit}
-          className="space-y-5 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 lg:col-span-7"
+          className="space-y-5 rounded-2xl border border-purple-500/25 bg-[#110524] p-6 lg:col-span-7"
         >
           <div>
             <label
               htmlFor="whatsapp-link"
-              className="block text-xs font-medium uppercase tracking-wider text-zinc-400"
+              className="block text-xs font-semibold uppercase tracking-wider text-purple-300/80"
             >
               WhatsApp Link or Number
             </label>
@@ -206,15 +206,15 @@ export default function WhatsAppVerificationClient({
               disabled={verified || loading}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              placeholder="https://wa.me/2348012345678 or +2348012345678"
-              className="mt-2 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none disabled:opacity-60"
+              placeholder="https://wa.me/2348000000000 or +2348000000000"
+              className="mt-2 w-full rounded-xl border border-purple-500/30 bg-[#090214] px-4 py-3 text-sm text-white placeholder:text-purple-300/40 focus:border-fuchsia-500/60 focus:outline-none disabled:opacity-60"
             />
             {normalizedPreview.link && (
               <a
                 href={normalizedPreview.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white"
+                className="mt-2 inline-flex items-center gap-1.5 text-xs text-fuchsia-300 transition hover:text-fuchsia-200"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 <span>Preview link: {normalizedPreview.link}</span>
@@ -222,14 +222,14 @@ export default function WhatsAppVerificationClient({
             )}
           </div>
 
-          <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-xs text-zinc-400">
-            <p className="font-medium text-zinc-200">Manual Review Flow</p>
+          <div className="rounded-xl border border-purple-500/20 bg-[#090214] p-4 text-xs text-purple-200/80">
+            <p className="font-semibold text-white">Manual Review Flow</p>
             <p className="mt-1 leading-relaxed">
               No verification code is required. Once you submit, your status
-              stays <span className="text-zinc-200">pending</span> until staff
-              review and approve it in Verifications.
+              stays <span className="font-medium text-fuchsia-200">pending</span>{" "}
+              until staff review and approve it in Verifications.
             </p>
-            <p className="mt-2 font-mono text-[11px] text-zinc-500">
+            <p className="mt-2 font-mono text-[11px] text-purple-300/60">
               Member ID: {memberId}
             </p>
           </div>
@@ -238,7 +238,7 @@ export default function WhatsAppVerificationClient({
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-lg bg-zinc-100 px-5 py-3 text-xs font-semibold text-zinc-950 transition hover:bg-white disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 px-5 py-3 text-xs font-bold text-white shadow-md shadow-purple-900/40 transition hover:from-purple-500 hover:to-fuchsia-500 disabled:opacity-50"
             >
               <MessageSquareCheck className="h-4 w-4" />
               <span>
@@ -252,19 +252,19 @@ export default function WhatsAppVerificationClient({
           )}
         </form>
 
-        <aside className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 lg:col-span-5">
-          <h2 className="text-sm font-semibold text-white">Next Step</h2>
-          <p className="text-xs leading-relaxed text-zinc-400">
+        <aside className="space-y-4 rounded-2xl border border-purple-500/25 bg-[#110524] p-6 lg:col-span-5">
+          <h2 className="text-sm font-bold text-white">Next Step</h2>
+          <p className="text-xs leading-relaxed text-purple-200/80">
             WhatsApp verification is separate from your publishing channels. You
             can connect and submit your social platforms next.
           </p>
 
           <Link
             href="/dashboard/platforms"
-            className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-3 text-xs font-medium text-zinc-200 transition hover:border-zinc-700 hover:text-white"
+            className="flex items-center justify-between rounded-xl border border-purple-500/25 bg-[#090214] px-4 py-3 text-xs font-semibold text-purple-100 transition hover:border-fuchsia-500/50 hover:bg-purple-950/60 hover:text-white"
           >
             <span>Continue to Platforms</span>
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4 text-fuchsia-300" />
           </Link>
         </aside>
       </div>

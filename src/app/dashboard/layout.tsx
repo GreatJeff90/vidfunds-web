@@ -23,13 +23,31 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
-const navSections = [
+const primaryNavSections = [
   {
     heading: "Overview",
     items: [
       { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-      { label: "My Profile", href: "/dashboard/profile", icon: User },
       { label: "Notifications", href: "/dashboard/notifications", icon: Bell },
+    ],
+  },
+  {
+    heading: "Tasks",
+    items: [
+      { label: "Find Tasks", href: "/dashboard/tasks", icon: Search },
+      { label: "My Active Tasks", href: "/dashboard/active-tasks", icon: Play },
+      {
+        label: "Evidence Tasks (1-Hr)",
+        href: "/dashboard/evidence-tasks",
+        icon: FileSearch,
+      },
+    ],
+  },
+  {
+    heading: "Earnings",
+    items: [
+      { label: "My Rewards (VFP)", href: "/dashboard/rewards", icon: Coins },
+      { label: "Redeem Points", href: "/dashboard/redeem", icon: Wallet },
     ],
   },
   {
@@ -41,27 +59,6 @@ const navSections = [
         icon: MessageSquareCheck,
       },
       { label: "My Platforms (5)", href: "/dashboard/platforms", icon: Link2 },
-    ],
-  },
-  {
-    heading: "Video Tasks (2-Hr)",
-    items: [
-      { label: "Find Tasks", href: "/dashboard/tasks", icon: Search },
-      {
-        label: "My Active Tasks",
-        href: "/dashboard/active-tasks",
-        icon: Play,
-      },
-    ],
-  },
-  {
-    heading: "Impersonation Service",
-    items: [
-      {
-        label: "Evidence Tasks (1-Hr)",
-        href: "/dashboard/evidence-tasks",
-        icon: FileSearch,
-      },
       {
         label: "Report Impersonation",
         href: "/dashboard/report-impersonation",
@@ -69,18 +66,18 @@ const navSections = [
       },
     ],
   },
-  {
-    heading: "Points & Payouts",
-    items: [
-      { label: "My Rewards (VFP)", href: "/dashboard/rewards", icon: Coins },
-      { label: "Redeem Points", href: "/dashboard/redeem", icon: Wallet },
-      { label: "Account Settings", href: "/dashboard/settings", icon: Settings },
-      { label: "Help and Support", href: "/help", icon: HelpCircle },
-    ],
-  },
 ];
 
-const allNavItems = navSections.flatMap((section) => section.items);
+const accountNavItems = [
+  { label: "My Profile", href: "/dashboard/profile", icon: User },
+  { label: "Account Settings", href: "/dashboard/settings", icon: Settings },
+  { label: "Help and Support", href: "/help", icon: HelpCircle },
+];
+
+const allNavItems = [
+  ...primaryNavSections.flatMap((section) => section.items),
+  ...accountNavItems,
+];
 
 // Primary 4 destinations pinned directly on the mobile bottom bar
 const mobilePrimaryItems = [
@@ -120,75 +117,120 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white lg:flex lg:p-3">
-      {/* Desktop Slim Icon Rail */}
-      <aside className="hidden lg:flex lg:w-20 lg:shrink-0 lg:flex-col lg:items-center lg:justify-between lg:py-4">
-        <div className="flex flex-col items-center gap-6">
-          <Link
-            href="/"
-            title="VidFunds Home"
-            className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-white shadow-lg shadow-purple-600/30 transition-transform hover:scale-105"
-          >
-            <Play className="h-4 w-4 fill-current" />
+    <div className="min-h-screen bg-[#090214] text-white lg:flex">
+      {/* Desktop Standard Labeled Sidebar */}
+      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-purple-500/20 lg:bg-[#0d041c]">
+        {/* Brand Header */}
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-purple-500/15 px-5">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 via-violet-600 to-fuchsia-600 text-white shadow-md shadow-purple-600/30">
+              <Play className="h-3.5 w-3.5 fill-current" />
+            </span>
+            <span className="text-lg font-bold tracking-tight text-white">
+              Vid
+              <span className="bg-gradient-to-r from-purple-400 to-fuchsia-400 bg-clip-text text-transparent">
+                Funds
+              </span>
+            </span>
           </Link>
 
-          <nav className="flex flex-col items-center gap-2">
-            {allNavItems.map((item) => {
-              const Icon = item.icon;
-              const active = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  title={item.label}
-                  className={`group relative flex h-10 w-10 items-center justify-center rounded-xl transition-all ${
-                    active
-                      ? "bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-white shadow-md shadow-purple-600/30"
-                      : "text-zinc-500 hover:bg-zinc-900 hover:text-zinc-200"
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  <span className="pointer-events-none invisible absolute left-14 z-50 whitespace-nowrap rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100">
-                    {item.label}
-                  </span>
-                </Link>
-              );
-            })}
-          </nav>
+          
         </div>
 
-        <button
-          type="button"
-          onClick={handleSignOut}
-          disabled={signingOut}
-          title="Logout"
-          className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-500 transition-colors hover:bg-zinc-900 hover:text-red-400 disabled:opacity-50"
-        >
-          <LogOut className="h-4 w-4" />
-        </button>
+        {/* Main Scrollable Navigation */}
+        <nav className="vf-sidebar-scroll flex-1 space-y-2.5 overflow-y-auto px-3 py-2.5 [scrollbar-color:rgba(168,85,247,0.45)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-purple-500/45 hover:[&::-webkit-scrollbar-thumb]:bg-fuchsia-500/70 [&::-webkit-scrollbar-track]:bg-transparent">
+          {primaryNavSections.map((section) => (
+            <div key={section.heading} className="space-y-0.5">
+              <p className="px-3 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-300/60">
+                {section.heading}
+              </p>
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`flex items-center gap-3 rounded-xl px-3 py-1.5 text-[13px] font-medium transition-all ${
+                      active
+                        ? "bg-gradient-to-r from-purple-600/90 to-fuchsia-600/80 text-white shadow-md shadow-purple-900/40"
+                        : "text-purple-100/75 hover:bg-purple-950/60 hover:text-white"
+                    }`}
+                  >
+                    <Icon
+                      className={`h-4 w-4 shrink-0 ${
+                        active ? "text-white" : "text-purple-400"
+                      }`}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        {/* Bottom Pinned Account Section & Logout */}
+        <div className="shrink-0 space-y-0.5 border-t border-purple-500/15 px-3 py-2">
+          <p className="px-3 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-300/60">
+            Account
+          </p>
+          {accountNavItems.map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex items-center gap-3 rounded-xl px-3 py-1.5 text-[13px] font-medium transition-all ${
+                  active
+                    ? "bg-gradient-to-r from-purple-600/90 to-fuchsia-600/80 text-white shadow-md shadow-purple-900/40"
+                    : "text-purple-100/75 hover:bg-purple-950/60 hover:text-white"
+                }`}
+              >
+                <Icon
+                  className={`h-4 w-4 shrink-0 ${
+                    active ? "text-white" : "text-purple-400"
+                  }`}
+                />
+                <span className="truncate">{item.label}</span>
+              </Link>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={handleSignOut}
+            disabled={signingOut}
+            className="mt-0.5 flex w-full items-center gap-3 rounded-xl px-3 py-1.5 text-[13px] font-medium text-red-300/90 transition-colors hover:bg-red-500/10 hover:text-red-200 disabled:opacity-50"
+          >
+            <LogOut className="h-4 w-4 shrink-0" />
+            <span>{signingOut ? "Logging out..." : "Logout"}</span>
+          </button>
+        </div>
       </aside>
 
       {/* Compact Mobile Top Brand Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-zinc-900 bg-black/95 px-4 py-3 backdrop-blur-md lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-purple-500/20 bg-[#090214]/95 px-4 py-3 backdrop-blur-md lg:hidden">
         <Link href="/" className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 via-violet-600 to-fuchsia-600 text-white">
             <Play className="h-3.5 w-3.5 fill-current" />
           </span>
           <span className="text-lg font-bold tracking-tight text-white">
             Vid
-            <span className="bg-gradient-to-r from-purple-400 to-violet-500 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-purple-400 to-fuchsia-400 bg-clip-text text-transparent">
               Funds
             </span>
           </span>
         </Link>
 
-        <span className="rounded-full border border-purple-500/25 bg-purple-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-purple-300">
+        <span className="rounded-full border border-purple-500/30 bg-purple-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-purple-200">
           1 VFP = ₦50
         </span>
       </header>
 
-      {/* Main Workspace Container (extra bottom padding on mobile for bottom nav) */}
-      <main className="flex-1 bg-zinc-950/90 px-4 pb-28 pt-6 sm:px-6 lg:rounded-[32px] lg:border lg:border-zinc-800/80 lg:p-8">
+      {/* Main Workspace Container */}
+      <main className="min-w-0 flex-1 bg-gradient-to-b from-[#0d041c] via-[#090214] to-[#090214] px-4 pb-28 pt-6 sm:px-6 lg:p-8">
         <Suspense
           fallback={
             <div className="flex min-h-[240px] items-center justify-center text-sm text-purple-200/70">
@@ -209,16 +251,16 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             className="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs lg:hidden"
           />
 
-          <div className="fixed inset-x-3 bottom-24 z-50 rounded-3xl border border-zinc-800 bg-zinc-950/95 p-4 shadow-2xl shadow-purple-950/40 backdrop-blur-xl lg:hidden">
+          <div className="fixed inset-x-3 bottom-24 z-50 rounded-3xl border border-purple-500/25 bg-[#110524]/95 p-4 shadow-2xl shadow-purple-950/60 backdrop-blur-xl lg:hidden">
             <div className="mb-3 flex items-center justify-between px-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+              <span className="text-xs font-bold uppercase tracking-wider text-purple-200/80">
                 More Workspace Tools
               </span>
               <button
                 type="button"
                 onClick={() => setMoreMenuOpen(false)}
                 aria-label="Close menu"
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-900 text-zinc-400 hover:text-white"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-purple-950 text-purple-200 hover:text-white"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -235,15 +277,15 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                     onClick={() => setMoreMenuOpen(false)}
                     className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-3 text-center transition-all ${
                       active
-                        ? "border-purple-500/40 bg-gradient-to-br from-purple-500/20 to-indigo-600/20 text-purple-200"
-                        : "border-zinc-800/80 bg-zinc-900/70 text-zinc-300 hover:border-purple-500/30 hover:text-white"
+                        ? "border-fuchsia-500/50 bg-gradient-to-br from-purple-600/25 to-fuchsia-600/25 text-white"
+                        : "border-purple-500/20 bg-[#090214]/80 text-purple-100/80 hover:border-purple-500/40 hover:text-white"
                     }`}
                   >
                     <span
                       className={`flex h-9 w-9 items-center justify-center rounded-xl ${
                         active
-                          ? "bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-white"
-                          : "bg-zinc-950 text-purple-400"
+                          ? "bg-gradient-to-br from-purple-500 via-violet-600 to-fuchsia-600 text-white"
+                          : "bg-purple-950/80 text-purple-300"
                       }`}
                     >
                       <Icon className="h-4 w-4" />
@@ -260,7 +302,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={handleSignOut}
                 disabled={signingOut}
-                className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-red-500/20 bg-red-500/10 px-2 py-3 text-center text-red-300 transition-all hover:bg-red-500/20 disabled:opacity-50"
+                className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-red-500/25 bg-red-500/10 px-2 py-3 text-center text-red-300 transition-all hover:bg-red-500/20 disabled:opacity-50"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-500/15 text-red-400">
                   <LogOut className="h-4 w-4" />
@@ -277,7 +319,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       {/* Mobile Floating Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-3 bottom-3 z-50 flex items-center justify-around rounded-2xl border border-zinc-800/90 bg-zinc-950/95 px-2 py-2 shadow-2xl shadow-black/90 backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-3 bottom-3 z-50 flex items-center justify-around rounded-2xl border border-purple-500/25 bg-[#110524]/95 px-2 py-2 shadow-2xl shadow-black/90 backdrop-blur-xl lg:hidden"
       >
         {mobilePrimaryItems.map((item) => {
           const Icon = item.icon;
@@ -290,14 +332,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               className={`flex flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-semibold transition-all ${
                 active
                   ? "text-white"
-                  : "text-zinc-500 hover:text-zinc-300"
+                  : "text-purple-200/60 hover:text-purple-100"
               }`}
             >
               <span
                 className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all ${
                   active
-                    ? "bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-white shadow-md shadow-purple-600/30"
-                    : "text-zinc-400"
+                    ? "bg-gradient-to-br from-purple-500 via-violet-600 to-fuchsia-600 text-white shadow-md shadow-purple-600/30"
+                    : "text-purple-300/80"
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -316,14 +358,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           className={`flex flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-semibold transition-all ${
             moreMenuOpen || isMoreRouteActive
               ? "text-white"
-              : "text-zinc-500 hover:text-zinc-300"
+              : "text-purple-200/60 hover:text-purple-100"
           }`}
         >
           <span
             className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all ${
               moreMenuOpen || isMoreRouteActive
-                ? "bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-white shadow-md shadow-purple-600/30"
-                : "bg-zinc-900 text-zinc-300"
+                ? "bg-gradient-to-br from-purple-500 via-violet-600 to-fuchsia-600 text-white shadow-md shadow-purple-600/30"
+                : "bg-purple-950/80 text-purple-200"
             }`}
           >
             {moreMenuOpen ? (

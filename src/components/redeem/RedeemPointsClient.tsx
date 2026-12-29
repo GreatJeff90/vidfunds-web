@@ -103,13 +103,13 @@ export default function RedeemPointsClient({
   }
 
   return (
-    <div className="space-y-6 text-zinc-100">
-      <header className="flex flex-col justify-between gap-3 border-b border-zinc-800 pb-5 sm:flex-row sm:items-center">
+    <div className="space-y-6 text-purple-50">
+      <header className="flex flex-col justify-between gap-3 border-b border-purple-500/20 pb-5 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+          <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
             Redeem Points
           </h1>
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-purple-200/80">
             Select one of the fixed VFP withdrawal tiers (1 VFP = ₦{vfpToNgnRate}{" "}
             reference) and submit your payout details for admin review.
           </p>
@@ -117,9 +117,9 @@ export default function RedeemPointsClient({
 
         <Link
           href="/dashboard/rewards"
-          className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-xs font-medium text-zinc-100 transition hover:bg-zinc-800"
+          className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-purple-500/35 bg-[#110524] px-4 py-2 text-xs font-semibold text-purple-100 transition hover:border-fuchsia-500/50 hover:bg-purple-950/60"
         >
-          <ArrowLeft className="h-3.5 w-3.5 text-zinc-400" />
+          <ArrowLeft className="h-3.5 w-3.5 text-fuchsia-300" />
           <span>Back to Rewards</span>
         </Link>
       </header>
@@ -127,10 +127,10 @@ export default function RedeemPointsClient({
       {feedback && (
         <div
           role="status"
-          className={`flex items-center gap-2 rounded-lg border px-4 py-3 text-xs font-medium ${
+          className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-xs font-medium ${
             feedback.type === "ok"
-              ? "border-emerald-800 bg-emerald-950/50 text-emerald-200"
-              : "border-rose-800 bg-rose-950/50 text-rose-200"
+              ? "border-emerald-700/60 bg-emerald-950/50 text-emerald-200"
+              : "border-rose-700/60 bg-rose-950/50 text-rose-200"
           }`}
         >
           {feedback.type === "ok" ? (
@@ -145,11 +145,11 @@ export default function RedeemPointsClient({
       <div className="grid gap-6 lg:grid-cols-12">
         <form
           onSubmit={handleSubmit}
-          className="space-y-5 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 lg:col-span-7"
+          className="space-y-5 rounded-2xl border border-purple-500/25 bg-[#110524] p-6 lg:col-span-7"
         >
           {/* Fixed Tier Picker */}
           <div>
-            <p className="mb-2 text-xs font-medium uppercase tracking-wider text-zinc-400">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-purple-300/80">
               Select Fixed VFP Tier
             </p>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -161,16 +161,16 @@ export default function RedeemPointsClient({
                     key={tier}
                     type="button"
                     onClick={() => setSelectedVfp(tier)}
-                    className={`rounded-lg border px-3 py-2 text-left transition ${
+                    className={`rounded-xl border px-3 py-2 text-left transition ${
                       isSelected
-                        ? "border-zinc-400 bg-zinc-800 text-white"
+                        ? "border-fuchsia-500/70 bg-fuchsia-950/55 text-white shadow-sm shadow-purple-900/40"
                         : affordable
-                          ? "border-zinc-800 bg-zinc-950 text-zinc-200 hover:border-zinc-700"
-                          : "border-zinc-900 bg-zinc-950/50 text-zinc-500"
+                          ? "border-purple-500/20 bg-[#090214] text-purple-100 hover:border-purple-500/45"
+                          : "border-purple-500/10 bg-[#090214]/50 text-purple-300/45"
                     }`}
                   >
-                    <p className="text-xs font-semibold">{tier} VFP</p>
-                    <p className="text-[10px] text-zinc-400">
+                    <p className="text-xs font-bold">{tier} VFP</p>
+                    <p className="text-[10px] text-purple-300/70">
                       {formatNgn(tier * vfpToNgnRate)}
                     </p>
                   </button>
@@ -183,7 +183,7 @@ export default function RedeemPointsClient({
             <div>
               <label
                 htmlFor="payout-currency"
-                className="block text-xs font-medium uppercase tracking-wider text-zinc-400"
+                className="block text-xs font-semibold uppercase tracking-wider text-purple-300/80"
               >
                 Payout Currency
               </label>
@@ -191,7 +191,7 @@ export default function RedeemPointsClient({
                 id="payout-currency"
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
-                className="mt-2 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-zinc-600 focus:outline-none"
+                className="mt-2 w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3.5 py-2.5 text-sm text-white focus:border-fuchsia-500/60 focus:outline-none"
               >
                 <option value="NGN">NGN (₦ Reference)</option>
                 <option value="USD">USD (FX quote on payout)</option>
@@ -202,7 +202,7 @@ export default function RedeemPointsClient({
             <div>
               <label
                 htmlFor="bank-name"
-                className="block text-xs font-medium uppercase tracking-wider text-zinc-400"
+                className="block text-xs font-semibold uppercase tracking-wider text-purple-300/80"
               >
                 Bank / Provider Name
               </label>
@@ -213,7 +213,7 @@ export default function RedeemPointsClient({
                 value={bankName}
                 onChange={(e) => setBankName(e.target.value)}
                 placeholder="e.g. GTBank, OPay, Access"
-                className="mt-2 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none"
+                className="mt-2 w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3.5 py-2.5 text-sm text-white placeholder:text-purple-300/40 focus:border-fuchsia-500/60 focus:outline-none"
               />
             </div>
           </div>
@@ -222,7 +222,7 @@ export default function RedeemPointsClient({
             <div>
               <label
                 htmlFor="account-name"
-                className="block text-xs font-medium uppercase tracking-wider text-zinc-400"
+                className="block text-xs font-semibold uppercase tracking-wider text-purple-300/80"
               >
                 Account Name
               </label>
@@ -233,14 +233,14 @@ export default function RedeemPointsClient({
                 value={accountName}
                 onChange={(e) => setAccountName(e.target.value)}
                 placeholder="Full name on account"
-                className="mt-2 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none"
+                className="mt-2 w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3.5 py-2.5 text-sm text-white placeholder:text-purple-300/40 focus:border-fuchsia-500/60 focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="account-number"
-                className="block text-xs font-medium uppercase tracking-wider text-zinc-400"
+                className="block text-xs font-semibold uppercase tracking-wider text-purple-300/80"
               >
                 Account Number / ID
               </label>
@@ -251,7 +251,7 @@ export default function RedeemPointsClient({
                 value={accountNumber}
                 onChange={(e) => setAccountNumber(e.target.value)}
                 placeholder="0123456789"
-                className="mt-2 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none"
+                className="mt-2 w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3.5 py-2.5 text-sm text-white placeholder:text-purple-300/40 focus:border-fuchsia-500/60 focus:outline-none"
               />
             </div>
           </div>
@@ -259,7 +259,7 @@ export default function RedeemPointsClient({
           <button
             type="submit"
             disabled={submitting || !canAfford}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-100 px-5 py-3 text-xs font-semibold text-zinc-950 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 px-5 py-3 text-xs font-bold text-white shadow-md shadow-purple-900/40 transition hover:from-purple-500 hover:to-fuchsia-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -276,48 +276,46 @@ export default function RedeemPointsClient({
           </button>
         </form>
 
-        <aside className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 lg:col-span-5">
-          <h2 className="text-sm font-semibold text-white">
-            Conversion Summary
-          </h2>
+        <aside className="space-y-4 rounded-2xl border border-purple-500/25 bg-[#110524] p-6 lg:col-span-5">
+          <h2 className="text-sm font-bold text-white">Conversion Summary</h2>
 
-          <div className="space-y-2.5 rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-xs">
-            <div className="flex items-center justify-between text-zinc-400">
+          <div className="space-y-2.5 rounded-xl border border-purple-500/20 bg-[#090214] p-4 text-xs">
+            <div className="flex items-center justify-between text-purple-200/75">
               <span className="inline-flex items-center gap-1.5">
-                <Coins className="h-3.5 w-3.5 text-zinc-400" /> Available
+                <Coins className="h-3.5 w-3.5 text-fuchsia-300" /> Available
                 Balance
               </span>
-              <span className="font-semibold text-white">
+              <span className="font-bold text-white">
                 {availableVfp.toFixed(2)} VFP
               </span>
             </div>
-            <div className="flex items-center justify-between text-zinc-400">
+            <div className="flex items-center justify-between text-purple-200/75">
               <span>Pending Review</span>
-              <span className="font-medium text-zinc-300">
+              <span className="font-medium text-purple-100">
                 {pendingVfp.toFixed(2)} VFP
               </span>
             </div>
-            <div className="flex items-center justify-between border-t border-zinc-800 pt-2.5 text-zinc-400">
+            <div className="flex items-center justify-between border-t border-purple-500/15 pt-2.5 text-purple-200/75">
               <span>Selected Tier</span>
-              <span className="font-semibold text-white">
+              <span className="font-bold text-white">
                 {selectedVfp.toFixed(2)} VFP
               </span>
             </div>
-            <div className="flex items-center justify-between text-zinc-400">
+            <div className="flex items-center justify-between text-purple-200/75">
               <span className="inline-flex items-center gap-1.5">
-                <Globe className="h-3.5 w-3.5 text-zinc-400" /> NGN Reference
+                <Globe className="h-3.5 w-3.5 text-purple-400" /> NGN Reference
               </span>
-              <span className="font-semibold text-white">
+              <span className="font-bold text-emerald-300">
                 {formatNgn(estimatedNgn)}
               </span>
             </div>
-            <div className="flex items-center justify-between text-zinc-400">
+            <div className="flex items-center justify-between text-purple-200/75">
               <span>Fees &amp; FX Rate</span>
-              <span className="text-zinc-300">Confirmed on review</span>
+              <span className="text-purple-100">Confirmed on review</span>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 text-xs text-zinc-400">
+          <div className="flex items-start gap-2.5 text-xs text-purple-200/80">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
             <p>
               Only approved points can be redeemed. Pending review balances are
@@ -328,19 +326,19 @@ export default function RedeemPointsClient({
       </div>
 
       {/* Recent Redemption Requests */}
-      <section className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
-        <h2 className="text-sm font-semibold text-white">
+      <section className="space-y-3 rounded-2xl border border-purple-500/25 bg-[#110524] p-6">
+        <h2 className="text-sm font-bold text-white">
           Recent Redemption Requests
         </h2>
 
         {recentRedemptions.length === 0 ? (
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-purple-300/60">
             No redemption requests submitted yet.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-zinc-800 text-zinc-400">
+              <thead className="border-b border-purple-500/20 text-purple-300">
                 <tr>
                   <th className="py-2 pr-3">Date</th>
                   <th className="py-2 pr-3">VFP</th>
@@ -351,23 +349,27 @@ export default function RedeemPointsClient({
               </thead>
               <tbody>
                 {recentRedemptions.map((r) => (
-                  <tr key={r.id} className="border-b border-zinc-900">
-                    <td className="py-2.5 pr-3 text-zinc-400">{r.createdAt}</td>
-                    <td className="py-2.5 pr-3 font-medium text-white">
+                  <tr key={r.id} className="border-b border-purple-500/15">
+                    <td className="py-2.5 pr-3 text-purple-200/75">
+                      {r.createdAt}
+                    </td>
+                    <td className="py-2.5 pr-3 font-semibold text-white">
                       {r.vfpAmount.toFixed(2)} VFP
                     </td>
-                    <td className="py-2.5 pr-3 text-zinc-300">{r.currency}</td>
-                    <td className="py-2.5 pr-3 text-zinc-300">
+                    <td className="py-2.5 pr-3 text-purple-100">
+                      {r.currency}
+                    </td>
+                    <td className="py-2.5 pr-3 text-purple-100">
                       {formatNgn(r.ngnReferenceAmount)}
                     </td>
                     <td className="py-2.5">
                       <span
-                        className={`rounded-md border px-2 py-0.5 text-[10px] font-medium uppercase ${
+                        className={`rounded-lg border px-2 py-0.5 text-[10px] font-semibold uppercase ${
                           r.status === "completed" || r.status === "approved"
-                            ? "border-emerald-800 bg-emerald-950/50 text-emerald-300"
+                            ? "border-emerald-700/60 bg-emerald-950/50 text-emerald-300"
                             : r.status === "rejected"
-                              ? "border-rose-800 bg-rose-950/50 text-rose-300"
-                              : "border-zinc-700 bg-zinc-800 text-zinc-200"
+                              ? "border-rose-700/60 bg-rose-950/50 text-rose-300"
+                              : "border-fuchsia-500/35 bg-fuchsia-950/40 text-fuchsia-200"
                         }`}
                       >
                         {r.status}

@@ -156,13 +156,13 @@ export default async function RewardsPage() {
   ];
 
   return (
-    <div className="space-y-6 text-zinc-100">
-      <header className="flex flex-col justify-between gap-3 border-b border-zinc-800 pb-5 sm:flex-row sm:items-center">
+    <div className="space-y-6 text-purple-50">
+      <header className="flex flex-col justify-between gap-3 border-b border-purple-500/20 pb-5 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+          <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
             My Rewards (VFP)
           </h1>
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-purple-200/80">
             Track your VidFunds Points balances, NGN reference value (1 VFP = ₦
             {vfpToNgnRate}), and ledger activity.
           </p>
@@ -170,7 +170,7 @@ export default async function RewardsPage() {
 
         <Link
           href="/dashboard/redeem"
-          className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white"
+          className="inline-flex w-fit items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-purple-900/40 transition hover:from-purple-500 hover:to-fuchsia-500"
         >
           <Wallet className="h-3.5 w-3.5" />
           <span>Redeem Points</span>
@@ -184,70 +184,70 @@ export default async function RewardsPage() {
           return (
             <div
               key={card.label}
-              className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5"
+              className="rounded-2xl border border-purple-500/25 bg-[#110524] p-5 transition hover:border-fuchsia-500/40"
             >
-              <div className="flex items-center justify-between text-xs text-zinc-400">
+              <div className="flex items-center justify-between text-xs text-purple-300/80">
                 <span className="font-medium">{card.label}</span>
-                <Icon className="h-4 w-4 text-zinc-400" />
+                <Icon className="h-4 w-4 text-fuchsia-300" />
               </div>
-              <p className="mt-4 text-2xl font-semibold text-white">
+              <p className="mt-4 text-2xl font-bold text-white">
                 {card.value}
               </p>
-              <p className="mt-1 text-[11px] text-zinc-500">{card.sub}</p>
+              <p className="mt-1 text-[11px] text-purple-200/65">{card.sub}</p>
             </div>
           );
         })}
       </div>
 
       {/* Level Progress */}
-      <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5">
+      <div className="rounded-2xl border border-purple-500/25 bg-[#110524] p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="inline-flex items-center gap-2 font-semibold text-white">
-            <Award className="h-4 w-4 text-zinc-400" />
+          <span className="inline-flex items-center gap-2 font-bold text-white">
+            <Award className="h-4 w-4 text-fuchsia-300" />
             Creator Level {progress.level}
           </span>
-          <span className="text-zinc-400">
+          <span className="text-purple-200/80">
             {progress.current.toLocaleString()} /{" "}
             {progress.nextThreshold.toLocaleString()} approved videos
           </span>
         </div>
-        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#090214]">
           <div
-            className="h-full rounded-full bg-zinc-200 transition-all duration-500"
+            className="h-full rounded-full bg-gradient-to-r from-purple-500 to-fuchsia-500 transition-all duration-500"
             style={{ width: `${progress.percent}%` }}
           />
         </div>
-        <p className="mt-2 text-[11px] text-zinc-500">
+        <p className="mt-2 text-[11px] text-purple-300/70">
           {progress.level >= 6
             ? "Maximum tier reached (Level 6)."
             : `${(progress.nextThreshold - progress.current).toLocaleString()} more approved videos to reach Level ${progress.level + 1}.`}
         </p>
       </div>
 
-      <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
-        <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
+      <div className="rounded-2xl border border-purple-500/25 bg-[#110524] p-6">
+        <div className="flex items-center justify-between border-b border-purple-500/20 pb-4">
           <div>
-            <h2 className="text-sm font-semibold text-white">
+            <h2 className="text-sm font-bold text-white">
               Ledger &amp; Transaction History
             </h2>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-purple-200/80">
               Earnings from submissions and payout redemption requests.
             </p>
           </div>
-          <span className="rounded-md border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-[11px] font-medium text-zinc-400">
+          <span className="rounded-lg border border-purple-500/30 bg-[#090214] px-2.5 py-1 text-[11px] font-medium text-purple-200">
             {ledgerEntries.length}{" "}
             {ledgerEntries.length === 1 ? "Entry" : "Entries"}
           </span>
         </div>
 
         {ledgerEntries.length === 0 ? (
-          <div className="py-12 text-center text-xs text-zinc-500">
+          <div className="py-12 text-center text-xs text-purple-300/60">
             No VFP ledger entries recorded yet.
           </div>
         ) : (
           <div className="overflow-x-auto pt-3">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-zinc-800 text-zinc-400">
+              <thead className="border-b border-purple-500/20 text-purple-300">
                 <tr>
                   <th className="py-2 pr-3">Date</th>
                   <th className="py-2 pr-3">Activity</th>
@@ -257,16 +257,18 @@ export default async function RewardsPage() {
               </thead>
               <tbody>
                 {ledgerEntries.map((entry) => (
-                  <tr key={entry.id} className="border-b border-zinc-900">
-                    <td className="py-2.5 pr-3 text-zinc-400">{entry.date}</td>
-                    <td className="py-2.5 pr-3 font-medium text-zinc-200">
+                  <tr key={entry.id} className="border-b border-purple-500/15">
+                    <td className="py-2.5 pr-3 text-purple-200/75">
+                      {entry.date}
+                    </td>
+                    <td className="py-2.5 pr-3 font-medium text-purple-100">
                       {entry.label}
                     </td>
                     <td
                       className={`py-2.5 pr-3 font-semibold ${
                         entry.type === "redemption"
-                          ? "text-zinc-300"
-                          : "text-white"
+                          ? "text-purple-200/80"
+                          : "text-emerald-300"
                       }`}
                     >
                       {entry.type === "redemption" ? "-" : "+"}
@@ -274,13 +276,13 @@ export default async function RewardsPage() {
                     </td>
                     <td className="py-2.5">
                       <span
-                        className={`rounded-md border px-2 py-0.5 text-[10px] font-medium uppercase ${
+                        className={`rounded-lg border px-2 py-0.5 text-[10px] font-semibold uppercase ${
                           entry.status === "approved" ||
                           entry.status === "completed"
-                            ? "border-emerald-800 bg-emerald-950/50 text-emerald-300"
+                            ? "border-emerald-700/60 bg-emerald-950/50 text-emerald-300"
                             : entry.status === "rejected"
-                              ? "border-rose-800 bg-rose-950/50 text-rose-300"
-                              : "border-zinc-700 bg-zinc-800 text-zinc-300"
+                              ? "border-rose-700/60 bg-rose-950/50 text-rose-300"
+                              : "border-fuchsia-500/35 bg-fuchsia-950/40 text-fuchsia-200"
                         }`}
                       >
                         {entry.status}

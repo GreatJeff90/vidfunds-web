@@ -308,13 +308,13 @@ function NestedLocationPicker({
         : "All Zones / No restriction";
 
   return (
-    <div className="space-y-2.5 rounded-lg border border-zinc-800 bg-zinc-950 p-3.5">
+    <div className="space-y-2.5 rounded-xl border border-purple-500/25 bg-[#090214] p-3.5">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-zinc-200">{label}</p>
+        <p className="text-xs font-semibold text-purple-100">{label}</p>
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
-          className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-white"
+          className="inline-flex items-center gap-1 text-[11px] text-purple-300/80 hover:text-white"
         >
           <span>{open ? "Collapse" : "Expand"}</span>
           {open ? (
@@ -332,10 +332,10 @@ function NestedLocationPicker({
             key={z}
             type="button"
             onClick={() => setZoneFilter(z)}
-            className={`rounded-md border px-2.5 py-1 text-[11px] ${
+            className={`rounded-md border px-2.5 py-1 text-[11px] transition ${
               zoneFilter === z
-                ? "border-zinc-500 bg-zinc-800 font-medium text-white"
-                : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200"
+                ? "border-fuchsia-500/60 bg-fuchsia-950/50 font-medium text-white"
+                : "border-purple-500/20 bg-[#110524] text-purple-200/75 hover:border-purple-500/40 hover:text-white"
             }`}
           >
             {z === "ALL" ? "All Zones" : z}
@@ -348,10 +348,10 @@ function NestedLocationPicker({
         <button
           type="button"
           onClick={handleToggleAllZonesAndCountries}
-          className={`rounded-md border px-2.5 py-1 text-[11px] ${
+          className={`rounded-md border px-2.5 py-1 text-[11px] transition ${
             allCountriesSelected
-              ? "border-zinc-500 bg-zinc-800 text-white"
-              : "border-zinc-800 bg-zinc-950 text-zinc-300 hover:bg-zinc-900"
+              ? "border-fuchsia-500/60 bg-fuchsia-950/50 text-white"
+              : "border-purple-500/20 bg-[#110524] text-purple-200 hover:border-purple-500/40"
           }`}
         >
           {allCountriesSelected ? "Clear All Countries" : "All Countries"}
@@ -361,7 +361,7 @@ function NestedLocationPicker({
           <button
             type="button"
             onClick={handleToggleZoneCountries}
-            className="rounded-md border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-[11px] text-zinc-300 hover:bg-zinc-900"
+            className="rounded-md border border-purple-500/20 bg-[#110524] px-2.5 py-1 text-[11px] text-purple-200 hover:border-purple-500/40"
           >
             All {zoneFilter} Countries
           </button>
@@ -370,20 +370,20 @@ function NestedLocationPicker({
         <button
           type="button"
           onClick={handleToggleAllStates}
-          className={`rounded-md border px-2.5 py-1 text-[11px] ${
+          className={`rounded-md border px-2.5 py-1 text-[11px] transition ${
             allVisibleStatesSelected
-              ? "border-zinc-500 bg-zinc-800 text-white"
-              : "border-zinc-800 bg-zinc-950 text-zinc-300 hover:bg-zinc-900"
+              ? "border-fuchsia-500/60 bg-fuchsia-950/50 text-white"
+              : "border-purple-500/20 bg-[#110524] text-purple-200 hover:border-purple-500/40"
           }`}
         >
           {allVisibleStatesSelected ? "Clear All States" : "All States"}
         </button>
       </div>
 
-      <p className="text-[11px] text-zinc-500">{summaryText}</p>
+      <p className="text-[11px] text-purple-300/70">{summaryText}</p>
 
       {open && (
-        <div className="max-h-64 space-y-1 overflow-y-auto rounded-md border border-zinc-800 bg-zinc-950 p-2 text-xs">
+        <div className="max-h-64 space-y-1 overflow-y-auto rounded-lg border border-purple-500/20 bg-[#090214] p-2 text-xs">
           {visibleCountries.map((country) => {
             const states = locationCatalog[country] ?? [];
             const selectedInCountryCount = states.filter((s) =>
@@ -396,9 +396,12 @@ function NestedLocationPicker({
             const isExpanded = expandedCountry === country;
 
             return (
-              <div key={country} className="rounded-md border border-zinc-900">
-                <div className="flex items-center justify-between px-2 py-1.5 hover:bg-zinc-900">
-                  <label className="flex cursor-pointer items-center gap-2 font-medium text-zinc-100">
+              <div
+                key={country}
+                className="rounded-lg border border-purple-500/15 bg-[#110524]/60"
+              >
+                <div className="flex items-center justify-between px-2 py-1.5 hover:bg-purple-950/50">
+                  <label className="flex cursor-pointer items-center gap-2 font-medium text-white">
                     <input
                       type="checkbox"
                       checked={countryChecked}
@@ -417,10 +420,10 @@ function NestedLocationPicker({
                           );
                         }
                       }}
-                      className="accent-zinc-300"
+                      className="accent-fuchsia-500"
                     />
                     <span>{country}</span>
-                    <span className="text-[10px] text-zinc-500">
+                    <span className="text-[10px] text-purple-300/60">
                       {COUNTRY_ZONES[country] ?? "Global"}
                     </span>
                   </label>
@@ -432,7 +435,7 @@ function NestedLocationPicker({
                         prev === country ? null : country
                       )
                     }
-                    className="flex items-center gap-1.5 text-[10px] text-zinc-400 hover:text-white"
+                    className="flex items-center gap-1.5 text-[10px] text-purple-300/80 hover:text-white"
                   >
                     <span>
                       {allInCountrySelected
@@ -450,13 +453,13 @@ function NestedLocationPicker({
                 </div>
 
                 {isExpanded && (
-                  <div className="ml-4 space-y-1 border-l border-zinc-800 pb-2 pl-2.5 pt-1">
-                    <label className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 font-medium text-zinc-200 hover:bg-zinc-900">
+                  <div className="ml-4 space-y-1 border-l border-purple-500/25 pb-2 pl-2.5 pt-1">
+                    <label className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 font-medium text-purple-100 hover:bg-purple-950/50">
                       <input
                         type="checkbox"
                         checked={allInCountrySelected}
                         onChange={() => handleToggleAllStatesForCountry(country)}
-                        className="accent-zinc-300"
+                        className="accent-fuchsia-500"
                       />
                       <span>All States in {country}</span>
                     </label>
@@ -465,13 +468,13 @@ function NestedLocationPicker({
                       {states.map((state) => (
                         <label
                           key={`${country}-${state}`}
-                          className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-1 text-zinc-300 hover:bg-zinc-900"
+                          className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-1 text-purple-200/85 hover:bg-purple-950/50"
                         >
                           <input
                             type="checkbox"
                             checked={selectedStates.includes(state)}
                             onChange={() => handleToggleState(country, state)}
-                            className="accent-zinc-300"
+                            className="accent-fuchsia-500"
                           />
                           <span className="truncate">{state}</span>
                         </label>
@@ -838,27 +841,28 @@ export default function CampaignBuilderClient({
   }
 
   return (
-    <div className="space-y-6 text-zinc-100">
+    <div className="space-y-6 text-purple-50">
       <form
         onSubmit={handlePublish}
-        className="space-y-6 rounded-xl border border-zinc-800 bg-zinc-900/40 p-6"
+        className="space-y-6 rounded-2xl border border-purple-500/25 bg-[#110524] p-6"
       >
         <div>
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-bold text-white">
             Create Campaign &amp; Assign Audience
           </h2>
-          <p className="text-xs text-zinc-400">
-            Configure task instructions, reservation duration, and zone/country/state, gender, or user targeting.
+          <p className="text-xs text-purple-200/80">
+            Configure task instructions, reservation duration, and
+            zone/country/state, gender, or user targeting.
           </p>
         </div>
 
         {feedback && (
           <div
             role="status"
-            className={`flex items-center gap-2 rounded-lg border px-4 py-3 text-xs ${
+            className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-xs ${
               feedback.type === "ok"
-                ? "border-emerald-800 bg-emerald-950/50 text-emerald-200"
-                : "border-rose-800 bg-rose-950/50 text-rose-200"
+                ? "border-emerald-700/60 bg-emerald-950/50 text-emerald-200"
+                : "border-rose-700/60 bg-rose-950/50 text-rose-200"
             }`}
           >
             {feedback.type === "ok" ? (
@@ -878,12 +882,12 @@ export default function CampaignBuilderClient({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Campaign title"
-            className="rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white"
+            className="rounded-xl border border-purple-500/30 bg-[#090214] px-3.5 py-2.5 text-sm text-white placeholder:text-purple-300/40 focus:border-fuchsia-500/60 focus:outline-none"
           />
           <select
             value={taskType}
             onChange={(e) => setTaskType(e.target.value as TaskTypeId)}
-            className="rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white"
+            className="rounded-xl border border-purple-500/30 bg-[#090214] px-3.5 py-2.5 text-sm text-white focus:border-fuchsia-500/60 focus:outline-none"
           >
             <option value="topic">Create Original Video</option>
             <option value="reaction">Create Reaction Video</option>
@@ -906,10 +910,10 @@ export default function CampaignBuilderClient({
                       : [...prev, p]
                   )
                 }
-                className={`rounded-md border px-3 py-1.5 text-xs uppercase ${
+                className={`rounded-lg border px-3 py-1.5 text-xs uppercase transition ${
                   active
-                    ? "border-zinc-500 bg-zinc-800 font-medium text-white"
-                    : "border-zinc-800 bg-zinc-950 text-zinc-400"
+                    ? "border-fuchsia-500/70 bg-fuchsia-950/50 font-semibold text-white"
+                    : "border-purple-500/20 bg-[#090214] text-purple-200/75 hover:border-purple-500/40 hover:text-white"
                 }`}
               >
                 {p}
@@ -919,34 +923,34 @@ export default function CampaignBuilderClient({
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3">
-          <label className="space-y-1 text-xs text-zinc-400">
+          <label className="space-y-1 text-xs text-purple-200/80">
             <span>Creator Slots</span>
             <input
               type="number"
               min={1}
               value={creatorLimit}
               onChange={(e) => setCreatorLimit(Number(e.target.value))}
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+              className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-sm text-white focus:border-fuchsia-500/60 focus:outline-none"
             />
           </label>
-          <label className="space-y-1 text-xs text-zinc-400">
+          <label className="space-y-1 text-xs text-purple-200/80">
             <span>Budget (VFP)</span>
             <input
               type="number"
               min={0}
               value={budgetVfp}
               onChange={(e) => setBudgetVfp(Number(e.target.value))}
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+              className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-sm text-white focus:border-fuchsia-500/60 focus:outline-none"
             />
           </label>
-          <label className="space-y-1 text-xs text-zinc-400">
+          <label className="space-y-1 text-xs text-purple-200/80">
             <span>Reward (VFP)</span>
             <input
               type="number"
               min={1}
               value={rewardVfp}
               onChange={(e) => setRewardVfp(Number(e.target.value))}
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+              className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-sm text-white focus:border-fuchsia-500/60 focus:outline-none"
             />
           </label>
         </div>
@@ -956,13 +960,13 @@ export default function CampaignBuilderClient({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Task instructions & requirements..."
-          className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white"
+          className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3.5 py-2.5 text-sm text-white placeholder:text-purple-300/40 focus:border-fuchsia-500/60 focus:outline-none"
         />
 
         {/* Audio & Video Instructions */}
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-3 rounded-lg border border-zinc-800 bg-zinc-950 p-4">
-            <p className="text-xs font-medium text-zinc-300">
+          <div className="space-y-3 rounded-xl border border-purple-500/25 bg-[#090214] p-4">
+            <p className="text-xs font-semibold text-purple-100">
               Voice Instructions
             </p>
             <input
@@ -978,15 +982,15 @@ export default function CampaignBuilderClient({
                   <button
                     type="button"
                     onClick={startAudioRecording}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-100 hover:bg-zinc-800"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-purple-500/35 bg-purple-950/60 px-3 py-1.5 text-xs text-purple-100 hover:bg-purple-900/60"
                   >
-                    <Mic className="h-3.5 w-3.5" />
+                    <Mic className="h-3.5 w-3.5 text-fuchsia-300" />
                     <span>{audioUrl ? "Re-record" : "Record Audio"}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => audioFileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-900"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-purple-500/25 bg-[#110524] px-3 py-1.5 text-xs text-purple-200 hover:border-purple-500/50"
                   >
                     <Upload className="h-3.5 w-3.5" />
                     <span>Upload File</span>
@@ -996,7 +1000,7 @@ export default function CampaignBuilderClient({
                 <button
                   type="button"
                   onClick={stopAudioRecording}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-rose-800 bg-rose-950/60 px-3 py-1.5 text-xs text-rose-200"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-700/70 bg-rose-950/60 px-3 py-1.5 text-xs text-rose-200"
                 >
                   <Square className="h-3.5 w-3.5 fill-current" />
                   <span>Stop Recording</span>
@@ -1006,7 +1010,7 @@ export default function CampaignBuilderClient({
                 <button
                   type="button"
                   onClick={clearAudioRecording}
-                  className="inline-flex items-center gap-1 rounded-md border border-zinc-800 px-2.5 py-1.5 text-xs text-zinc-400 hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-lg border border-purple-500/20 px-2.5 py-1.5 text-xs text-purple-300 hover:text-white"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>Remove</span>
@@ -1017,8 +1021,8 @@ export default function CampaignBuilderClient({
             {audioUrl && <audio controls src={audioUrl} className="w-full" />}
           </div>
 
-          <div className="space-y-3 rounded-lg border border-zinc-800 bg-zinc-950 p-4">
-            <p className="text-xs font-medium text-zinc-300">
+          <div className="space-y-3 rounded-xl border border-purple-500/25 bg-[#090214] p-4">
+            <p className="text-xs font-semibold text-purple-100">
               Video Instructions
             </p>
             <input
@@ -1033,16 +1037,16 @@ export default function CampaignBuilderClient({
                 <button
                   type="button"
                   onClick={() => setShowVideoOptions((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-100 hover:bg-zinc-800"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-purple-500/35 bg-purple-950/60 px-3 py-1.5 text-xs text-purple-100 hover:bg-purple-900/60"
                 >
-                  <Video className="h-3.5 w-3.5" />
+                  <Video className="h-3.5 w-3.5 text-fuchsia-300" />
                   <span>{videoUrl ? "Replace Video" : "Add Video"}</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={stopCameraRecording}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-rose-800 bg-rose-950/60 px-3 py-1.5 text-xs text-rose-200"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-700/70 bg-rose-950/60 px-3 py-1.5 text-xs text-rose-200"
                 >
                   <Square className="h-3.5 w-3.5 fill-current" />
                   <span>Stop Camera</span>
@@ -1052,7 +1056,7 @@ export default function CampaignBuilderClient({
                 <button
                   type="button"
                   onClick={clearVideoInstruction}
-                  className="inline-flex items-center gap-1 rounded-md border border-zinc-800 px-2.5 py-1.5 text-xs text-zinc-400 hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-lg border border-purple-500/20 px-2.5 py-1.5 text-xs text-purple-300 hover:text-white"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>Remove</span>
@@ -1060,11 +1064,11 @@ export default function CampaignBuilderClient({
               )}
             </div>
             {showVideoOptions && !isRecordingVideo && (
-              <div className="flex flex-wrap gap-2 rounded-md border border-zinc-800 bg-zinc-900 p-2">
+              <div className="flex flex-wrap gap-2 rounded-lg border border-purple-500/25 bg-[#110524] p-2">
                 <button
                   type="button"
                   onClick={startCameraRecording}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-zinc-800 px-3 py-1.5 text-xs text-white hover:bg-zinc-700"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-fuchsia-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-fuchsia-500"
                 >
                   <Camera className="h-3.5 w-3.5" />
                   <span>Open Camera</span>
@@ -1072,7 +1076,7 @@ export default function CampaignBuilderClient({
                 <button
                   type="button"
                   onClick={() => galleryInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-200"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-purple-500/30 bg-[#090214] px-3 py-1.5 text-xs text-purple-100 hover:border-purple-500/50"
                 >
                   <Upload className="h-3.5 w-3.5" />
                   <span>Upload from Gallery</span>
@@ -1086,23 +1090,23 @@ export default function CampaignBuilderClient({
                 autoPlay
                 muted
                 playsInline
-                className="max-h-44 w-full rounded-md bg-black"
+                className="max-h-44 w-full rounded-lg bg-black"
               />
             )}
             {videoUrl && !isRecordingVideo && (
               <video
                 controls
                 src={videoUrl}
-                className="max-h-44 w-full rounded-md bg-black"
+                className="max-h-44 w-full rounded-lg bg-black"
               />
             )}
           </div>
         </div>
 
         {/* Reservation Duration */}
-        <div className="space-y-3 rounded-lg border border-zinc-800 bg-zinc-950 p-4">
-          <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
-            <Clock className="h-4 w-4 text-zinc-400" />
+        <div className="space-y-3 rounded-xl border border-purple-500/25 bg-[#090214] p-4">
+          <div className="flex items-center gap-2 text-xs font-semibold text-purple-100">
+            <Clock className="h-4 w-4 text-fuchsia-300" />
             <span>Task Reservation Duration</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -1114,10 +1118,10 @@ export default function CampaignBuilderClient({
                   setUseCustomDuration(false);
                   setPresetSeconds(d.seconds);
                 }}
-                className={`rounded-md border px-2.5 py-1 text-xs ${
+                className={`rounded-lg border px-2.5 py-1 text-xs transition ${
                   !useCustomDuration && presetSeconds === d.seconds
-                    ? "border-zinc-500 bg-zinc-800 text-white"
-                    : "border-zinc-800 bg-zinc-900 text-zinc-400"
+                    ? "border-fuchsia-500/60 bg-fuchsia-950/50 font-medium text-white"
+                    : "border-purple-500/20 bg-[#110524] text-purple-200/75 hover:border-purple-500/40"
                 }`}
               >
                 {d.label}
@@ -1126,10 +1130,10 @@ export default function CampaignBuilderClient({
             <button
               type="button"
               onClick={() => setUseCustomDuration(true)}
-              className={`rounded-md border px-2.5 py-1 text-xs ${
+              className={`rounded-lg border px-2.5 py-1 text-xs transition ${
                 useCustomDuration
-                  ? "border-zinc-500 bg-zinc-800 text-white"
-                  : "border-zinc-800 bg-zinc-900 text-zinc-400"
+                  ? "border-fuchsia-500/60 bg-fuchsia-950/50 font-medium text-white"
+                  : "border-purple-500/20 bg-[#110524] text-purple-200/75 hover:border-purple-500/40"
               }`}
             >
               Custom
@@ -1142,7 +1146,7 @@ export default function CampaignBuilderClient({
                 min={1}
                 value={customValue}
                 onChange={(e) => setCustomValue(Number(e.target.value))}
-                className="w-28 rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs"
+                className="w-28 rounded-lg border border-purple-500/30 bg-[#110524] px-3 py-1.5 text-xs text-white"
               />
               <select
                 value={customUnit}
@@ -1151,7 +1155,7 @@ export default function CampaignBuilderClient({
                     e.target.value as "minutes" | "hours" | "days"
                   )
                 }
-                className="rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs"
+                className="rounded-lg border border-purple-500/30 bg-[#110524] px-3 py-1.5 text-xs text-white"
               >
                 <option value="minutes">Minutes</option>
                 <option value="hours">Hours</option>
@@ -1162,12 +1166,12 @@ export default function CampaignBuilderClient({
         </div>
 
         {/* Audience Targeting */}
-        <div className="space-y-4 rounded-lg border border-zinc-800 bg-zinc-950 p-4">
+        <div className="space-y-4 rounded-xl border border-purple-500/25 bg-[#090214] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="text-sm font-bold text-white">
               Target Audience (Zones, Countries, States, Gender &amp; Users)
             </h3>
-            <span className="text-xs text-zinc-400">
+            <span className="rounded-md border border-fuchsia-500/30 bg-fuchsia-950/40 px-2.5 py-0.5 text-xs font-semibold text-fuchsia-200">
               {preview.estimatedCount} eligible creators
             </span>
           </div>
@@ -1185,10 +1189,10 @@ export default function CampaignBuilderClient({
                 key={mode}
                 type="button"
                 onClick={() => setAudienceMode(mode)}
-                className={`rounded-md border px-3 py-2 text-left text-xs ${
+                className={`rounded-xl border px-3 py-2 text-left text-xs transition ${
                   audienceMode === mode
-                    ? "border-zinc-500 bg-zinc-800 font-medium text-white"
-                    : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200"
+                    ? "border-fuchsia-500/70 bg-fuchsia-950/50 font-semibold text-white"
+                    : "border-purple-500/20 bg-[#110524] text-purple-200/75 hover:border-purple-500/40 hover:text-white"
                 }`}
               >
                 {label}
@@ -1197,13 +1201,14 @@ export default function CampaignBuilderClient({
           </div>
 
           {audienceMode === "combined" && (
-            <div className="flex flex-wrap gap-4 rounded-md border border-zinc-800 bg-zinc-900/60 p-3 text-xs text-zinc-300">
+            <div className="flex flex-wrap gap-4 rounded-xl border border-purple-500/20 bg-[#110524] p-3 text-xs text-purple-100">
               <label className="flex items-center gap-2">
                 <input
                   type="radio"
                   name="combineRule"
                   checked={combineRule === "include_either"}
                   onChange={() => setCombineRule("include_either")}
+                  className="accent-fuchsia-500"
                 />
                 <span>Include either group (OR)</span>
               </label>
@@ -1213,6 +1218,7 @@ export default function CampaignBuilderClient({
                   name="combineRule"
                   checked={combineRule === "must_match_filters"}
                   onChange={() => setCombineRule("must_match_filters")}
+                  className="accent-fuchsia-500"
                 />
                 <span>Selected users must match filters (AND)</span>
               </label>
@@ -1242,8 +1248,8 @@ export default function CampaignBuilderClient({
               />
 
               {/* Target Gender */}
-              <div className="space-y-2 rounded-lg border border-zinc-800 bg-zinc-950 p-3.5">
-                <p className="text-xs font-medium text-zinc-300">
+              <div className="space-y-2 rounded-xl border border-purple-500/25 bg-[#090214] p-3.5">
+                <p className="text-xs font-semibold text-purple-100">
                   Target Gender
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -1258,10 +1264,10 @@ export default function CampaignBuilderClient({
                       key={value}
                       type="button"
                       onClick={() => setGenderTarget(value)}
-                      className={`rounded-md border px-3 py-1.5 text-xs ${
+                      className={`rounded-lg border px-3 py-1.5 text-xs transition ${
                         genderTarget === value
-                          ? "border-zinc-500 bg-zinc-800 font-medium text-white"
-                          : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200"
+                          ? "border-fuchsia-500/70 bg-fuchsia-950/50 font-semibold text-white"
+                          : "border-purple-500/20 bg-[#110524] text-purple-200/75 hover:border-purple-500/40 hover:text-white"
                       }`}
                     >
                       {label}
@@ -1271,8 +1277,8 @@ export default function CampaignBuilderClient({
               </div>
 
               {/* Creator Levels */}
-              <div className="space-y-2 rounded-lg border border-zinc-800 bg-zinc-950 p-3.5">
-                <p className="text-xs font-medium text-zinc-300">
+              <div className="space-y-2 rounded-xl border border-purple-500/25 bg-[#090214] p-3.5">
+                <p className="text-xs font-semibold text-purple-100">
                   Creator Levels (empty = all levels)
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -1283,10 +1289,10 @@ export default function CampaignBuilderClient({
                       onClick={() =>
                         setTargetLevels((prev) => toggleNumber(prev, lvl))
                       }
-                      className={`rounded-md border px-3 py-1.5 text-xs ${
+                      className={`rounded-lg border px-3 py-1.5 text-xs transition ${
                         targetLevels.includes(lvl)
-                          ? "border-zinc-500 bg-zinc-800 text-white"
-                          : "border-zinc-800 bg-zinc-900 text-zinc-400"
+                          ? "border-fuchsia-500/70 bg-fuchsia-950/50 font-semibold text-white"
+                          : "border-purple-500/20 bg-[#110524] text-purple-200/75 hover:border-purple-500/40"
                       }`}
                     >
                       Level {lvl}
@@ -1299,15 +1305,15 @@ export default function CampaignBuilderClient({
 
           {(audienceMode === "specific_users" ||
             audienceMode === "combined") && (
-            <div className="space-y-3 rounded-lg border border-zinc-800 bg-zinc-950 p-3.5">
+            <div className="space-y-3 rounded-xl border border-purple-500/25 bg-[#090214] p-3.5">
               <div className="flex items-center gap-2">
-                <Search className="h-4 w-4 text-zinc-500" />
+                <Search className="h-4 w-4 text-purple-300/70" />
                 <input
                   type="text"
                   value={userSearch}
                   onChange={(e) => setUserSearch(e.target.value)}
                   placeholder="Search name, @username, Member ID, origin, residence..."
-                  className="w-full rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-lg border border-purple-500/30 bg-[#110524] px-3 py-2 text-xs text-white placeholder:text-purple-300/40 focus:border-fuchsia-500/60 focus:outline-none"
                 />
               </div>
 
@@ -1317,17 +1323,17 @@ export default function CampaignBuilderClient({
                   return (
                     <div
                       key={c.id}
-                      className="flex items-center justify-between gap-2 rounded-md border border-zinc-900 bg-zinc-900/50 px-3 py-2 text-xs"
+                      className="flex items-center justify-between gap-2 rounded-lg border border-purple-500/15 bg-[#110524] px-3 py-2 text-xs"
                     >
                       <div className="min-w-0">
-                        <span className="font-medium text-white">
+                        <span className="font-semibold text-white">
                           {c.fullName}
                         </span>{" "}
-                        <span className="text-zinc-400">@{c.username}</span>{" "}
-                        <span className="font-mono text-[11px] text-zinc-500">
+                        <span className="text-purple-300">@{c.username}</span>{" "}
+                        <span className="font-mono text-[11px] text-purple-300/60">
                           ({c.memberId})
                         </span>
-                        <span className="ml-2 text-[11px] text-zinc-500">
+                        <span className="ml-2 text-[11px] text-purple-200/60">
                           Origin: {c.stateOfOrigin}, {c.countryOfOrigin} • Res:{" "}
                           {c.stateOfResidence}, {c.countryOfResidence} • Lv.
                           {c.level}
@@ -1338,10 +1344,10 @@ export default function CampaignBuilderClient({
                         onClick={() =>
                           setIncludedUserIds((prev) => toggleString(prev, c.id))
                         }
-                        className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] ${
+                        className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium ${
                           isSelected
-                            ? "border-rose-800 bg-rose-950/60 text-rose-200"
-                            : "border-zinc-700 bg-zinc-800 text-white"
+                            ? "border-rose-700/70 bg-rose-950/60 text-rose-200"
+                            : "border-fuchsia-500/50 bg-fuchsia-600/80 text-white hover:bg-fuchsia-500"
                         }`}
                       >
                         {isSelected ? (
@@ -1363,10 +1369,10 @@ export default function CampaignBuilderClient({
         </div>
 
         {/* Audience Preview */}
-        <div className="space-y-3 rounded-lg border border-zinc-800 bg-zinc-950 p-4">
+        <div className="space-y-3 rounded-xl border border-purple-500/25 bg-[#090214] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-white">
-              <Eye className="h-4 w-4 text-zinc-400" />
+              <Eye className="h-4 w-4 text-fuchsia-300" />
               <span>
                 Audience Preview — {preview.estimatedCount} Eligible Creators
               </span>
@@ -1379,7 +1385,7 @@ export default function CampaignBuilderClient({
                     preview.eligibleCreators.map((c) => c.id)
                   )
                 }
-                className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] text-zinc-200"
+                className="rounded-lg border border-purple-500/30 bg-[#110524] px-2.5 py-1 text-[11px] text-purple-100 hover:border-purple-500/50"
               >
                 Select All Matching
               </button>
@@ -1387,7 +1393,7 @@ export default function CampaignBuilderClient({
                 <button
                   type="button"
                   onClick={() => setExcludedUserIds([])}
-                  className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] text-zinc-300"
+                  className="rounded-lg border border-purple-500/30 bg-[#110524] px-2.5 py-1 text-[11px] text-purple-200 hover:border-purple-500/50"
                 >
                   Clear Exclusions ({excludedUserIds.length})
                 </button>
@@ -1395,9 +1401,9 @@ export default function CampaignBuilderClient({
             </div>
           </div>
 
-          <div className="max-h-48 overflow-y-auto rounded-md border border-zinc-800">
+          <div className="max-h-48 overflow-y-auto rounded-lg border border-purple-500/20">
             <table className="w-full text-left text-[11px]">
-              <thead className="bg-zinc-900 text-zinc-400">
+              <thead className="bg-[#110524] text-purple-300">
                 <tr>
                   <th className="px-3 py-2">Creator</th>
                   <th className="px-3 py-2">Member ID</th>
@@ -1409,21 +1415,23 @@ export default function CampaignBuilderClient({
               </thead>
               <tbody>
                 {preview.eligibleCreators.map((c) => (
-                  <tr key={c.id} className="border-t border-zinc-900">
+                  <tr key={c.id} className="border-t border-purple-500/15">
                     <td className="px-3 py-2 text-white">
                       {c.fullName}{" "}
-                      <span className="text-zinc-500">@{c.username}</span>
+                      <span className="text-purple-300/70">@{c.username}</span>
                     </td>
-                    <td className="px-3 py-2 font-mono text-zinc-400">
+                    <td className="px-3 py-2 font-mono text-purple-200/70">
                       {c.memberId}
                     </td>
-                    <td className="px-3 py-2 text-zinc-300">
+                    <td className="px-3 py-2 text-purple-200/85">
                       {c.stateOfOrigin}, {c.countryOfOrigin}
                     </td>
-                    <td className="px-3 py-2 text-zinc-300">
+                    <td className="px-3 py-2 text-purple-200/85">
                       {c.stateOfResidence}, {c.countryOfResidence}
                     </td>
-                    <td className="px-3 py-2 text-zinc-300">Lv.{c.level}</td>
+                    <td className="px-3 py-2 text-purple-200/85">
+                      Lv.{c.level}
+                    </td>
                     <td className="px-3 py-2">
                       <button
                         type="button"
@@ -1443,12 +1451,12 @@ export default function CampaignBuilderClient({
             </table>
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-zinc-200">
+          <label className="flex items-center gap-2 text-xs text-purple-100">
             <input
               type="checkbox"
               checked={confirmedPreview}
               onChange={(e) => setConfirmedPreview(e.target.checked)}
-              className="accent-zinc-300"
+              className="accent-fuchsia-500"
             />
             <span>
               I have reviewed the audience preview (mode: {audienceMode},
@@ -1461,23 +1469,23 @@ export default function CampaignBuilderClient({
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-lg bg-zinc-100 px-5 py-3 text-sm font-semibold text-zinc-950 hover:bg-white disabled:opacity-50"
+          className="w-full rounded-xl bg-fuchsia-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-fuchsia-500 disabled:opacity-50"
         >
           {submitting ? "Publishing..." : "Publish Campaign"}
         </button>
       </form>
 
       {/* Task Expiration History */}
-      <section className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/40 p-6">
+      <section className="space-y-3 rounded-2xl border border-purple-500/25 bg-[#110524] p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <ShieldAlert className="h-4 w-4 text-zinc-400" />
+          <div className="flex items-center gap-2 text-sm font-bold text-white">
+            <ShieldAlert className="h-4 w-4 text-fuchsia-300" />
             <span>Task Reservation &amp; Expiration History</span>
           </div>
           <button
             type="button"
             onClick={() => runReservationExpirationCronAction()}
-            className="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-200 hover:bg-zinc-800"
+            className="rounded-xl border border-purple-500/35 bg-purple-950/60 px-3 py-1.5 text-xs font-medium text-purple-100 hover:bg-purple-900/60"
           >
             Run Expiration Sweep Now
           </button>
@@ -1485,7 +1493,7 @@ export default function CampaignBuilderClient({
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-zinc-800 text-zinc-400">
+            <thead className="border-b border-purple-500/20 text-purple-300">
               <tr>
                 <th className="py-2 pr-3">Creator</th>
                 <th className="py-2 pr-3">Member ID</th>
@@ -1498,26 +1506,30 @@ export default function CampaignBuilderClient({
             </thead>
             <tbody>
               {reservationHistory.map((r) => (
-                <tr key={r.id} className="border-b border-zinc-900">
-                  <td className="py-2.5 pr-3 font-medium text-white">
+                <tr key={r.id} className="border-b border-purple-500/15">
+                  <td className="py-2.5 pr-3 font-semibold text-white">
                     {r.creatorName}
                   </td>
-                  <td className="py-2.5 pr-3 font-mono text-zinc-400">
+                  <td className="py-2.5 pr-3 font-mono text-purple-300/75">
                     {r.memberId}
                   </td>
-                  <td className="py-2.5 pr-3 text-zinc-300">
+                  <td className="py-2.5 pr-3 text-purple-100">
                     {r.campaignTitle}
                   </td>
-                  <td className="py-2.5 pr-3 text-zinc-400">{r.reservedAt}</td>
-                  <td className="py-2.5 pr-3 text-zinc-400">{r.expiresAt}</td>
-                  <td className="py-2.5 pr-3 text-zinc-400">
+                  <td className="py-2.5 pr-3 text-purple-200/70">
+                    {r.reservedAt}
+                  </td>
+                  <td className="py-2.5 pr-3 text-purple-200/70">
+                    {r.expiresAt}
+                  </td>
+                  <td className="py-2.5 pr-3 text-purple-200/70">
                     {r.submittedAt
                       ? `Submitted ${r.submittedAt}`
                       : r.expiredAt
                         ? `Expired ${r.expiredAt}`
                         : "—"}
                   </td>
-                  <td className="py-2.5 text-xs uppercase text-zinc-200">
+                  <td className="py-2.5 text-xs uppercase text-fuchsia-200">
                     {r.status}
                   </td>
                 </tr>
