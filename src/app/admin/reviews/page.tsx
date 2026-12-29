@@ -1,11 +1,24 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { canAccessSection, normalizeRole } from "@/lib/auth/roles";
+import {
+  canAccessSectionWithCustomRole,
+  loadUserCustomRole,
+  normalizeRole,
+  normalizeRoles,
+} from "@/lib/auth/roles";
+import AdminSearchBar from "@/components/admin/AdminSearchBar";
 import { reviewSubmissionAction } from "./actions";
 
 export const instant = false;
 
-export default async function AdminReviewsPage() {
+export default async function AdminReviewsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q = "" } = await searchParams;
+  const query = q.trim().toLowerCase();
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -13,13 +26,18 @@ export default async function AdminReviewsPage() {
 
   if (!user) redirect("/login");
 
-  const { data: me } = await supabase
-    .from("vf_profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ data: me }, customRole] = await Promise.all([
+    supabase
+      .from("vf_profiles")
+      .select("role, roles")
+      .eq("id", user.id)
+      .maybeSingle(),
+    loadUserCustomRole(supabase, user.id),
+  ]);
 
-  if (!canAccessSection(normalizeRole(me?.role), "reviews")) {
+  const meRole = normalizeRole(me?.role);
+  const meRoles = normalizeRoles(me?.roles, me?.role);
+  if (!canAccessSectionWithCustomRole(meRole, "reviews", customRole, meRoles)) {
     redirect("/admin");
   }
 
@@ -31,7 +49,7 @@ export default async function AdminReviewsPage() {
           "id, user_id, campaign_id, platform, video_url, reward_vfp, review_status, review_notes, created_at"
         )
         .order("created_at", { ascending: false })
-        .limit(100),
+        .limit(200),
       supabase.from("vf_campaigns").select("id, title, task_type"),
       supabase
         .from("vf_profiles")
@@ -43,7 +61,26 @@ export default async function AdminReviewsPage() {
   const campMap = new Map((campaigns ?? []).map((c) => [String(c.id), c]));
   const profileMap = new Map((profiles ?? []).map((p) => [String(p.id), p]));
 
-  const rows = submissions ?? [];
+  const rows = (submissions ?? []).filter((s) => {
+    if (!query) return true;
+    const creator = profileMap.get(String(s.user_id));
+    const campaign = campMap.get(String(s.campaign_id));
+    const memberId =
+      creator?.member_id ||
+      `VF-${String(s.user_id).replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+    const hay = [
+      s.user_id,
+      memberId,
+      creator?.full_name,
+      creator?.username,
+      campaign?.title,
+      s.platform,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return hay.includes(query);
+  });
 
   return (
     <div className="space-y-6">
@@ -57,9 +94,14 @@ export default async function AdminReviewsPage() {
         </p>
       </div>
 
+      <AdminSearchBar
+        initialValue={q}
+        placeholder="Search @username, Member ID, User ID, or campaign..."
+      />
+
       {rows.length === 0 ? (
         <div className="rounded-2xl border border-purple-500/25 bg-[#110524] p-6 text-sm text-zinc-400">
-          No video submissions found in the queue yet.
+          No video submissions match {query ? `"${q}"` : "the queue yet"}.
         </div>
       ) : (
         <div className="space-y-4">
@@ -92,7 +134,7 @@ export default async function AdminReviewsPage() {
                       <span className="font-semibold text-white">
                         {campaign?.title || "Campaign"}
                       </span>{" "}
-                      • {campaign?.task_type || "video"} • Platform:{" "}
+                      - {campaign?.task_type || "video"} • Platform:{" "}
                       <span className="uppercase text-fuchsia-300">
                         {s.platform || "—"}
                       </span>
@@ -102,7 +144,7 @@ export default async function AdminReviewsPage() {
                       <span className="font-bold text-emerald-300">
                         {Number(s.reward_vfp ?? 0)} VFP
                       </span>{" "}
-                      • Origin: {creator?.state_of_origin || "—"},{" "}
+                      - Origin: {creator?.state_of_origin || "—"},{" "}
                       {creator?.country_of_origin || "—"} • Residence:{" "}
                       {creator?.state_of_residence || "—"},{" "}
                       {creator?.country_of_residence || "—"}

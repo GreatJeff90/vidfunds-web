@@ -1,6 +1,12 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { canAccessSection, normalizeRole } from "@/lib/auth/roles";
+import {
+  canAccessSectionWithCustomRole,
+  loadUserCustomRole,
+  normalizeRole,
+  normalizeRoles,
+} from "@/lib/auth/roles";
+import AdminSearchBar from "@/components/admin/AdminSearchBar";
 import {
   claimWithdrawalAction,
   completeWithdrawalAction,
@@ -10,7 +16,14 @@ import {
 
 export const instant = false;
 
-export default async function AdminPayoutsPage() {
+export default async function AdminPayoutsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q = "" } = await searchParams;
+  const query = q.trim().toLowerCase();
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -18,13 +31,18 @@ export default async function AdminPayoutsPage() {
 
   if (!user) redirect("/login");
 
-  const { data: me } = await supabase
-    .from("vf_profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ data: me }, customRole] = await Promise.all([
+    supabase
+      .from("vf_profiles")
+      .select("role, roles")
+      .eq("id", user.id)
+      .maybeSingle(),
+    loadUserCustomRole(supabase, user.id),
+  ]);
 
-  if (!canAccessSection(normalizeRole(me?.role), "payouts")) {
+  const meRole = normalizeRole(me?.role);
+  const meRoles = normalizeRoles(me?.roles, me?.role);
+  if (!canAccessSectionWithCustomRole(meRole, "payouts", customRole, meRoles)) {
     redirect("/admin");
   }
 
@@ -35,12 +53,31 @@ export default async function AdminPayoutsPage() {
         "id, user_id, vfp_amount, ngn_value, payout_method, destination_details, currency, status, claimed_by, release_reason, payment_reference, created_at"
       )
       .order("created_at", { ascending: false })
-      .limit(100),
+      .limit(200),
     supabase.from("vf_profiles").select("id, full_name, username, member_id"),
   ]);
 
   const profileMap = new Map((profiles ?? []).map((p) => [String(p.id), p]));
-  const rows = withdrawals ?? [];
+
+  const rows = (withdrawals ?? []).filter((w) => {
+    if (!query) return true;
+    const creator = profileMap.get(String(w.user_id));
+    const memberId =
+      creator?.member_id ||
+      `VF-${String(w.user_id).replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+    const hay = [
+      w.user_id,
+      memberId,
+      creator?.full_name,
+      creator?.username,
+      w.destination_details,
+      w.payment_reference,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return hay.includes(query);
+  });
 
   return (
     <div className="space-y-6">
@@ -54,9 +91,14 @@ export default async function AdminPayoutsPage() {
         </p>
       </div>
 
+      <AdminSearchBar
+        initialValue={q}
+        placeholder="Search @username, Member ID, User ID, account, or TXN ref..."
+      />
+
       {rows.length === 0 ? (
         <div className="rounded-2xl border border-purple-500/25 bg-[#110524] p-6 text-sm text-zinc-400">
-          No withdrawal orders in the queue yet.
+          No withdrawal orders match {query ? `"${q}"` : "the queue yet"}.
         </div>
       ) : (
         <div className="space-y-4">
@@ -89,7 +131,7 @@ export default async function AdminPayoutsPage() {
                       <span className="font-bold text-emerald-300">
                         {Number(w.vfp_amount)} VFP
                       </span>{" "}
-                      • ₦{Number(w.ngn_value).toLocaleString()} ({w.currency}) •{" "}
+                      - ₦{Number(w.ngn_value).toLocaleString()} ({w.currency}) •{" "}
                       <span className="uppercase text-fuchsia-300">
                         {String(w.payout_method).replace("_", " ")}
                       </span>

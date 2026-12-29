@@ -2,13 +2,16 @@
 
 import { useState } from "react";
 import {
+  Camera,
   CheckCircle2,
   Clock,
   ExternalLink,
+  ImagePlus,
   ShieldCheck,
   Trash2,
   XCircle,
 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 import {
   removeSocialAccountAction,
   submitSocialAccountAction,
@@ -20,6 +23,8 @@ export interface SocialAccountRow {
   platform: SocialPlatform;
   handle: string;
   profileUrl: string;
+  profileScreenshotUrl?: string | null;
+  selfieUrl?: string | null;
   status: "pending" | "verified" | "rejected";
   rejectionReason: string | null;
 }
@@ -62,6 +67,38 @@ const PLATFORM_META: {
   },
 ];
 
+async function uploadProofImage(
+  file: File,
+  kind: "screenshot" | "selfie",
+  platform: SocialPlatform
+): Promise<string> {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Sign in before uploading verification photos.");
+
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+  const path = `${user.id}/${platform}/${kind}-${crypto.randomUUID()}.${ext}`;
+
+  const { error } = await supabase.storage
+    .from("verification-proofs")
+    .upload(path, file, {
+      contentType: file.type || "image/jpeg",
+      upsert: false,
+    });
+
+  if (error) {
+    throw new Error(`Failed to upload ${kind}: ${error.message}`);
+  }
+
+  const { data } = supabase.storage
+    .from("verification-proofs")
+    .getPublicUrl(path);
+
+  return data.publicUrl;
+}
+
 export default function SocialVerificationClient({
   initialAccounts,
 }: {
@@ -76,7 +113,17 @@ export default function SocialVerificationClient({
   });
 
   const [drafts, setDrafts] = useState<
-    Record<string, { handle: string; profileUrl: string }>
+    Record<
+      string,
+      {
+        handle: string;
+        profileUrl: string;
+        screenshotFile: File | null;
+        selfieFile: File | null;
+        screenshotUrl: string;
+        selfieUrl: string;
+      }
+    >
   >({});
   const [busyPlatform, setBusyPlatform] = useState<SocialPlatform | null>(null);
   const [feedback, setFeedback] = useState<{
@@ -90,6 +137,10 @@ export default function SocialVerificationClient({
       drafts[platform] ?? {
         handle: existing?.handle ?? "",
         profileUrl: existing?.profileUrl ?? "",
+        screenshotFile: null,
+        selfieFile: null,
+        screenshotUrl: existing?.profileScreenshotUrl ?? "",
+        selfieUrl: existing?.selfieUrl ?? "",
       }
     );
   }
@@ -98,12 +149,51 @@ export default function SocialVerificationClient({
     setFeedback(null);
     const draft = getDraft(platform);
     setBusyPlatform(platform);
+
     try {
+      let screenshotUrl = draft.screenshotUrl;
+      let selfieUrl = draft.selfieUrl;
+
+      if (draft.screenshotFile) {
+        screenshotUrl = await uploadProofImage(
+          draft.screenshotFile,
+          "screenshot",
+          platform
+        );
+      }
+
+      if (draft.selfieFile) {
+        selfieUrl = await uploadProofImage(
+          draft.selfieFile,
+          "selfie",
+          platform
+        );
+      }
+
+      if (!screenshotUrl) {
+        setFeedback({
+          type: "err",
+          text: "Please upload a screenshot of your full profile page.",
+        });
+        return;
+      }
+
+      if (!selfieUrl) {
+        setFeedback({
+          type: "err",
+          text: "Please take or upload a live selfie of yourself.",
+        });
+        return;
+      }
+
       const res = await submitSocialAccountAction({
         platform,
         handle: draft.handle,
         profileUrl: draft.profileUrl,
+        profileScreenshotUrl: screenshotUrl,
+        selfieUrl,
       });
+
       if (!res.ok) {
         setFeedback({ type: "err", text: res.message || "Submission failed." });
         return;
@@ -117,13 +207,30 @@ export default function SocialVerificationClient({
           platform,
           handle: normalizedHandle ? `@${normalizedHandle}` : "",
           profileUrl: draft.profileUrl.trim(),
+          profileScreenshotUrl: screenshotUrl,
+          selfieUrl,
           status: "pending",
           rejectionReason: null,
+        },
+      }));
+      setDrafts((prev) => ({
+        ...prev,
+        [platform]: {
+          ...draft,
+          screenshotFile: null,
+          selfieFile: null,
+          screenshotUrl,
+          selfieUrl,
         },
       }));
       setFeedback({
         type: "ok",
         text: res.message || "Submitted for admin review.",
+      });
+    } catch (err) {
+      setFeedback({
+        type: "err",
+        text: err instanceof Error ? err.message : "Upload failed.",
       });
     } finally {
       setBusyPlatform(null);
@@ -166,8 +273,8 @@ export default function SocialVerificationClient({
           Connect &amp; Verify Platforms
         </h1>
         <p className="mt-1 text-xs text-zinc-400 sm:text-sm">
-          Submit your handle and profile URL. It will show as pending until an
-          admin cross-checks and approves it.
+          Submit your handle, profile URL, a full screenshot of your profile
+          page (not just avatar), and a live picture/selfie of yourself.
         </p>
       </header>
 
@@ -194,6 +301,7 @@ export default function SocialVerificationClient({
           const account = accountsByPlatform[meta.id];
           const draft = getDraft(meta.id);
           const isBusy = busyPlatform === meta.id;
+          const locked = account?.status === "verified" || isBusy;
 
           return (
             <article
@@ -243,11 +351,11 @@ export default function SocialVerificationClient({
                 <div className="space-y-2.5">
                   <div>
                     <label className="mb-1 block text-[11px] font-medium text-zinc-400">
-                      Handle / Username
+                      {meta.label} Handle / Username
                     </label>
                     <input
                       type="text"
-                      disabled={account?.status === "verified" || isBusy}
+                      disabled={locked}
                       value={draft.handle}
                       onChange={(e) =>
                         setDrafts((prev) => ({
@@ -262,11 +370,11 @@ export default function SocialVerificationClient({
 
                   <div>
                     <label className="mb-1 block text-[11px] font-medium text-zinc-400">
-                      Profile URL
+                      {meta.label} Profile URL
                     </label>
                     <input
                       type="url"
-                      disabled={account?.status === "verified" || isBusy}
+                      disabled={locked}
                       value={draft.profileUrl}
                       onChange={(e) =>
                         setDrafts((prev) => ({
@@ -278,6 +386,82 @@ export default function SocialVerificationClient({
                       className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none disabled:opacity-60"
                     />
                   </div>
+
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    <label className="flex cursor-pointer flex-col gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-[11px] hover:border-zinc-700">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-zinc-200">
+                        <ImagePlus className="h-3.5 w-3.5 text-zinc-400" />
+                        Profile Page Screenshot
+                      </span>
+                      <span className="truncate text-zinc-500">
+                        {draft.screenshotFile?.name ||
+                          (draft.screenshotUrl ? "Uploaded ✓" : "Upload image")}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={locked}
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0] ?? null;
+                          setDrafts((prev) => ({
+                            ...prev,
+                            [meta.id]: { ...draft, screenshotFile: file },
+                          }));
+                        }}
+                      />
+                    </label>
+
+                    <label className="flex cursor-pointer flex-col gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-[11px] hover:border-zinc-700">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-zinc-200">
+                        <Camera className="h-3.5 w-3.5 text-zinc-400" />
+                        Live Selfie / Photo
+                      </span>
+                      <span className="truncate text-zinc-500">
+                        {draft.selfieFile?.name ||
+                          (draft.selfieUrl ? "Captured ✓" : "Take or upload")}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        capture="user"
+                        disabled={locked}
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0] ?? null;
+                          setDrafts((prev) => ({
+                            ...prev,
+                            [meta.id]: { ...draft, selfieFile: file },
+                          }));
+                        }}
+                      />
+                    </label>
+                  </div>
+
+                  {(draft.screenshotUrl || draft.selfieUrl) && (
+                    <div className="flex flex-wrap gap-3 text-[11px]">
+                      {draft.screenshotUrl && (
+                        <a
+                          href={draft.screenshotUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-zinc-300 underline hover:text-white"
+                        >
+                          Preview screenshot ↗
+                        </a>
+                      )}
+                      {draft.selfieUrl && (
+                        <a
+                          href={draft.selfieUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-zinc-300 underline hover:text-white"
+                        >
+                          Preview selfie ↗
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -300,7 +484,7 @@ export default function SocialVerificationClient({
                     className="rounded-lg bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white disabled:opacity-50"
                   >
                     {isBusy
-                      ? "Saving..."
+                      ? "Uploading & Saving..."
                       : account
                         ? "Update & Resubmit"
                         : "Submit for Review"}

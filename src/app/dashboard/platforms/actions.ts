@@ -18,10 +18,21 @@ function generateVerificationCode() {
   return `VF-${randomBytes(3).toString("hex").toUpperCase()}`;
 }
 
+function isValidHttpUrl(value: string) {
+  try {
+    const parsed = new URL(value);
+    return ["http:", "https:"].includes(parsed.protocol);
+  } catch {
+    return false;
+  }
+}
+
 export async function submitSocialAccountAction(input: {
   platform: SocialPlatform;
   handle: string;
   profileUrl: string;
+  profileScreenshotUrl: string;
+  selfieUrl: string;
 }) {
   const supabase = await createClient();
   const {
@@ -38,18 +49,29 @@ export async function submitSocialAccountAction(input: {
 
   const handle = input.handle.trim().replace(/^@+/, "");
   const profileUrl = input.profileUrl.trim();
+  const profileScreenshotUrl = input.profileScreenshotUrl.trim();
+  const selfieUrl = input.selfieUrl.trim();
 
   if (!handle) {
     return { ok: false, message: "Enter your username or handle." };
   }
 
-  try {
-    const parsed = new URL(profileUrl);
-    if (!["http:", "https:"].includes(parsed.protocol)) {
-      return { ok: false, message: "Profile URL must start with https://" };
-    }
-  } catch {
+  if (!isValidHttpUrl(profileUrl)) {
     return { ok: false, message: "Enter a valid profile URL (https://...)." };
+  }
+
+  if (!isValidHttpUrl(profileScreenshotUrl)) {
+    return {
+      ok: false,
+      message: "Upload a screenshot of your full social media profile page.",
+    };
+  }
+
+  if (!isValidHttpUrl(selfieUrl)) {
+    return {
+      ok: false,
+      message: "Take or upload a live picture/selfie of yourself.",
+    };
   }
 
   const { data: existing } = await supabase
@@ -72,6 +94,8 @@ export async function submitSocialAccountAction(input: {
       platform: input.platform,
       handle: `@${handle}`,
       profile_url: profileUrl,
+      profile_screenshot_url: profileScreenshotUrl,
+      selfie_url: selfieUrl,
       verification_code: verificationCode,
       status: "pending",
       rejection_reason: null,
@@ -86,11 +110,12 @@ export async function submitSocialAccountAction(input: {
 
   revalidatePath("/dashboard/platforms");
   revalidatePath("/dashboard/tasks");
+  revalidatePath("/admin/verifications");
 
   return {
     ok: true,
     verificationCode,
-    message: `Submitted! Add ${verificationCode} to your bio so an admin can verify it.`,
+    message: `Submitted with profile screenshot and selfie! Add ${verificationCode} to your bio for admin review.`,
   };
 }
 
@@ -116,6 +141,7 @@ export async function removeSocialAccountAction(platform: SocialPlatform) {
 
   revalidatePath("/dashboard/platforms");
   revalidatePath("/dashboard/tasks");
+  revalidatePath("/admin/verifications");
 
   return { ok: true, message: "Account removed." };
 }

@@ -123,15 +123,60 @@ export function normalizeRole(raw: string | null | undefined): AdminRole {
   return "user";
 }
 
+export function normalizeRoles(
+  rawRoles: unknown,
+  fallbackRole?: string | null
+): AdminRole[] {
+  const set = new Set<AdminRole>();
+
+  if (Array.isArray(rawRoles)) {
+    for (const item of rawRoles) {
+      const normalized = normalizeRole(
+        typeof item === "string" ? item : String(item ?? "")
+      );
+      if (normalized !== "user") {
+        set.add(normalized);
+      }
+    }
+  }
+
+  const primary = normalizeRole(fallbackRole);
+  if (primary !== "user") {
+    set.add(primary);
+  }
+
+  return Array.from(set);
+}
+
+export function getPrimaryRole(roles: AdminRole[]): AdminRole {
+  if (roles.includes("super_admin")) return "super_admin";
+  if (roles.length === 0) return "user";
+
+  let best: AdminRole = roles[0];
+  for (const r of roles) {
+    if (ROLE_RANK[r] > ROLE_RANK[best]) {
+      best = r;
+    }
+  }
+  return best;
+}
+
 export function hasMinRole(role: AdminRole, minRole: AdminRole): boolean {
   return ROLE_RANK[role] >= ROLE_RANK[minRole];
 }
 
+export function hasMinRoles(roles: AdminRole[], minRole: AdminRole): boolean {
+  if (roles.includes("super_admin")) return true;
+  return roles.some((r) => ROLE_RANK[r] >= ROLE_RANK[minRole]);
+}
+
 export function isAnyStaff(
   role: AdminRole,
-  customRole?: CustomRolePermissions | null
+  customRole?: CustomRolePermissions | null,
+  roles?: AdminRole[]
 ): boolean {
   if (role !== "user") return true;
+  if (roles?.some((r) => r !== "user")) return true;
   return Boolean(
     customRole &&
       customRole.isActive !== false &&
@@ -150,14 +195,24 @@ export function canAccessSection(
 export function canAccessSectionWithCustomRole(
   role: AdminRole,
   section: AdminSectionKey,
-  customRole?: CustomRolePermissions | null
+  customRole?: CustomRolePermissions | null,
+  roles?: AdminRole[]
 ): boolean {
-  if (role === "super_admin") return true;
+  const effectiveRoles =
+    roles && roles.length > 0 ? roles : role !== "user" ? [role] : [];
+
+  if (role === "super_admin" || effectiveRoles.includes("super_admin")) {
+    return true;
+  }
 
   if (customRole && customRole.isActive !== false) {
     if (customRole.allowedSections.includes(section)) {
       return true;
     }
+  }
+
+  if (effectiveRoles.some((r) => ROLE_SECTIONS[r]?.includes(section))) {
+    return true;
   }
 
   return ROLE_SECTIONS[role]?.includes(section) ?? false;
@@ -166,9 +221,10 @@ export function canAccessSectionWithCustomRole(
 export function canPerformCustomAction(
   role: AdminRole,
   action: string,
-  customRole?: CustomRolePermissions | null
+  customRole?: CustomRolePermissions | null,
+  roles?: AdminRole[]
 ): boolean {
-  if (role === "super_admin") return true;
+  if (role === "super_admin" || roles?.includes("super_admin")) return true;
   if (!customRole || customRole.isActive === false) return false;
   return (customRole.allowedActions ?? []).includes(action);
 }
@@ -220,11 +276,27 @@ export async function loadUserCustomRole(
 
 export function formatRoleLabel(
   role: AdminRole,
-  customRoleName?: string | null
+  customRoleName?: string | null,
+  roles?: AdminRole[]
 ): string {
+  const normalizedList =
+    roles && roles.length > 0 ? roles : role !== "user" ? [role] : [];
+
+  if (normalizedList.includes("super_admin")) {
+    return "Super Admin";
+  }
+
+  if (normalizedList.length > 1) {
+    const labels = normalizedList.map((r) => formatRoleLabel(r));
+    return customRoleName?.trim()
+      ? `${labels.join(" + ")} (${customRoleName.trim()})`
+      : labels.join(" + ");
+  }
+
   if (customRoleName && customRoleName.trim()) {
     return customRoleName.trim();
   }
+
   switch (role) {
     case "super_admin":
       return "Super Admin";

@@ -8,6 +8,7 @@ import {
   isAnyStaff,
   loadUserCustomRole,
   normalizeRole,
+  normalizeRoles,
 } from "@/lib/auth/roles";
 import { AdminMobileNav, AdminSidebar, type AdminNavItem } from "./AdminNavClient";
 
@@ -48,19 +49,20 @@ export default async function AdminLayout({
 
   const { data: profile } = await supabase
     .from("vf_profiles")
-    .select("role, full_name")
+    .select("role, roles, full_name")
     .eq("id", user.id)
     .maybeSingle();
 
   const customRole = await loadUserCustomRole(supabase, user.id);
 
   const role = normalizeRole(profile?.role);
-  if (!isAnyStaff(role, customRole)) redirect("/dashboard");
+  const roles = normalizeRoles(profile?.roles, profile?.role);
+  if (!isAnyStaff(role, customRole, roles)) redirect("/dashboard");
 
   const visibleNav = NAV_ITEMS.filter((item) =>
-    canAccessSectionWithCustomRole(role, item.key, customRole)
+    canAccessSectionWithCustomRole(role, item.key, customRole, roles)
   );
-  const roleLabel = formatRoleLabel(role, customRole?.name);
+  const roleLabel = formatRoleLabel(role, customRole?.name, roles);
 
   return (
     <div className="flex min-h-screen flex-col bg-zinc-950 text-zinc-100 md:flex-row">

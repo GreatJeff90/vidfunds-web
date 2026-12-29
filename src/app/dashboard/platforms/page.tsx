@@ -20,7 +20,7 @@ export default async function PlatformsPage() {
   const { data } = await supabase
     .from("vf_social_accounts")
     .select(
-      "id, platform, handle, profile_url, status, rejection_reason"
+      "id, platform, handle, profile_url, profile_screenshot_url, selfie_url, status, rejection_reason"
     )
     .eq("user_id", user.id);
 
@@ -29,6 +29,8 @@ export default async function PlatformsPage() {
     platform: row.platform as SocialPlatform,
     handle: row.handle,
     profileUrl: row.profile_url,
+    profileScreenshotUrl: row.profile_screenshot_url ?? null,
+    selfieUrl: row.selfie_url ?? null,
     status: row.status as "pending" | "verified" | "rejected",
     rejectionReason: row.rejection_reason ?? null,
   }));
