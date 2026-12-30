@@ -70,9 +70,9 @@ export default function WhatsAppVerificationClient({
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [copiedField, setCopiedField] = useState<"number" | "code" | "msg" | null>(
-    null
-  );
+  const [copiedField, setCopiedField] = useState<
+    "number" | "code" | "msg" | null
+  >(null);
 
   const normalizedPhone = normalizeWhatsAppNumber(inputValue);
   const activeCode = latest?.verification_code || null;
@@ -136,6 +136,9 @@ export default function WhatsAppVerificationClient({
         latest?.status === "pending" && latest.verification_code
           ? latest.verification_code
           : generateVerificationCode();
+      const expiresAt = new Date(
+        Date.now() + 24 * 60 * 60 * 1000
+      ).toISOString();
 
       const { data: inserted, error: insertError } = await supabase
         .from("vf_whatsapp_verifications")
@@ -144,6 +147,7 @@ export default function WhatsAppVerificationClient({
           whatsapp_number: storedNumber,
           verification_code: newCode,
           status: "pending",
+          expires_at: expiresAt,
         })
         .select(
           "id, whatsapp_number, verification_code, status, reviewed_at, reviewed_by, created_at"
