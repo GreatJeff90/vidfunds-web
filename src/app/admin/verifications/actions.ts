@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { canAccessSection, normalizeRole } from "@/lib/auth/roles";
+import {
+  canAccessSectionWithCustomRole,
+  loadUserCustomRole,
+  normalizeRole,
+  normalizeRoles,
+} from "@/lib/auth/roles";
 
 async function requireVerifier() {
   const supabase = await createClient();
@@ -11,14 +16,20 @@ async function requireVerifier() {
   } = await supabase.auth.getUser();
   if (!user) return { error: "Sign in required." as const };
 
-  const { data: profile } = await supabase
-    .from("vf_profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ data: profile }, customRole] = await Promise.all([
+    supabase
+      .from("vf_profiles")
+      .select("role, roles")
+      .eq("id", user.id)
+      .maybeSingle(),
+    loadUserCustomRole(supabase, user.id),
+  ]);
 
   const role = normalizeRole(profile?.role);
-  if (!canAccessSection(role, "verifications")) {
+  const roles = normalizeRoles(profile?.roles, profile?.role);
+  if (
+    !canAccessSectionWithCustomRole(role, "verifications", customRole, roles)
+  ) {
     return { error: "Insufficient permissions." as const };
   }
   return { supabase, userId: user.id };
@@ -64,6 +75,27 @@ export async function approveCreatorVerificationAction(params: {
 
   if (profileErr) return { ok: false, message: profileErr.message };
 
+  if (params.approveWhatsapp) {
+    const { data: latestWa } = await supabase
+      .from("vf_whatsapp_verifications")
+      .select("id")
+      .eq("user_id", params.userId)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (latestWa?.id) {
+      await supabase
+        .from("vf_whatsapp_verifications")
+        .update({
+          status: "verified",
+          reviewed_by: actorId,
+          reviewed_at: nowIso,
+        })
+        .eq("id", latestWa.id);
+    }
+  }
+
   if (params.approveSocial && params.socialAccountId) {
     await supabase
       .from("vf_social_accounts")
@@ -78,6 +110,7 @@ export async function approveCreatorVerificationAction(params: {
 
   revalidatePath("/admin/verifications");
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/verify-whatsapp");
   revalidatePath("/dashboard/tasks");
   return { ok: true, message: "Verification updated." };
 }

@@ -26,7 +26,7 @@ export default async function VerifyWhatsappPage() {
     supabase
       .from("vf_whatsapp_verifications")
       .select(
-        "id, whatsapp_number, status, reviewed_at, reviewed_by, created_at"
+        "id, whatsapp_number, verification_code, status, reviewed_at, reviewed_by, created_at"
       )
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })

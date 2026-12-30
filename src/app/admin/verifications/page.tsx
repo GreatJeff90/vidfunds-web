@@ -50,12 +50,22 @@ export default async function AdminVerificationsPage({
     .eq("account_verified", false)
     .limit(200);
 
-  const { data: socials } = await supabase
-    .from("vf_social_accounts")
-    .select(
-      "id, user_id, platform, handle, profile_url, profile_screenshot_url, selfie_url, status"
-    )
-    .eq("status", "pending");
+  const [{ data: socials }, { data: whatsappVerifications }] =
+    await Promise.all([
+      supabase
+        .from("vf_social_accounts")
+        .select(
+          "id, user_id, platform, handle, profile_url, profile_screenshot_url, selfie_url, status"
+        )
+        .eq("status", "pending"),
+      supabase
+        .from("vf_whatsapp_verifications")
+        .select(
+          "id, user_id, whatsapp_number, verification_code, status, created_at"
+        )
+        .order("created_at", { ascending: false })
+        .limit(500),
+    ]);
 
   const socialsByUser = new Map<string, NonNullable<typeof socials>>();
   for (const s of socials ?? []) {
@@ -64,14 +74,27 @@ export default async function AdminVerificationsPage({
     socialsByUser.set(s.user_id, list);
   }
 
+  const latestWhatsappByUser = new Map<
+    string,
+    NonNullable<typeof whatsappVerifications>[number]
+  >();
+  for (const w of whatsappVerifications ?? []) {
+    if (!latestWhatsappByUser.has(w.user_id)) {
+      latestWhatsappByUser.set(w.user_id, w);
+    }
+  }
+
   const filteredProfiles = (profiles ?? []).filter((p) => {
     if (!query) return true;
+    const latestWa = latestWhatsappByUser.get(p.id);
     const hay = [
       p.id,
       p.member_id,
       p.full_name,
       p.username,
       p.whatsapp_number,
+      latestWa?.whatsapp_number,
+      latestWa?.verification_code,
     ]
       .filter(Boolean)
       .join(" ")
@@ -87,13 +110,13 @@ export default async function AdminVerificationsPage({
         </h1>
         <p className="mt-1 text-xs text-purple-200/80">
           Approve WhatsApp and each social media account separately. Search by
-          @username, Member ID, or User ID to jump straight to a creator.
+          @username, Member ID, User ID, WhatsApp number, or verification code.
         </p>
       </div>
 
       <AdminSearchBar
         initialValue={q}
-        placeholder="Search @username, Member ID, User ID, name, or WhatsApp..."
+        placeholder="Search @username, Member ID, User ID, WhatsApp, or code (VF-...)..."
       />
 
       {filteredProfiles.length === 0 ? (
@@ -104,6 +127,7 @@ export default async function AdminVerificationsPage({
         <div className="space-y-4">
           {filteredProfiles.map((p) => {
             const userSocials = socialsByUser.get(p.id) ?? [];
+            const latestWa = latestWhatsappByUser.get(p.id);
             const displayMemberId =
               p.member_id ||
               `VF-${String(p.id).replace(/-/g, "").slice(0, 8).toUpperCase()}`;
@@ -132,12 +156,22 @@ export default async function AdminVerificationsPage({
 
                 {/* Section A: WhatsApp Verification */}
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-purple-500/20 bg-[#090214] p-3.5 text-xs">
-                  <div>
-                    <p className="font-semibold text-white">
-                      WhatsApp Verification
-                    </p>
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-semibold text-white">
+                        WhatsApp Verification
+                      </p>
+                      {latestWa?.verification_code && (
+                        <span className="rounded-md border border-fuchsia-500/40 bg-fuchsia-950/50 px-2 py-0.5 font-mono text-[11px] font-bold tracking-wider text-fuchsia-200">
+                          {latestWa.verification_code}
+                        </span>
+                      )}
+                    </div>
                     <p className="text-zinc-300">
-                      {p.whatsapp_number || "Not provided"} —{" "}
+                      {latestWa?.whatsapp_number ||
+                        p.whatsapp_number ||
+                        "Not provided"}{" "}
+                      —{" "}
                       <span
                         className={
                           p.whatsapp_verified
@@ -145,7 +179,9 @@ export default async function AdminVerificationsPage({
                             : "text-amber-300"
                         }
                       >
-                        {p.whatsapp_verified ? "Verified" : "Pending"}
+                        {p.whatsapp_verified
+                          ? "Verified"
+                          : latestWa?.status || "Pending"}
                       </span>
                     </p>
                   </div>
