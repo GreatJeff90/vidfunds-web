@@ -206,12 +206,14 @@ export default function SignUpPage() {
     }
 
     if (!countryOfOrigin.trim() || !stateOfOrigin.trim()) {
-      setErrorMsg("Please select your country and state/region of origin.");
+      setErrorMsg("Please select your Country of Origin and State of Origin.");
       return;
     }
 
     if (!countryOfResidence.trim() || !stateOfResidence.trim()) {
-      setErrorMsg("Please select your country and state/region of residence.");
+      setErrorMsg(
+        "Please select your Country of Residence and State of Residence."
+      );
       return;
     }
 
@@ -490,14 +492,17 @@ export default function SignUpPage() {
             </div>
           </div>
 
-          {/* Origin: Country & State/Region */}
-          <div className="space-y-1.5 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
+          {/* Origin */}
+          <div className="space-y-2 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-purple-300">
               Origin
             </p>
             <div className="grid gap-2.5 sm:grid-cols-2">
-              <div>
-                <label htmlFor="countryOfOrigin" className="sr-only">
+              <div className="space-y-1">
+                <label
+                  htmlFor="countryOfOrigin"
+                  className="block text-[11px] font-medium text-zinc-400"
+                >
                   Country of Origin
                 </label>
                 <select
@@ -519,9 +524,12 @@ export default function SignUpPage() {
                 </select>
               </div>
 
-              <div>
-                <label htmlFor="stateOfOrigin" className="sr-only">
-                  State, Province, or Region of Origin
+              <div className="space-y-1">
+                <label
+                  htmlFor="stateOfOrigin"
+                  className="block text-[11px] font-medium text-zinc-400"
+                >
+                  State of Origin
                 </label>
                 <select
                   id="stateOfOrigin"
@@ -544,14 +552,17 @@ export default function SignUpPage() {
             </div>
           </div>
 
-          {/* Residence: Country & State/Region */}
-          <div className="space-y-1.5 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
+          {/* Residence */}
+          <div className="space-y-2 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-purple-300">
-              Current Residence
+              Residence
             </p>
             <div className="grid gap-2.5 sm:grid-cols-2">
-              <div>
-                <label htmlFor="countryOfResidence" className="sr-only">
+              <div className="space-y-1">
+                <label
+                  htmlFor="countryOfResidence"
+                  className="block text-[11px] font-medium text-zinc-400"
+                >
                   Country of Residence
                 </label>
                 <select
@@ -573,9 +584,12 @@ export default function SignUpPage() {
                 </select>
               </div>
 
-              <div>
-                <label htmlFor="stateOfResidence" className="sr-only">
-                  State, Province, or Region of Residence
+              <div className="space-y-1">
+                <label
+                  htmlFor="stateOfResidence"
+                  className="block text-[11px] font-medium text-zinc-400"
+                >
+                  State of Residence
                 </label>
                 <select
                   id="stateOfResidence"

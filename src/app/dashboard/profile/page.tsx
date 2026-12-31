@@ -2,8 +2,6 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ProfileEditClient from "@/components/profile/ProfileEditClient";
 
-export const instant = false;
-
 export default async function ProfilePage() {
   const supabase = await createClient();
   const {
@@ -49,12 +47,29 @@ export default async function ProfilePage() {
           user.email?.split("@")[0] ||
           "",
         avatarUrl: profile?.avatar_url || "",
-        countryOfOrigin: profile?.country_of_origin || "",
-        stateOfOrigin: profile?.state_of_origin || "",
+        countryOfOrigin:
+          profile?.country_of_origin ||
+          (user.user_metadata?.country_of_origin as string | undefined) ||
+          "",
+        stateOfOrigin:
+          profile?.state_of_origin ||
+          (user.user_metadata?.state_of_origin as string | undefined) ||
+          "",
         countryOfResidence:
-          profile?.country_of_residence || profile?.country || "",
-        stateOfResidence: profile?.state_of_residence || "",
-        whatsappNumber: profile?.whatsapp_number || "",
+          profile?.country_of_residence ||
+          profile?.country ||
+          (user.user_metadata?.country_of_residence as string | undefined) ||
+          (user.user_metadata?.country as string | undefined) ||
+          "",
+        stateOfResidence:
+          profile?.state_of_residence ||
+          (user.user_metadata?.state_of_residence as string | undefined) ||
+          (user.user_metadata?.region as string | undefined) ||
+          "",
+        whatsappNumber:
+          profile?.whatsapp_number ||
+          (user.user_metadata?.whatsapp_number as string | undefined) ||
+          "",
         whatsappVerified: Boolean(profile?.whatsapp_verified),
         socialVerified:
           Boolean(profile?.social_verified) || (verifiedSocialCount ?? 0) > 0,

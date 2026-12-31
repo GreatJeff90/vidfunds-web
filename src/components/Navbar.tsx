@@ -50,26 +50,34 @@ export default function Navbar() {
   const isMoreActive = moreLinks.some((item) => isActive(item.href));
 
   useEffect(() => {
-    const supabase = createClient();
     let mounted = true;
+    let subscription: { unsubscribe: () => void } | null = null;
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!mounted) return;
-      setIsAuthenticated(Boolean(session?.user));
-      setAuthChecked(true);
-    });
+    try {
+      const supabase = createClient();
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!mounted) return;
-      setIsAuthenticated(Boolean(session?.user));
-      setAuthChecked(true);
-    });
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (!mounted) return;
+        setIsAuthenticated(Boolean(session?.user));
+        setAuthChecked(true);
+      });
+
+      const authListener = supabase.auth.onAuthStateChange((_event, session) => {
+        if (!mounted) return;
+        setIsAuthenticated(Boolean(session?.user));
+        setAuthChecked(true);
+      });
+      subscription = authListener.data.subscription;
+    } catch {
+      if (mounted) {
+        setIsAuthenticated(false);
+        setAuthChecked(true);
+      }
+    }
 
     return () => {
       mounted = false;
-      subscription.unsubscribe();
+      subscription?.unsubscribe();
     };
   }, []);
 

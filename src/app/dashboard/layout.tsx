@@ -118,47 +118,80 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-[#090214] text-white lg:flex">
-      {/* Desktop Standard Labeled Sidebar */}
-      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-purple-500/20 lg:bg-[#0d041c]">
+      {/* Desktop Sidebar — sized to fit all sections on one viewport without scrolling */}
+      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:overflow-hidden lg:border-r lg:border-purple-500/20 lg:bg-[#0d041c]">
         {/* Brand Header */}
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-purple-500/15 px-5">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 via-violet-600 to-fuchsia-600 text-white shadow-md shadow-purple-600/30">
-              <Play className="h-3.5 w-3.5 fill-current" />
+        <div className="flex h-11 shrink-0 items-center border-b border-purple-500/15 px-4">
+          <Link href="/" className="flex items-center gap-2">
+            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 via-violet-600 to-fuchsia-600 text-white shadow-md shadow-purple-600/30">
+              <Play className="h-3 w-3 fill-current" />
             </span>
-            <span className="text-lg font-bold tracking-tight text-white">
+            <span className="text-base font-bold tracking-tight text-white">
               Vid
               <span className="bg-gradient-to-r from-purple-400 to-fuchsia-400 bg-clip-text text-transparent">
                 Funds
               </span>
             </span>
           </Link>
-
-          
         </div>
 
-        {/* Main Scrollable Navigation */}
-        <nav className="vf-sidebar-scroll flex-1 space-y-2.5 overflow-y-auto px-3 py-2.5 [scrollbar-color:rgba(168,85,247,0.45)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-purple-500/45 hover:[&::-webkit-scrollbar-thumb]:bg-fuchsia-500/70 [&::-webkit-scrollbar-track]:bg-transparent">
-          {primaryNavSections.map((section) => (
-            <div key={section.heading} className="space-y-0.5">
-              <p className="px-3 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-300/60">
-                {section.heading}
-              </p>
-              {section.items.map((item) => {
+        {/* Navigation Sections */}
+        <nav className="flex min-h-0 flex-1 flex-col justify-between px-2.5 py-1.5">
+          <div className="space-y-1">
+            {primaryNavSections.map((section) => (
+              <div key={section.heading}>
+                <p className="px-2.5 pb-0.5 pt-1 text-[9px] font-bold uppercase tracking-wider text-purple-300/55">
+                  {section.heading}
+                </p>
+                <div className="space-y-px">
+                  {section.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = pathname === item.href;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={`flex items-center gap-2 rounded-lg px-2.5 py-1 text-[12px] leading-tight font-medium transition-all ${
+                          active
+                            ? "bg-gradient-to-r from-purple-600/90 to-fuchsia-600/80 text-white shadow-sm shadow-purple-900/40"
+                            : "text-purple-100/75 hover:bg-purple-950/60 hover:text-white"
+                        }`}
+                      >
+                        <Icon
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            active ? "text-white" : "text-purple-400"
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Account & Logout */}
+          <div className="mt-1 border-t border-purple-500/15 pt-1">
+            <p className="px-2.5 pb-0.5 text-[9px] font-bold uppercase tracking-wider text-purple-300/55">
+              Account
+            </p>
+            <div className="space-y-px">
+              {accountNavItems.map((item) => {
                 const Icon = item.icon;
                 const active = pathname === item.href;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-1.5 text-[13px] font-medium transition-all ${
+                    className={`flex items-center gap-2 rounded-lg px-2.5 py-1 text-[12px] leading-tight font-medium transition-all ${
                       active
-                        ? "bg-gradient-to-r from-purple-600/90 to-fuchsia-600/80 text-white shadow-md shadow-purple-900/40"
+                        ? "bg-gradient-to-r from-purple-600/90 to-fuchsia-600/80 text-white shadow-sm shadow-purple-900/40"
                         : "text-purple-100/75 hover:bg-purple-950/60 hover:text-white"
                     }`}
                   >
                     <Icon
-                      className={`h-4 w-4 shrink-0 ${
+                      className={`h-3.5 w-3.5 shrink-0 ${
                         active ? "text-white" : "text-purple-400"
                       }`}
                     />
@@ -166,48 +199,19 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                   </Link>
                 );
               })}
-            </div>
-          ))}
-        </nav>
 
-        {/* Bottom Pinned Account Section & Logout */}
-        <div className="shrink-0 space-y-0.5 border-t border-purple-500/15 px-3 py-2">
-          <p className="px-3 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-300/60">
-            Account
-          </p>
-          {accountNavItems.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-3 rounded-xl px-3 py-1.5 text-[13px] font-medium transition-all ${
-                  active
-                    ? "bg-gradient-to-r from-purple-600/90 to-fuchsia-600/80 text-white shadow-md shadow-purple-900/40"
-                    : "text-purple-100/75 hover:bg-purple-950/60 hover:text-white"
-                }`}
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={signingOut}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1 text-[12px] leading-tight font-medium text-red-300/90 transition-colors hover:bg-red-500/10 hover:text-red-200 disabled:opacity-50"
               >
-                <Icon
-                  className={`h-4 w-4 shrink-0 ${
-                    active ? "text-white" : "text-purple-400"
-                  }`}
-                />
-                <span className="truncate">{item.label}</span>
-              </Link>
-            );
-          })}
-
-          <button
-            type="button"
-            onClick={handleSignOut}
-            disabled={signingOut}
-            className="mt-0.5 flex w-full items-center gap-3 rounded-xl px-3 py-1.5 text-[13px] font-medium text-red-300/90 transition-colors hover:bg-red-500/10 hover:text-red-200 disabled:opacity-50"
-          >
-            <LogOut className="h-4 w-4 shrink-0" />
-            <span>{signingOut ? "Logging out..." : "Logout"}</span>
-          </button>
-        </div>
+                <LogOut className="h-3.5 w-3.5 shrink-0" />
+                <span>{signingOut ? "Logging out..." : "Logout"}</span>
+              </button>
+            </div>
+          </div>
+        </nav>
       </aside>
 
       {/* Compact Mobile Top Brand Header */}

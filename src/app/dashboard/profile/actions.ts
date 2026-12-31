@@ -109,7 +109,7 @@ export async function updateProfileAction(input: {
     return {
       ok: false,
       message:
-        "Please fill in your country and state for both origin and residence.",
+        "Please fill in your Country of Origin, State of Origin, Country of Residence, and State of Residence.",
     };
   }
 
@@ -154,6 +154,19 @@ export async function updateProfileAction(input: {
     }
     return { ok: false, message: error.message || "Could not update profile." };
   }
+
+  await supabase.auth.updateUser({
+    data: {
+      full_name: fullName,
+      username,
+      country: countryOfResidence,
+      region: stateOfResidence,
+      country_of_origin: countryOfOrigin,
+      state_of_origin: stateOfOrigin,
+      country_of_residence: countryOfResidence,
+      state_of_residence: stateOfResidence,
+    },
+  });
 
   revalidatePath("/dashboard/profile");
   revalidatePath("/dashboard");
