@@ -82,7 +82,7 @@ async function uploadProofImage(
   const path = `${user.id}/${platform}/${kind}-${crypto.randomUUID()}.${ext}`;
 
   const { error } = await supabase.storage
-    .from("verification-proofs")
+    .from("verification-screenshots")
     .upload(path, file, {
       contentType: file.type || "image/jpeg",
       upsert: false,
@@ -93,7 +93,7 @@ async function uploadProofImage(
   }
 
   const { data } = supabase.storage
-    .from("verification-proofs")
+    .from("verification-screenshots")
     .getPublicUrl(path);
 
   return data.publicUrl;
