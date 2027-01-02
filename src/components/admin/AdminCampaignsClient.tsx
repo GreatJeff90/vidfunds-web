@@ -3,18 +3,18 @@
 import { useMemo, useState } from "react";
 import {
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   Edit3,
   Pause,
   Play,
   PowerOff,
   Search,
-  Trash2,
   UserCheck,
   X,
   XCircle,
 } from "lucide-react";
 import {
-  deleteCampaignAction,
   editCampaignAction,
   updateCampaignStatusAction,
   type CampaignStatus,
@@ -66,6 +66,393 @@ const PRESET_DURATIONS = [
   { label: "24h", seconds: 24 * 60 * 60 },
 ];
 
+const FALLBACK_LOCATION_CATALOG: Record<string, string[]> = {
+  Nigeria: [
+    "Abia",
+    "Adamawa",
+    "Akwa Ibom",
+    "Anambra",
+    "Bauchi",
+    "Bayelsa",
+    "Benue",
+    "Borno",
+    "Cross River",
+    "Delta",
+    "Ebonyi",
+    "Edo",
+    "Ekiti",
+    "Enugu",
+    "FCT",
+    "Gombe",
+    "Imo",
+    "Jigawa",
+    "Kaduna",
+    "Kano",
+    "Katsina",
+    "Kebbi",
+    "Kogi",
+    "Kwara",
+    "Lagos",
+    "Nasarawa",
+    "Niger",
+    "Ogun",
+    "Ondo",
+    "Osun",
+    "Oyo",
+    "Plateau",
+    "Rivers",
+    "Sokoto",
+    "Taraba",
+    "Yobe",
+    "Zamfara",
+  ],
+  Ghana: ["Greater Accra", "Ashanti", "Northern", "Western", "Central"],
+  Kenya: ["Nairobi", "Mombasa", "Kisumu", "Nakuru", "Eldoret"],
+  "South Africa": ["Gauteng", "Western Cape", "KwaZulu-Natal", "Eastern Cape"],
+  "United Kingdom": ["England", "Scotland", "Wales", "Northern Ireland"],
+  "United States": ["California", "Texas", "New York", "Florida", "Illinois"],
+};
+
+const COUNTRY_ZONES: Record<string, string> = {
+  Nigeria: "West Africa",
+  Ghana: "West Africa",
+  Kenya: "East Africa",
+  "South Africa": "Southern Africa",
+  "United Kingdom": "Europe",
+  "United States": "North America",
+};
+
+function NestedLocationPicker({
+  label,
+  allCountries,
+  locationCatalog,
+  selectedCountries,
+  selectedStates,
+  onChangeCountries,
+  onChangeStates,
+}: {
+  label: string;
+  allCountries: string[];
+  locationCatalog: Record<string, string[]>;
+  selectedCountries: string[];
+  selectedStates: string[];
+  onChangeCountries: (countries: string[]) => void;
+  onChangeStates: (states: string[]) => void;
+}) {
+  const [open, setOpen] = useState(true);
+  const [zoneFilter, setZoneFilter] = useState<string>("ALL");
+  const [expandedCountry, setExpandedCountry] = useState<string | null>(
+    allCountries[0] ?? null
+  );
+
+  const zones = useMemo(() => {
+    const set = new Set<string>();
+    for (const c of allCountries) {
+      set.add(COUNTRY_ZONES[c] ?? "Global");
+    }
+    return ["ALL", ...Array.from(set).sort()];
+  }, [allCountries]);
+
+  const visibleCountries = useMemo(() => {
+    if (zoneFilter === "ALL") return allCountries;
+    return allCountries.filter(
+      (c) => (COUNTRY_ZONES[c] ?? "Global") === zoneFilter
+    );
+  }, [allCountries, zoneFilter]);
+
+  const allCountriesSelected =
+    allCountries.length > 0 &&
+    allCountries.every((c) => selectedCountries.includes(c));
+
+  const allStatesInVisibleCountries = useMemo(() => {
+    const list: string[] = [];
+    for (const c of visibleCountries) {
+      for (const s of locationCatalog[c] ?? []) {
+        list.push(s);
+      }
+    }
+    return Array.from(new Set(list));
+  }, [visibleCountries, locationCatalog]);
+
+  const allVisibleStatesSelected =
+    allStatesInVisibleCountries.length > 0 &&
+    allStatesInVisibleCountries.every((s) => selectedStates.includes(s));
+
+  function handleToggleAllZonesAndCountries() {
+    if (allCountriesSelected) {
+      onChangeCountries([]);
+      onChangeStates([]);
+    } else {
+      onChangeCountries([...allCountries]);
+    }
+  }
+
+  function handleToggleZoneCountries() {
+    const zoneAllSelected =
+      visibleCountries.length > 0 &&
+      visibleCountries.every((c) => selectedCountries.includes(c));
+
+    if (zoneAllSelected) {
+      const nextCountries = selectedCountries.filter(
+        (c) => !visibleCountries.includes(c)
+      );
+      const zoneStates = new Set(allStatesInVisibleCountries);
+      const nextStates = selectedStates.filter((s) => !zoneStates.has(s));
+      onChangeCountries(nextCountries);
+      onChangeStates(nextStates);
+    } else {
+      onChangeCountries(
+        Array.from(new Set([...selectedCountries, ...visibleCountries]))
+      );
+    }
+  }
+
+  function handleToggleAllStates() {
+    if (allVisibleStatesSelected) {
+      const visibleSet = new Set(allStatesInVisibleCountries);
+      onChangeStates(selectedStates.filter((s) => !visibleSet.has(s)));
+    } else {
+      onChangeStates(
+        Array.from(new Set([...selectedStates, ...allStatesInVisibleCountries]))
+      );
+      onChangeCountries(
+        Array.from(new Set([...selectedCountries, ...visibleCountries]))
+      );
+    }
+  }
+
+  function handleToggleAllStatesForCountry(country: string) {
+    const statesInCountry = locationCatalog[country] ?? [];
+    const allInCountrySelected =
+      statesInCountry.length > 0 &&
+      statesInCountry.every((s) => selectedStates.includes(s));
+
+    if (allInCountrySelected) {
+      const nextStates = selectedStates.filter(
+        (s) => !statesInCountry.includes(s)
+      );
+      onChangeStates(nextStates);
+      onChangeCountries(selectedCountries.filter((c) => c !== country));
+    } else {
+      onChangeStates(
+        Array.from(new Set([...selectedStates, ...statesInCountry]))
+      );
+      if (!selectedCountries.includes(country)) {
+        onChangeCountries([...selectedCountries, country]);
+      }
+    }
+  }
+
+  function handleToggleState(country: string, state: string) {
+    const exists = selectedStates.includes(state);
+    const nextStates = exists
+      ? selectedStates.filter((s) => s !== state)
+      : [...selectedStates, state];
+    onChangeStates(nextStates);
+
+    const statesInCountry = locationCatalog[country] ?? [];
+    const hasAnySelectedInCountry = statesInCountry.some((s) =>
+      nextStates.includes(s)
+    );
+    if (hasAnySelectedInCountry && !selectedCountries.includes(country)) {
+      onChangeCountries([...selectedCountries, country]);
+    } else if (!hasAnySelectedInCountry && selectedCountries.includes(country)) {
+      onChangeCountries(selectedCountries.filter((c) => c !== country));
+    }
+  }
+
+  const summaryText = allCountriesSelected
+    ? "All Countries & Zones"
+    : selectedStates.length > 0
+      ? `${selectedCountries.length} countries • ${selectedStates.length} states`
+      : selectedCountries.length > 0
+        ? `${selectedCountries.length} countries selected`
+        : "All Zones / No restriction";
+
+  return (
+    <div className="space-y-2.5 rounded-xl border border-purple-500/25 bg-[#090214] p-3.5">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-semibold text-purple-100">{label}</p>
+        <button
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          className="inline-flex items-center gap-1 text-[11px] text-purple-300/80 hover:text-white"
+        >
+          <span>{open ? "Collapse" : "Expand"}</span>
+          {open ? (
+            <ChevronDown className="h-3.5 w-3.5" />
+          ) : (
+            <ChevronRight className="h-3.5 w-3.5" />
+          )}
+        </button>
+      </div>
+
+      {/* Zone selector */}
+      <div className="flex flex-wrap gap-1.5">
+        {zones.map((z) => (
+          <button
+            key={z}
+            type="button"
+            onClick={() => setZoneFilter(z)}
+            className={`rounded-md border px-2.5 py-1 text-[11px] transition ${
+              zoneFilter === z
+                ? "border-fuchsia-500/60 bg-fuchsia-950/50 font-medium text-white"
+                : "border-purple-500/20 bg-[#110524] text-purple-200/75 hover:border-purple-500/40 hover:text-white"
+            }`}
+          >
+            {z === "ALL" ? "All Zones" : z}
+          </button>
+        ))}
+      </div>
+
+      {/* Quick All Country / All State actions */}
+      <div className="flex flex-wrap gap-1.5">
+        <button
+          type="button"
+          onClick={handleToggleAllZonesAndCountries}
+          className={`rounded-md border px-2.5 py-1 text-[11px] transition ${
+            allCountriesSelected
+              ? "border-fuchsia-500/60 bg-fuchsia-950/50 text-white"
+              : "border-purple-500/20 bg-[#110524] text-purple-200 hover:border-purple-500/40"
+          }`}
+        >
+          {allCountriesSelected ? "Clear All Countries" : "All Countries"}
+        </button>
+
+        {zoneFilter !== "ALL" && (
+          <button
+            type="button"
+            onClick={handleToggleZoneCountries}
+            className="rounded-md border border-purple-500/20 bg-[#110524] px-2.5 py-1 text-[11px] text-purple-200 hover:border-purple-500/40"
+          >
+            All {zoneFilter} Countries
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={handleToggleAllStates}
+          className={`rounded-md border px-2.5 py-1 text-[11px] transition ${
+            allVisibleStatesSelected
+              ? "border-fuchsia-500/60 bg-fuchsia-950/50 text-white"
+              : "border-purple-500/20 bg-[#110524] text-purple-200 hover:border-purple-500/40"
+          }`}
+        >
+          {allVisibleStatesSelected ? "Clear All States" : "All States"}
+        </button>
+      </div>
+
+      <p className="text-[11px] text-purple-300/70">{summaryText}</p>
+
+      {open && (
+        <div className="max-h-64 space-y-1 overflow-y-auto rounded-lg border border-purple-500/20 bg-[#090214] p-2 text-xs">
+          {visibleCountries.map((country) => {
+            const states = locationCatalog[country] ?? [];
+            const selectedInCountryCount = states.filter((s) =>
+              selectedStates.includes(s)
+            ).length;
+            const allInCountrySelected =
+              states.length > 0 && selectedInCountryCount === states.length;
+            const countryChecked =
+              selectedCountries.includes(country) || allInCountrySelected;
+            const isExpanded = expandedCountry === country;
+
+            return (
+              <div
+                key={country}
+                className="rounded-lg border border-purple-500/15 bg-[#110524]/60"
+              >
+                <div className="flex items-center justify-between px-2 py-1.5 hover:bg-purple-950/50">
+                  <label className="flex cursor-pointer items-center gap-2 font-medium text-white">
+                    <input
+                      type="checkbox"
+                      checked={countryChecked}
+                      onChange={() => {
+                        if (countryChecked) {
+                          onChangeCountries(
+                            selectedCountries.filter((c) => c !== country)
+                          );
+                          const stateSet = new Set(states);
+                          onChangeStates(
+                            selectedStates.filter((s) => !stateSet.has(s))
+                          );
+                        } else {
+                          onChangeCountries(
+                            Array.from(new Set([...selectedCountries, country]))
+                          );
+                        }
+                      }}
+                      className="accent-fuchsia-500"
+                    />
+                    <span>{country}</span>
+                    <span className="text-[10px] text-purple-300/60">
+                      {COUNTRY_ZONES[country] ?? "Global"}
+                    </span>
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExpandedCountry((prev) =>
+                        prev === country ? null : country
+                      )
+                    }
+                    className="flex items-center gap-1.5 text-[10px] text-purple-300/80 hover:text-white"
+                  >
+                    <span>
+                      {allInCountrySelected
+                        ? "All States"
+                        : selectedInCountryCount > 0
+                          ? `${selectedInCountryCount}/${states.length}`
+                          : `${states.length} states`}
+                    </span>
+                    {isExpanded ? (
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    ) : (
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                </div>
+
+                {isExpanded && (
+                  <div className="ml-4 space-y-1 border-l border-purple-500/25 pb-2 pl-2.5 pt-1">
+                    <label className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 font-medium text-purple-100 hover:bg-purple-950/50">
+                      <input
+                        type="checkbox"
+                        checked={allInCountrySelected}
+                        onChange={() => handleToggleAllStatesForCountry(country)}
+                        className="accent-fuchsia-500"
+                      />
+                      <span>All States in {country}</span>
+                    </label>
+
+                    <div className="grid grid-cols-2 gap-1 sm:grid-cols-3">
+                      {states.map((state) => (
+                        <label
+                          key={`${country}-${state}`}
+                          className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-1 text-purple-200/85 hover:bg-purple-950/50"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={selectedStates.includes(state)}
+                            onChange={() => handleToggleState(country, state)}
+                            className="accent-fuchsia-500"
+                          />
+                          <span className="truncate">{state}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 const isLiveStatus = (status: string) => {
   const s = status.toLowerCase();
   return s === "active" || s === "open";
@@ -93,9 +480,14 @@ export default function AdminCampaignsClient({
     text: string;
   } | null>(null);
 
+  const effectiveCatalog = useMemo(() => {
+    const keys = Object.keys(locationCatalog ?? {});
+    return keys.length > 0 ? locationCatalog : FALLBACK_LOCATION_CATALOG;
+  }, [locationCatalog]);
+
   const allCountries = useMemo(
-    () => Object.keys(locationCatalog).sort(),
-    [locationCatalog]
+    () => Object.keys(effectiveCatalog).sort(),
+    [effectiveCatalog]
   );
 
   const filtered = useMemo(() => {
@@ -110,7 +502,15 @@ export default function AdminCampaignsClient({
         return false;
       }
       if (!q) return true;
-      return [c.title, c.platform, c.targetCountry, c.targetState, c.id]
+      return [
+        c.title,
+        c.platform,
+        c.targetCountry,
+        c.targetState,
+        ...c.originCountries,
+        ...c.residenceCountries,
+        c.id,
+      ]
         .filter(Boolean)
         .join(" ")
         .toLowerCase()
@@ -136,47 +536,18 @@ export default function AdminCampaignsClient({
     }
   }
 
-  async function handleDelete(id: string, title: string) {
-    if (!window.confirm(`Delete campaign "${title}"? This cannot be undone.`)) {
-      return;
-    }
-    setFeedback(null);
-    setBusyId(id);
-    try {
-      const res = await deleteCampaignAction(id);
-      if (!res.ok) {
-        setFeedback({ type: "err", text: res.message || "Delete failed." });
-        return;
-      }
-      setCampaigns((prev) => prev.filter((c) => c.id !== id));
-      setFeedback({ type: "ok", text: res.message || "Campaign deleted." });
-    } finally {
-      setBusyId(null);
-    }
-  }
-
   async function handleSaveEdit() {
     if (!editing) return;
     setFeedback(null);
     setBusyId(editing.id);
     try {
-      const nextResidenceCountries = editing.targetCountry.trim()
-        ? Array.from(
-            new Set([
-              editing.targetCountry.trim(),
-              ...editing.residenceCountries,
-            ])
-          )
-        : editing.residenceCountries;
-      const nextResidenceStates = editing.targetState.trim()
-        ? Array.from(
-            new Set([editing.targetState.trim(), ...editing.residenceStates])
-          )
-        : editing.residenceStates;
       const nextCombineRule =
         editing.audienceMode === "combined"
           ? editing.combineRule || "must_match_filters"
           : null;
+
+      const primaryCountry = editing.residenceCountries[0] || "";
+      const primaryState = editing.residenceStates[0] || "";
 
       const res = await editCampaignAction({
         id: editing.id,
@@ -194,8 +565,8 @@ export default function AdminCampaignsClient({
         combineRule: nextCombineRule,
         originCountries: editing.originCountries,
         originStates: editing.originStates,
-        residenceCountries: nextResidenceCountries,
-        residenceStates: nextResidenceStates,
+        residenceCountries: editing.residenceCountries,
+        residenceStates: editing.residenceStates,
         targetLevels: editing.targetLevels,
         targetGenders: editing.targetGenders,
         includedUserIds: editing.includedUserIds,
@@ -211,8 +582,8 @@ export default function AdminCampaignsClient({
       const updated: AdminCampaignRow = {
         ...editing,
         combineRule: nextCombineRule,
-        residenceCountries: nextResidenceCountries,
-        residenceStates: nextResidenceStates,
+        targetCountry: primaryCountry,
+        targetState: primaryState,
         platform: editing.allowedPlatforms[0] || editing.platform,
         maxParticipants: editing.creatorLimit,
       };
@@ -235,8 +606,8 @@ export default function AdminCampaignsClient({
             Manage Campaigns
           </h1>
           <p className="mt-1 text-xs text-purple-200/80">
-            View campaign history, pause, resume, close, edit, reassign, or
-            delete created campaigns.
+            View campaign history, pause, resume, close, edit, or reassign
+            created campaigns.
           </p>
         </div>
 
@@ -254,18 +625,25 @@ export default function AdminCampaignsClient({
 
       {/* Filter Tabs */}
       <div className="flex flex-wrap gap-2">
-        {(["all", "active", "paused", "closed"] as const).map((tab) => (
+        {(
+          [
+            ["all", "All"],
+            ["active", "Active"],
+            ["paused", "Paused"],
+            ["closed", "Closed / History"],
+          ] as const
+        ).map(([tab, label]) => (
           <button
             key={tab}
             type="button"
             onClick={() => setStatusFilter(tab)}
-            className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
+            className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition ${
               statusFilter === tab
                 ? "border-fuchsia-500/60 bg-fuchsia-600/25 text-white"
                 : "border-purple-500/25 bg-[#110524] text-purple-200/75 hover:text-white"
             }`}
           >
-            {tab}
+            {label}
           </button>
         ))}
       </div>
@@ -377,16 +755,6 @@ export default function AdminCampaignsClient({
                     <Edit3 className="h-3.5 w-3.5" />
                     Edit / Reassign
                   </button>
-
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => handleDelete(c.id, c.title)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-rose-700/60 bg-rose-950/40 px-3 py-1.5 text-[11px] font-semibold text-rose-200 hover:bg-rose-900/50 disabled:opacity-50"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Delete
-                  </button>
                 </div>
               </div>
             );
@@ -397,7 +765,7 @@ export default function AdminCampaignsClient({
       {/* Edit / Reassign Modal */}
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-          <div className="max-h-[90vh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-2xl border border-purple-500/30 bg-[#110524] p-5 shadow-2xl">
+          <div className="max-h-[90vh] w-full max-w-4xl space-y-4 overflow-y-auto rounded-2xl border border-purple-500/30 bg-[#110524] p-5 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-white">
                 Edit &amp; Reassign Campaign
@@ -411,7 +779,7 @@ export default function AdminCampaignsClient({
               </button>
             </div>
 
-            <div className="space-y-3 text-xs">
+            <div className="space-y-4 text-xs">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-purple-300/80">Title</label>
@@ -659,6 +1027,36 @@ export default function AdminCampaignsClient({
                 )}
               </div>
 
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <NestedLocationPicker
+                  label="Origin Zones, Countries & States"
+                  allCountries={allCountries}
+                  locationCatalog={effectiveCatalog}
+                  selectedCountries={editing.originCountries}
+                  selectedStates={editing.originStates}
+                  onChangeCountries={(originCountries) =>
+                    setEditing({ ...editing, originCountries })
+                  }
+                  onChangeStates={(originStates) =>
+                    setEditing({ ...editing, originStates })
+                  }
+                />
+
+                <NestedLocationPicker
+                  label="Residence Zones, Countries & States"
+                  allCountries={allCountries}
+                  locationCatalog={effectiveCatalog}
+                  selectedCountries={editing.residenceCountries}
+                  selectedStates={editing.residenceStates}
+                  onChangeCountries={(residenceCountries) =>
+                    setEditing({ ...editing, residenceCountries })
+                  }
+                  onChangeStates={(residenceStates) =>
+                    setEditing({ ...editing, residenceStates })
+                  }
+                />
+              </div>
+
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-purple-300/80">
@@ -728,105 +1126,6 @@ export default function AdminCampaignsClient({
                       );
                     })}
                   </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-purple-300/80">
-                    Origin Countries
-                  </label>
-                  <div className="flex max-h-24 flex-wrap gap-1 overflow-y-auto rounded-xl border border-purple-500/20 bg-[#090214] p-2">
-                    {allCountries.map((country) => {
-                      const active = editing.originCountries.includes(country);
-                      return (
-                        <button
-                          key={`orig-${country}`}
-                          type="button"
-                          onClick={() =>
-                            setEditing({
-                              ...editing,
-                              originCountries: active
-                                ? editing.originCountries.filter(
-                                    (c) => c !== country
-                                  )
-                                : [...editing.originCountries, country],
-                            })
-                          }
-                          className={`rounded border px-2 py-0.5 text-[10px] ${
-                            active
-                              ? "border-fuchsia-500/70 bg-fuchsia-950/60 text-white"
-                              : "border-purple-500/20 text-purple-200/75"
-                          }`}
-                        >
-                          {country}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-                <div>
-                  <label className="mb-1 block text-purple-300/80">
-                    Residence Countries
-                  </label>
-                  <div className="flex max-h-24 flex-wrap gap-1 overflow-y-auto rounded-xl border border-purple-500/20 bg-[#090214] p-2">
-                    {allCountries.map((country) => {
-                      const active =
-                        editing.residenceCountries.includes(country);
-                      return (
-                        <button
-                          key={`res-${country}`}
-                          type="button"
-                          onClick={() =>
-                            setEditing({
-                              ...editing,
-                              residenceCountries: active
-                                ? editing.residenceCountries.filter(
-                                    (c) => c !== country
-                                  )
-                                : [...editing.residenceCountries, country],
-                            })
-                          }
-                          className={`rounded border px-2 py-0.5 text-[10px] ${
-                            active
-                              ? "border-fuchsia-500/70 bg-fuchsia-950/60 text-white"
-                              : "border-purple-500/20 text-purple-200/75"
-                          }`}
-                        >
-                          {country}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="mb-1 block text-purple-300/80">
-                    Target Country ({allCountries.length} available)
-                  </label>
-                  <input
-                    value={editing.targetCountry}
-                    onChange={(e) =>
-                      setEditing({ ...editing, targetCountry: e.target.value })
-                    }
-                    placeholder="e.g. Nigeria"
-                    className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-white"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-purple-300/80">
-                    Target State
-                  </label>
-                  <input
-                    value={editing.targetState}
-                    onChange={(e) =>
-                      setEditing({ ...editing, targetState: e.target.value })
-                    }
-                    placeholder="e.g. Anambra"
-                    className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-white"
-                  />
                 </div>
               </div>
 

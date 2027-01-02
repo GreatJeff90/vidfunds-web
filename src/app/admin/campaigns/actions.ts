@@ -48,9 +48,12 @@ export async function updateCampaignStatusAction(
   const auth = await requireCampaignAdmin();
   if (!auth.ok) return auth;
 
+  // DB check constraint uses 'open' for live campaigns, not 'active'
+  const dbStatus = status === "active" ? "open" : status;
+
   const { error } = await auth.supabase
     .from("vf_campaigns")
-    .update({ status })
+    .update({ status: dbStatus })
     .eq("id", campaignId);
 
   if (error) {
@@ -60,7 +63,13 @@ export async function updateCampaignStatusAction(
   revalidatePath("/admin/campaigns");
   revalidatePath("/admin/active-campaigns");
   revalidatePath("/dashboard/tasks");
-  return { ok: true, message: `Campaign marked as ${status}.` };
+  return {
+    ok: true,
+    message:
+      dbStatus === "open"
+        ? "Campaign resumed and is now live."
+        : `Campaign marked as ${dbStatus}.`,
+  };
 }
 
 export async function editCampaignAction(input: {
