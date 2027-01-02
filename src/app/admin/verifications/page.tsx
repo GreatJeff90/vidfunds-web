@@ -9,7 +9,6 @@ import {
 import AdminSearchBar from "@/components/admin/AdminSearchBar";
 import { approveCreatorVerificationAction } from "./actions";
 
-// export const dynamic = "force-dynamic";
 export const instant = false;
 
 export default async function AdminVerificationsPage({
@@ -48,9 +47,9 @@ export default async function AdminVerificationsPage({
       supabase
         .from("vf_social_accounts")
         .select(
-          "id, user_id, platform, handle, profile_url, profile_screenshot_url, selfie_url, status, updated_at, created_at"
+          "id, user_id, platform, handle, profile_url, profile_screenshot_url, selfie_url, status, verified_at, updated_at, created_at"
         )
-        .eq("status", "pending")
+        .in("status", ["pending", "verified"])
         .order("updated_at", { ascending: false, nullsFirst: false })
         .order("created_at", { ascending: false, nullsFirst: false })
         .limit(500),
@@ -63,7 +62,7 @@ export default async function AdminVerificationsPage({
         .limit(500),
     ]);
 
-  const pendingUserIds = Array.from(
+  const pendingOrVerifiedUserIds = Array.from(
     new Set([
       ...(socials ?? []).map((s) => s.user_id),
       ...(whatsappVerifications ?? [])
@@ -75,7 +74,7 @@ export default async function AdminVerificationsPage({
   const profileColumns =
     "id, member_id, full_name, username, whatsapp_number, whatsapp_verified, social_verified, account_verified, updated_at, created_at";
 
-  const [{ data: unverifiedProfiles }, { data: pendingActionProfiles }] =
+  const [{ data: unverifiedProfiles }, { data: actionProfiles }] =
     await Promise.all([
       supabase
         .from("vf_profiles")
@@ -83,11 +82,11 @@ export default async function AdminVerificationsPage({
         .eq("account_verified", false)
         .order("updated_at", { ascending: false, nullsFirst: false })
         .limit(200),
-      pendingUserIds.length > 0
+      pendingOrVerifiedUserIds.length > 0
         ? supabase
             .from("vf_profiles")
             .select(profileColumns)
-            .in("id", pendingUserIds)
+            .in("id", pendingOrVerifiedUserIds)
         : Promise.resolve({ data: [] }),
     ]);
 
@@ -95,7 +94,7 @@ export default async function AdminVerificationsPage({
   const profileMap = new Map<string, ProfileRow>();
   for (const p of [
     ...(unverifiedProfiles ?? []),
-    ...(pendingActionProfiles ?? []),
+    ...(actionProfiles ?? []),
   ]) {
     profileMap.set(p.id, p);
   }
@@ -186,7 +185,7 @@ export default async function AdminVerificationsPage({
 
       {filteredProfiles.length === 0 ? (
         <div className="rounded-2xl border border-purple-500/25 bg-[#110524] p-6 text-sm text-zinc-400">
-          No pending verifications match {query ? `"${q}"` : "your queue"}.
+          No verifications match {query ? `"${q}"` : "your queue"}.
         </div>
       ) : (
         <div className="space-y-4">
@@ -207,7 +206,7 @@ export default async function AdminVerificationsPage({
                     <p className="text-sm font-bold text-white">
                       {p.full_name || "Creator"}{" "}
                       <span className="text-purple-300">
-                        @{p.username || "user"}
+                        @{String(p.username || "user").replace(/^@+/, "")}
                       </span>{" "}
                       <span className="font-mono text-zinc-400">
                         ({displayMemberId})
@@ -281,75 +280,100 @@ export default async function AdminVerificationsPage({
 
                   {userSocials.length === 0 ? (
                     <p className="rounded-xl border border-purple-500/15 bg-[#090214] p-3 text-xs text-zinc-400">
-                      No pending social accounts submitted yet.
+                      No social accounts submitted yet.
                     </p>
                   ) : (
-                    userSocials.map((social) => (
-                      <div
-                        key={social.id}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-purple-500/20 bg-[#090214] p-3.5 text-xs"
-                      >
-                        <div className="space-y-1">
-                          <p className="font-semibold text-white">
-                            <span className="uppercase text-fuchsia-300">
-                              {social.platform}
-                            </span>{" "}
-                            — @{social.handle}
-                          </p>
-                          <div className="flex flex-wrap gap-3 text-[11px]">
-                            {social.profile_url && (
-                              <a
-                                href={social.profile_url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="font-semibold text-fuchsia-300 underline hover:text-fuchsia-200"
-                              >
-                                Open Profile Link ↗
-                              </a>
-                            )}
-                            {social.profile_screenshot_url && (
-                              <a
-                                href={social.profile_screenshot_url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="font-semibold text-purple-300 underline hover:text-purple-200"
-                              >
-                                View Profile Screenshot ↗
-                              </a>
-                            )}
-                            {social.selfie_url && (
-                              <a
-                                href={social.selfie_url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="font-semibold text-emerald-300 underline hover:text-emerald-200"
-                              >
-                                View Selfie ↗
-                              </a>
-                            )}
-                          </div>
-                        </div>
+                    userSocials.map((social) => {
+                      const isVerified = social.status === "verified";
+                      const cleanHandle = String(social.handle || "").replace(
+                        /^@+/,
+                        ""
+                      );
 
-                        <form
-                          action={async () => {
-                            "use server";
-                            await approveCreatorVerificationAction({
-                              userId: p.id,
-                              socialAccountId: social.id,
-                              approveWhatsapp: false,
-                              approveSocial: true,
-                            });
-                          }}
+                      return (
+                        <div
+                          key={social.id}
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-purple-500/20 bg-[#090214] p-3.5 text-xs"
                         >
-                          <button
-                            type="submit"
-                            className="rounded-xl bg-fuchsia-600 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-fuchsia-500"
-                          >
-                            Approve {social.platform.toUpperCase()}
-                          </button>
-                        </form>
-                      </div>
-                    ))
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="font-semibold text-white">
+                                <span className="uppercase text-fuchsia-300">
+                                  {social.platform}
+                                </span>{" "}
+                                — @{cleanHandle}
+                              </p>
+                              <span
+                                className={
+                                  isVerified
+                                    ? "rounded-md border border-emerald-500/40 bg-emerald-950/50 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-300"
+                                    : "rounded-md border border-amber-500/40 bg-amber-950/50 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-300"
+                                }
+                              >
+                                {isVerified ? "Approved / Verified" : "Pending"}
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap gap-3 text-[11px]">
+                              {social.profile_url && (
+                                <a
+                                  href={social.profile_url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="font-semibold text-fuchsia-300 underline hover:text-fuchsia-200"
+                                >
+                                  Open Profile Link ↗
+                                </a>
+                              )}
+                              {social.profile_screenshot_url && (
+                                <a
+                                  href={social.profile_screenshot_url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="font-semibold text-purple-300 underline hover:text-purple-200"
+                                >
+                                  View Profile Screenshot ↗
+                                </a>
+                              )}
+                              {social.selfie_url && (
+                                <a
+                                  href={social.selfie_url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="font-semibold text-emerald-300 underline hover:text-emerald-200"
+                                >
+                                  View Selfie ↗
+                                </a>
+                              )}
+                            </div>
+                          </div>
+
+                          {isVerified ? (
+                            <span className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-bold text-emerald-300">
+                              {social.platform.toUpperCase()} Approved
+                            </span>
+                          ) : (
+                            <form
+                              action={async () => {
+                                "use server";
+                                await approveCreatorVerificationAction({
+                                  userId: p.id,
+                                  socialAccountId: social.id,
+                                  approveWhatsapp: false,
+                                  approveSocial: true,
+                                });
+                              }}
+                            >
+                              <button
+                                type="submit"
+                                className="rounded-xl bg-fuchsia-600 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-fuchsia-500"
+                              >
+                                Approve {social.platform.toUpperCase()}
+                              </button>
+                            </form>
+                          )}
+                        </div>
+                      );
+                    })
                   )}
                 </div>
               </div>
