@@ -9,6 +9,7 @@ import {
 import AdminSearchBar from "@/components/admin/AdminSearchBar";
 import { approveCreatorVerificationAction } from "./actions";
 
+export const dynamic = "force-dynamic";
 export const instant = false;
 
 export default async function AdminVerificationsPage({
@@ -42,15 +43,6 @@ export default async function AdminVerificationsPage({
     redirect("/admin");
   }
 
-  const { data: profiles } = await supabase
-    .from("vf_profiles")
-    .select(
-      "id, member_id, full_name, username, whatsapp_number, whatsapp_verified, social_verified, account_verified, updated_at, created_at"
-    )
-    .eq("account_verified", false)
-    .order("updated_at", { ascending: false, nullsFirst: false })
-    .limit(200);
-
   const [{ data: socials }, { data: whatsappVerifications }] =
     await Promise.all([
       supabase
@@ -70,6 +62,44 @@ export default async function AdminVerificationsPage({
         .order("created_at", { ascending: false })
         .limit(500),
     ]);
+
+  const pendingUserIds = Array.from(
+    new Set([
+      ...(socials ?? []).map((s) => s.user_id),
+      ...(whatsappVerifications ?? [])
+        .filter((w) => w.status === "pending")
+        .map((w) => w.user_id),
+    ])
+  );
+
+  const profileColumns =
+    "id, member_id, full_name, username, whatsapp_number, whatsapp_verified, social_verified, account_verified, updated_at, created_at";
+
+  const [{ data: unverifiedProfiles }, { data: pendingActionProfiles }] =
+    await Promise.all([
+      supabase
+        .from("vf_profiles")
+        .select(profileColumns)
+        .eq("account_verified", false)
+        .order("updated_at", { ascending: false, nullsFirst: false })
+        .limit(200),
+      pendingUserIds.length > 0
+        ? supabase
+            .from("vf_profiles")
+            .select(profileColumns)
+            .in("id", pendingUserIds)
+        : Promise.resolve({ data: [] }),
+    ]);
+
+  type ProfileRow = NonNullable<typeof unverifiedProfiles>[number];
+  const profileMap = new Map<string, ProfileRow>();
+  for (const p of [
+    ...(unverifiedProfiles ?? []),
+    ...(pendingActionProfiles ?? []),
+  ]) {
+    profileMap.set(p.id, p);
+  }
+  const profiles = Array.from(profileMap.values());
 
   const socialsByUser = new Map<string, NonNullable<typeof socials>>();
   const latestSocialTsByUser = new Map<string, number>();
@@ -95,10 +125,11 @@ export default async function AdminVerificationsPage({
     }
   }
 
-  const filteredProfiles = (profiles ?? [])
+  const filteredProfiles = profiles
     .filter((p) => {
       if (!query) return true;
       const latestWa = latestWhatsappByUser.get(p.id);
+      const userSocialList = socialsByUser.get(p.id) ?? [];
       const hay = [
         p.id,
         p.member_id,
@@ -107,6 +138,7 @@ export default async function AdminVerificationsPage({
         p.whatsapp_number,
         latestWa?.whatsapp_number,
         latestWa?.verification_code,
+        ...userSocialList.flatMap((s) => [s.platform, s.handle]),
       ]
         .filter(Boolean)
         .join(" ")
