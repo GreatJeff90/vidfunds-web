@@ -45,9 +45,10 @@ export default async function AdminVerificationsPage({
   const { data: profiles } = await supabase
     .from("vf_profiles")
     .select(
-      "id, member_id, full_name, username, whatsapp_number, whatsapp_verified, social_verified, account_verified"
+      "id, member_id, full_name, username, whatsapp_number, whatsapp_verified, social_verified, account_verified, updated_at, created_at"
     )
     .eq("account_verified", false)
+    .order("updated_at", { ascending: false, nullsFirst: false })
     .limit(200);
 
   const [{ data: socials }, { data: whatsappVerifications }] =
@@ -55,9 +56,12 @@ export default async function AdminVerificationsPage({
       supabase
         .from("vf_social_accounts")
         .select(
-          "id, user_id, platform, handle, profile_url, profile_screenshot_url, selfie_url, status"
+          "id, user_id, platform, handle, profile_url, profile_screenshot_url, selfie_url, status, updated_at, created_at"
         )
-        .eq("status", "pending"),
+        .eq("status", "pending")
+        .order("updated_at", { ascending: false, nullsFirst: false })
+        .order("created_at", { ascending: false, nullsFirst: false })
+        .limit(500),
       supabase
         .from("vf_whatsapp_verifications")
         .select(
@@ -68,10 +72,17 @@ export default async function AdminVerificationsPage({
     ]);
 
   const socialsByUser = new Map<string, NonNullable<typeof socials>>();
+  const latestSocialTsByUser = new Map<string, number>();
+
   for (const s of socials ?? []) {
     const list = socialsByUser.get(s.user_id) ?? [];
     list.push(s);
     socialsByUser.set(s.user_id, list);
+
+    const ts = new Date(s.updated_at || s.created_at || 0).getTime();
+    if (ts > (latestSocialTsByUser.get(s.user_id) ?? 0)) {
+      latestSocialTsByUser.set(s.user_id, ts);
+    }
   }
 
   const latestWhatsappByUser = new Map<
@@ -84,23 +95,45 @@ export default async function AdminVerificationsPage({
     }
   }
 
-  const filteredProfiles = (profiles ?? []).filter((p) => {
-    if (!query) return true;
-    const latestWa = latestWhatsappByUser.get(p.id);
-    const hay = [
-      p.id,
-      p.member_id,
-      p.full_name,
-      p.username,
-      p.whatsapp_number,
-      latestWa?.whatsapp_number,
-      latestWa?.verification_code,
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase();
-    return hay.includes(query);
-  });
+  const filteredProfiles = (profiles ?? [])
+    .filter((p) => {
+      if (!query) return true;
+      const latestWa = latestWhatsappByUser.get(p.id);
+      const hay = [
+        p.id,
+        p.member_id,
+        p.full_name,
+        p.username,
+        p.whatsapp_number,
+        latestWa?.whatsapp_number,
+        latestWa?.verification_code,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(query);
+    })
+    .sort((a, b) => {
+      const aWaTs = new Date(
+        latestWhatsappByUser.get(a.id)?.created_at || 0
+      ).getTime();
+      const bWaTs = new Date(
+        latestWhatsappByUser.get(b.id)?.created_at || 0
+      ).getTime();
+
+      const aLatest = Math.max(
+        latestSocialTsByUser.get(a.id) ?? 0,
+        aWaTs,
+        new Date(a.updated_at || a.created_at || 0).getTime()
+      );
+      const bLatest = Math.max(
+        latestSocialTsByUser.get(b.id) ?? 0,
+        bWaTs,
+        new Date(b.updated_at || b.created_at || 0).getTime()
+      );
+
+      return bLatest - aLatest;
+    });
 
   return (
     <div className="space-y-6">
