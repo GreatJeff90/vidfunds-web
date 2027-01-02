@@ -19,30 +19,62 @@ import {
   updateCampaignStatusAction,
   type CampaignStatus,
 } from "@/app/admin/campaigns/actions";
+import {
+  PLATFORMS,
+  type CreatorRecord,
+  type PlatformId,
+  type TaskTypeId,
+} from "@/lib/campaigns/targeting";
 
 export interface AdminCampaignRow {
   id: string;
   title: string;
-  description: string;
+  taskType: TaskTypeId;
   platform: string;
-  rewardVfp: number;
+  allowedPlatforms: PlatformId[];
+  creatorLimit: number;
   maxParticipants: number | null;
-  status: CampaignStatus;
+  budgetVfp: number;
+  rewardVfp: number;
+  description: string;
+  audioInstructionUrl: string | null;
+  videoInstructionUrl: string | null;
+  reservationDurationSeconds: number;
+  audienceMode: string;
+  combineRule: string | null;
+  originCountries: string[];
+  originStates: string[];
+  residenceCountries: string[];
+  residenceStates: string[];
   targetCountry: string;
   targetState: string;
+  targetLevels: number[];
+  targetGenders: string[];
+  includedUserIds: string[];
+  excludedUserIds: string[];
+  status: CampaignStatus;
   assignedUserId: string;
   createdAt: string;
 }
 
+const isLiveStatus = (status: string) => {
+  const s = status.toLowerCase();
+  return s === "active" || s === "open";
+};
+
 export default function AdminCampaignsClient({
   initialCampaigns,
+  creators = [],
+  locationCatalog = {},
 }: {
   initialCampaigns: AdminCampaignRow[];
+  creators?: CreatorRecord[];
+  locationCatalog?: Record<string, string[]>;
 }) {
   const [campaigns, setCampaigns] =
     useState<AdminCampaignRow[]>(initialCampaigns);
   const [statusFilter, setStatusFilter] = useState<"all" | CampaignStatus>(
-    "all"
+    "active"
   );
   const [search, setSearch] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -52,10 +84,22 @@ export default function AdminCampaignsClient({
     text: string;
   } | null>(null);
 
+  const allCountries = useMemo(
+    () => Object.keys(locationCatalog).sort(),
+    [locationCatalog]
+  );
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return campaigns.filter((c) => {
-      if (statusFilter !== "all" && c.status !== statusFilter) return false;
+      if (statusFilter === "active" && !isLiveStatus(c.status)) return false;
+      if (
+        statusFilter !== "all" &&
+        statusFilter !== "active" &&
+        c.status !== statusFilter
+      ) {
+        return false;
+      }
       if (!q) return true;
       return [c.title, c.platform, c.targetCountry, c.targetState, c.id]
         .filter(Boolean)
@@ -107,14 +151,42 @@ export default function AdminCampaignsClient({
     setFeedback(null);
     setBusyId(editing.id);
     try {
+      const nextResidenceCountries = editing.targetCountry.trim()
+        ? Array.from(
+            new Set([
+              editing.targetCountry.trim(),
+              ...editing.residenceCountries,
+            ])
+          )
+        : editing.residenceCountries;
+      const nextResidenceStates = editing.targetState.trim()
+        ? Array.from(
+            new Set([editing.targetState.trim(), ...editing.residenceStates])
+          )
+        : editing.residenceStates;
+
       const res = await editCampaignAction({
         id: editing.id,
         title: editing.title,
-        description: editing.description,
+        taskType: editing.taskType,
+        allowedPlatforms: editing.allowedPlatforms,
+        creatorLimit: editing.creatorLimit,
+        budgetVfp: editing.budgetVfp,
         rewardVfp: editing.rewardVfp,
-        maxParticipants: editing.maxParticipants,
-        targetCountry: editing.targetCountry,
-        targetState: editing.targetState,
+        description: editing.description,
+        audioInstructionUrl: editing.audioInstructionUrl,
+        videoInstructionUrl: editing.videoInstructionUrl,
+        reservationDurationSeconds: editing.reservationDurationSeconds,
+        audienceMode: editing.audienceMode,
+        combineRule: editing.combineRule,
+        originCountries: editing.originCountries,
+        originStates: editing.originStates,
+        residenceCountries: nextResidenceCountries,
+        residenceStates: nextResidenceStates,
+        targetLevels: editing.targetLevels,
+        targetGenders: editing.targetGenders,
+        includedUserIds: editing.includedUserIds,
+        excludedUserIds: editing.excludedUserIds,
         assignedUserId: editing.assignedUserId.trim() || null,
       });
 
@@ -123,8 +195,16 @@ export default function AdminCampaignsClient({
         return;
       }
 
+      const updated: AdminCampaignRow = {
+        ...editing,
+        residenceCountries: nextResidenceCountries,
+        residenceStates: nextResidenceStates,
+        platform: editing.allowedPlatforms[0] || editing.platform,
+        maxParticipants: editing.creatorLimit,
+      };
+
       setCampaigns((prev) =>
-        prev.map((c) => (c.id === editing.id ? editing : c))
+        prev.map((c) => (c.id === editing.id ? updated : c))
       );
       setFeedback({ type: "ok", text: res.message || "Campaign saved." });
       setEditing(null);
@@ -203,6 +283,7 @@ export default function AdminCampaignsClient({
         <div className="space-y-3">
           {filtered.map((c) => {
             const busy = busyId === c.id;
+            const live = isLiveStatus(c.status);
             return (
               <div
                 key={c.id}
@@ -215,7 +296,7 @@ export default function AdminCampaignsClient({
                     </h2>
                     <span
                       className={`rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase ${
-                        c.status === "active"
+                        live
                           ? "border-emerald-700/60 bg-emerald-950/50 text-emerald-300"
                           : c.status === "paused"
                             ? "border-amber-600/60 bg-amber-950/50 text-amber-300"
@@ -239,7 +320,7 @@ export default function AdminCampaignsClient({
 
                 {/* Actions */}
                 <div className="flex flex-wrap items-center gap-2">
-                  {c.status === "active" ? (
+                  {live ? (
                     <button
                       type="button"
                       disabled={busy}
@@ -302,7 +383,7 @@ export default function AdminCampaignsClient({
       {/* Edit / Reassign Modal */}
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg space-y-4 rounded-2xl border border-purple-500/30 bg-[#110524] p-5 shadow-2xl">
+          <div className="max-h-[90vh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-2xl border border-purple-500/30 bg-[#110524] p-5 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-white">
                 Edit &amp; Reassign Campaign
@@ -317,20 +398,72 @@ export default function AdminCampaignsClient({
             </div>
 
             <div className="space-y-3 text-xs">
-              <div>
-                <label className="mb-1 block text-purple-300/80">Title</label>
-                <input
-                  value={editing.title}
-                  onChange={(e) =>
-                    setEditing({ ...editing, title: e.target.value })
-                  }
-                  className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-white"
-                />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-purple-300/80">Title</label>
+                  <input
+                    value={editing.title}
+                    onChange={(e) =>
+                      setEditing({ ...editing, title: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-purple-300/80">
+                    Task Type
+                  </label>
+                  <select
+                    value={editing.taskType}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        taskType: e.target.value as TaskTypeId,
+                      })
+                    }
+                    className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-white"
+                  >
+                    <option value="topic">Create Original Video</option>
+                    <option value="reaction">Create Reaction Video</option>
+                  </select>
+                </div>
               </div>
 
               <div>
                 <label className="mb-1 block text-purple-300/80">
-                  Description
+                  Platforms
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {PLATFORMS.map((p) => {
+                    const active = editing.allowedPlatforms.includes(p);
+                    return (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => {
+                          const next = active
+                            ? editing.allowedPlatforms.length > 1
+                              ? editing.allowedPlatforms.filter((x) => x !== p)
+                              : editing.allowedPlatforms
+                            : [...editing.allowedPlatforms, p];
+                          setEditing({ ...editing, allowedPlatforms: next });
+                        }}
+                        className={`rounded-lg border px-3 py-1 text-[11px] uppercase transition ${
+                          active
+                            ? "border-fuchsia-500/70 bg-fuchsia-950/50 font-semibold text-white"
+                            : "border-purple-500/20 bg-[#090214] text-purple-200/75"
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-purple-300/80">
+                  Description / Instructions
                 </label>
                 <textarea
                   rows={3}
@@ -342,13 +475,49 @@ export default function AdminCampaignsClient({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="mb-1 block text-purple-300/80">
+                    Creator Slots
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={editing.creatorLimit}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        creatorLimit: Number(e.target.value),
+                        maxParticipants: Number(e.target.value),
+                      })
+                    }
+                    className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-purple-300/80">
+                    Budget (VFP)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={editing.budgetVfp}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        budgetVfp: Number(e.target.value),
+                      })
+                    }
+                    className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-white"
+                  />
+                </div>
                 <div>
                   <label className="mb-1 block text-purple-300/80">
                     Reward (VFP)
                   </label>
                   <input
                     type="number"
+                    min={1}
                     value={editing.rewardVfp}
                     onChange={(e) =>
                       setEditing({
@@ -359,30 +528,49 @@ export default function AdminCampaignsClient({
                     className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-white"
                   />
                 </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block text-purple-300/80">
-                    Max Slots (optional)
+                    Reservation Duration (seconds)
                   </label>
                   <input
                     type="number"
-                    value={editing.maxParticipants ?? ""}
+                    min={60}
+                    value={editing.reservationDurationSeconds}
                     onChange={(e) =>
                       setEditing({
                         ...editing,
-                        maxParticipants: e.target.value
-                          ? Number(e.target.value)
-                          : null,
+                        reservationDurationSeconds: Number(e.target.value),
                       })
                     }
                     className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-white"
                   />
+                </div>
+                <div>
+                  <label className="mb-1 block text-purple-300/80">
+                    Audience Mode
+                  </label>
+                  <select
+                    value={editing.audienceMode}
+                    onChange={(e) =>
+                      setEditing({ ...editing, audienceMode: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-white"
+                  >
+                    <option value="all_users">All Users</option>
+                    <option value="filters">Filter by Zone / Location</option>
+                    <option value="specific_users">Target Specific Users</option>
+                    <option value="combined">Combine Filters &amp; Users</option>
+                  </select>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block text-purple-300/80">
-                    Target Country
+                    Target Country ({allCountries.length} available)
                   </label>
                   <input
                     value={editing.targetCountry}
@@ -411,7 +599,7 @@ export default function AdminCampaignsClient({
               <div>
                 <label className="mb-1 flex items-center gap-1.5 text-purple-300/80">
                   <UserCheck className="h-3.5 w-3.5 text-fuchsia-300" />
-                  Reassign User ID (optional)
+                  Reassign User ID (optional — {creators.length} creators loaded)
                 </label>
                 <input
                   value={editing.assignedUserId}

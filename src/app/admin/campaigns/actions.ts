@@ -58,6 +58,7 @@ export async function updateCampaignStatusAction(
   }
 
   revalidatePath("/admin/campaigns");
+  revalidatePath("/admin/active-campaigns");
   revalidatePath("/dashboard/tasks");
   return { ok: true, message: `Campaign marked as ${status}.` };
 }
@@ -65,11 +66,25 @@ export async function updateCampaignStatusAction(
 export async function editCampaignAction(input: {
   id: string;
   title: string;
-  description: string;
+  taskType: string;
+  allowedPlatforms: string[];
+  creatorLimit: number;
+  budgetVfp: number;
   rewardVfp: number;
-  maxParticipants: number | null;
-  targetCountry: string;
-  targetState: string;
+  description: string;
+  audioInstructionUrl: string | null;
+  videoInstructionUrl: string | null;
+  reservationDurationSeconds: number;
+  audienceMode: string;
+  combineRule: string | null;
+  originCountries: string[];
+  originStates: string[];
+  residenceCountries: string[];
+  residenceStates: string[];
+  targetLevels: number[];
+  targetGenders: string[];
+  includedUserIds: string[];
+  excludedUserIds: string[];
   assignedUserId: string | null;
 }) {
   const auth = await requireCampaignAdmin();
@@ -80,15 +95,37 @@ export async function editCampaignAction(input: {
     return { ok: false, message: "Campaign title is too short." };
   }
 
+  const primaryPlatform = input.allowedPlatforms[0] || null;
+  const primaryCountry = input.residenceCountries[0] || null;
+  const primaryState = input.residenceStates[0] || null;
+
   const { error } = await auth.supabase
     .from("vf_campaigns")
     .update({
       title,
-      description: input.description.trim(),
+      task_type: input.taskType,
+      platform: primaryPlatform,
+      allowed_platforms: input.allowedPlatforms,
+      max_participants: Number(input.creatorLimit) || null,
+      budget_vfp: Number(input.budgetVfp) || 0,
       reward_vfp: Number(input.rewardVfp) || 0,
-      max_participants: input.maxParticipants,
-      target_country: input.targetCountry.trim() || null,
-      target_state: input.targetState.trim() || null,
+      description: input.description.trim(),
+      audio_instruction_url: input.audioInstructionUrl,
+      video_instruction_url: input.videoInstructionUrl,
+      reservation_duration_seconds:
+        Number(input.reservationDurationSeconds) || 7200,
+      audience_mode: input.audienceMode,
+      combine_rule: input.combineRule,
+      origin_countries: input.originCountries,
+      origin_states: input.originStates,
+      residence_countries: input.residenceCountries,
+      residence_states: input.residenceStates,
+      target_country: primaryCountry,
+      target_state: primaryState,
+      target_levels: input.targetLevels,
+      target_genders: input.targetGenders,
+      included_user_ids: input.includedUserIds,
+      excluded_user_ids: input.excludedUserIds,
       assigned_user_id: input.assignedUserId || null,
       updated_at: new Date().toISOString(),
     })
@@ -99,8 +136,9 @@ export async function editCampaignAction(input: {
   }
 
   revalidatePath("/admin/campaigns");
+  revalidatePath("/admin/active-campaigns");
   revalidatePath("/dashboard/tasks");
-  return { ok: true, message: "Campaign updated successfully." };
+  return { ok: true, message: "Campaign updated with all settings." };
 }
 
 export async function deleteCampaignAction(campaignId: string) {
@@ -117,6 +155,7 @@ export async function deleteCampaignAction(campaignId: string) {
   }
 
   revalidatePath("/admin/campaigns");
+  revalidatePath("/admin/active-campaigns");
   revalidatePath("/dashboard/tasks");
   return { ok: true, message: "Campaign deleted." };
 }
