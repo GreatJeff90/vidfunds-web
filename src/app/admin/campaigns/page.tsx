@@ -1,9 +1,15 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { canAccessSection, normalizeRole } from "@/lib/auth/roles";
-import CampaignBuilderClient from "./CampaignBuilderClient";
-
-export const instant = false;
+import {
+  canAccessSectionWithCustomRole,
+  loadUserCustomRole,
+  normalizeRole,
+  normalizeRoles,
+} from "@/lib/auth/roles";
+import AdminCampaignsClient, {
+  type AdminCampaignRow,
+} from "@/components/admin/AdminCampaignsClient";
+import type { CampaignStatus } from "./actions";
 
 export default async function AdminCampaignsPage() {
   const supabase = await createClient();
@@ -12,22 +18,42 @@ export default async function AdminCampaignsPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: me } = await supabase
-    .from("vf_profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ data: me }, customRole] = await Promise.all([
+    supabase
+      .from("vf_profiles")
+      .select("role, roles")
+      .eq("id", user.id)
+      .maybeSingle(),
+    loadUserCustomRole(supabase, user.id),
+  ]);
 
-  if (!canAccessSection(normalizeRole(me?.role), "campaigns")) {
+  const meRole = normalizeRole(me?.role);
+  const meRoles = normalizeRoles(me?.roles, me?.role);
+  if (
+    !canAccessSectionWithCustomRole(meRole, "campaigns", customRole, meRoles)
+  ) {
     redirect("/admin");
   }
 
-  // Load creators, locationCatalog, and reservationHistory here, then pass them in:
-  return (
-    <CampaignBuilderClient
-      creators={[]}
-      locationCatalog={{}}
-      reservationHistory={[]}
-    />
-  );
+  const { data } = await supabase
+    .from("vf_campaigns")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(200);
+
+  const initialCampaigns: AdminCampaignRow[] = (data ?? []).map((row) => ({
+    id: String(row.id),
+    title: row.title || "Untitled Campaign",
+    description: row.description || "",
+    platform: row.platform || "",
+    rewardVfp: Number(row.reward_vfp ?? 0),
+    maxParticipants: row.max_participants ?? null,
+    status: (row.status as CampaignStatus) || "active",
+    targetCountry: row.target_country || "",
+    targetState: row.target_state || "",
+    assignedUserId: row.assigned_user_id || "",
+    createdAt: row.created_at || new Date().toISOString(),
+  }));
+
+  return <AdminCampaignsClient initialCampaigns={initialCampaigns} />;
 }
