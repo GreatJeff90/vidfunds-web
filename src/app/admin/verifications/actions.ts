@@ -84,28 +84,33 @@ export async function approveCreatorVerificationAction(params: {
       .limit(1)
       .maybeSingle();
 
-    if (latestWa?.id) {
-      await supabase
-        .from("vf_whatsapp_verifications")
-        .update({
-          status: "verified",
-          reviewed_by: actorId,
-          reviewed_at: nowIso,
-        })
-        .eq("id", latestWa.id);
-    }
-  }
-
-  if (params.approveSocial && params.socialAccountId) {
-    await supabase
+    if (params.approveSocial && params.socialAccountId) {
+    const { error: socialErr } = await supabase
       .from("vf_social_accounts")
       .update({
         status: "verified",
-        reviewed_by: actorId,
-        reviewed_at: nowIso,
+        verified_at: nowIso,
+        updated_at: nowIso,
         rejection_reason: null,
       })
       .eq("id", params.socialAccountId);
+
+    if (socialErr) return { ok: false, message: socialErr.message };
+  }
+  }
+
+  if (params.approveSocial && params.socialAccountId) {
+    const { error: socialErr } = await supabase
+      .from("vf_social_accounts")
+      .update({
+        status: "verified",
+        verified_at: nowIso,
+        updated_at: nowIso,
+        rejection_reason: null,
+      })
+      .eq("id", params.socialAccountId);
+
+    if (socialErr) return { ok: false, message: socialErr.message };
   }
 
   revalidatePath("/admin/verifications");
