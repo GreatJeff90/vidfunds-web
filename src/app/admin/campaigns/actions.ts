@@ -50,7 +50,7 @@ export async function updateCampaignStatusAction(
 
   const { error } = await auth.supabase
     .from("vf_campaigns")
-    .update({ status, updated_at: new Date().toISOString() })
+    .update({ status })
     .eq("id", campaignId);
 
   if (error) {
@@ -127,7 +127,6 @@ export async function editCampaignAction(input: {
       included_user_ids: input.includedUserIds,
       excluded_user_ids: input.excludedUserIds,
       assigned_user_id: input.assignedUserId || null,
-      updated_at: new Date().toISOString(),
     })
     .eq("id", input.id);
 

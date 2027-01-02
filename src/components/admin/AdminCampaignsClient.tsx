@@ -57,6 +57,15 @@ export interface AdminCampaignRow {
   createdAt: string;
 }
 
+const PRESET_DURATIONS = [
+  { label: "30m", seconds: 30 * 60 },
+  { label: "1h", seconds: 60 * 60 },
+  { label: "2h", seconds: 2 * 60 * 60 },
+  { label: "6h", seconds: 6 * 60 * 60 },
+  { label: "12h", seconds: 12 * 60 * 60 },
+  { label: "24h", seconds: 24 * 60 * 60 },
+];
+
 const isLiveStatus = (status: string) => {
   const s = status.toLowerCase();
   return s === "active" || s === "open";
@@ -164,6 +173,10 @@ export default function AdminCampaignsClient({
             new Set([editing.targetState.trim(), ...editing.residenceStates])
           )
         : editing.residenceStates;
+      const nextCombineRule =
+        editing.audienceMode === "combined"
+          ? editing.combineRule || "must_match_filters"
+          : null;
 
       const res = await editCampaignAction({
         id: editing.id,
@@ -178,7 +191,7 @@ export default function AdminCampaignsClient({
         videoInstructionUrl: editing.videoInstructionUrl,
         reservationDurationSeconds: editing.reservationDurationSeconds,
         audienceMode: editing.audienceMode,
-        combineRule: editing.combineRule,
+        combineRule: nextCombineRule,
         originCountries: editing.originCountries,
         originStates: editing.originStates,
         residenceCountries: nextResidenceCountries,
@@ -197,6 +210,7 @@ export default function AdminCampaignsClient({
 
       const updated: AdminCampaignRow = {
         ...editing,
+        combineRule: nextCombineRule,
         residenceCountries: nextResidenceCountries,
         residenceStates: nextResidenceStates,
         platform: editing.allowedPlatforms[0] || editing.platform,
@@ -530,24 +544,81 @@ export default function AdminCampaignsClient({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="block text-purple-300/80">
+                  Reservation Duration (seconds)
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {PRESET_DURATIONS.map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() =>
+                        setEditing({
+                          ...editing,
+                          reservationDurationSeconds: preset.seconds,
+                        })
+                      }
+                      className={`rounded-lg border px-2.5 py-1 text-[11px] ${
+                        editing.reservationDurationSeconds === preset.seconds
+                          ? "border-fuchsia-500/70 bg-fuchsia-950/50 text-white"
+                          : "border-purple-500/20 bg-[#090214] text-purple-200/75"
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="number"
+                  min={60}
+                  value={editing.reservationDurationSeconds}
+                  onChange={(e) =>
+                    setEditing({
+                      ...editing,
+                      reservationDurationSeconds: Number(e.target.value),
+                    })
+                  }
+                  className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-white"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-purple-300/80">
-                    Reservation Duration (seconds)
+                    Audio Instruction URL
                   </label>
                   <input
-                    type="number"
-                    min={60}
-                    value={editing.reservationDurationSeconds}
+                    value={editing.audioInstructionUrl ?? ""}
                     onChange={(e) =>
                       setEditing({
                         ...editing,
-                        reservationDurationSeconds: Number(e.target.value),
+                        audioInstructionUrl: e.target.value.trim() || null,
                       })
                     }
+                    placeholder="https://..."
                     className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-white"
                   />
                 </div>
+                <div>
+                  <label className="mb-1 block text-purple-300/80">
+                    Video Instruction URL
+                  </label>
+                  <input
+                    value={editing.videoInstructionUrl ?? ""}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        videoInstructionUrl: e.target.value.trim() || null,
+                      })
+                    }
+                    placeholder="https://..."
+                    className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-purple-300/80">
                     Audience Mode
@@ -564,6 +635,169 @@ export default function AdminCampaignsClient({
                     <option value="specific_users">Target Specific Users</option>
                     <option value="combined">Combine Filters &amp; Users</option>
                   </select>
+                </div>
+                {editing.audienceMode === "combined" && (
+                  <div>
+                    <label className="mb-1 block text-purple-300/80">
+                      Combine Rule
+                    </label>
+                    <select
+                      value={editing.combineRule || "must_match_filters"}
+                      onChange={(e) =>
+                        setEditing({ ...editing, combineRule: e.target.value })
+                      }
+                      className="w-full rounded-xl border border-purple-500/30 bg-[#090214] px-3 py-2 text-white"
+                    >
+                      <option value="must_match_filters">
+                        Selected users must match filters (AND)
+                      </option>
+                      <option value="include_either">
+                        Include either group (OR)
+                      </option>
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-purple-300/80">
+                    Target Gender
+                  </label>
+                  <div className="flex gap-1.5">
+                    {(
+                      [
+                        ["both", "Both"],
+                        ["male", "Male"],
+                        ["female", "Female"],
+                      ] as const
+                    ).map(([mode, label]) => {
+                      const active =
+                        mode === "both"
+                          ? editing.targetGenders.length === 0
+                          : editing.targetGenders.includes(mode);
+                      return (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() =>
+                            setEditing({
+                              ...editing,
+                              targetGenders: mode === "both" ? [] : [mode],
+                            })
+                          }
+                          className={`rounded-lg border px-3 py-1 text-[11px] ${
+                            active
+                              ? "border-fuchsia-500/70 bg-fuchsia-950/50 text-white"
+                              : "border-purple-500/20 bg-[#090214] text-purple-200/75"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-1 block text-purple-300/80">
+                    Creator Levels
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[1, 2, 3, 4, 5, 6].map((lvl) => {
+                      const active = editing.targetLevels.includes(lvl);
+                      return (
+                        <button
+                          key={lvl}
+                          type="button"
+                          onClick={() =>
+                            setEditing({
+                              ...editing,
+                              targetLevels: active
+                                ? editing.targetLevels.filter((x) => x !== lvl)
+                                : [...editing.targetLevels, lvl],
+                            })
+                          }
+                          className={`rounded-lg border px-2.5 py-1 text-[11px] ${
+                            active
+                              ? "border-fuchsia-500/70 bg-fuchsia-950/50 text-white"
+                              : "border-purple-500/20 bg-[#090214] text-purple-200/75"
+                          }`}
+                        >
+                          L{lvl}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-purple-300/80">
+                    Origin Countries
+                  </label>
+                  <div className="flex max-h-24 flex-wrap gap-1 overflow-y-auto rounded-xl border border-purple-500/20 bg-[#090214] p-2">
+                    {allCountries.map((country) => {
+                      const active = editing.originCountries.includes(country);
+                      return (
+                        <button
+                          key={`orig-${country}`}
+                          type="button"
+                          onClick={() =>
+                            setEditing({
+                              ...editing,
+                              originCountries: active
+                                ? editing.originCountries.filter(
+                                    (c) => c !== country
+                                  )
+                                : [...editing.originCountries, country],
+                            })
+                          }
+                          className={`rounded border px-2 py-0.5 text-[10px] ${
+                            active
+                              ? "border-fuchsia-500/70 bg-fuchsia-950/60 text-white"
+                              : "border-purple-500/20 text-purple-200/75"
+                          }`}
+                        >
+                          {country}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-1 block text-purple-300/80">
+                    Residence Countries
+                  </label>
+                  <div className="flex max-h-24 flex-wrap gap-1 overflow-y-auto rounded-xl border border-purple-500/20 bg-[#090214] p-2">
+                    {allCountries.map((country) => {
+                      const active =
+                        editing.residenceCountries.includes(country);
+                      return (
+                        <button
+                          key={`res-${country}`}
+                          type="button"
+                          onClick={() =>
+                            setEditing({
+                              ...editing,
+                              residenceCountries: active
+                                ? editing.residenceCountries.filter(
+                                    (c) => c !== country
+                                  )
+                                : [...editing.residenceCountries, country],
+                            })
+                          }
+                          className={`rounded border px-2 py-0.5 text-[10px] ${
+                            active
+                              ? "border-fuchsia-500/70 bg-fuchsia-950/60 text-white"
+                              : "border-purple-500/20 text-purple-200/75"
+                          }`}
+                        >
+                          {country}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
