@@ -18,6 +18,7 @@ const NAV_ITEMS: AdminNavItem[] = [
   { key: "overview", label: "Overview", shortLabel: "Home", href: "/admin", group: "Operations" },
   { key: "verifications", label: "Verifications", shortLabel: "Verify", href: "/admin/verifications", group: "Operations" },
   { key: "campaigns", label: "Campaigns", shortLabel: "Campaigns", href: "/admin/campaigns", group: "Operations" },
+  { key: "campaigns", label: "Active Campaigns", shortLabel: "Active", href: "/admin/active-campaigns", group: "Operations" },
   { key: "reviews", label: "Video Reviews", shortLabel: "Reviews", href: "/admin/reviews", group: "Operations" },
   { key: "payouts", label: "Payouts", shortLabel: "Payouts", href: "/admin/payouts", group: "Operations" },
   { key: "support", label: "Support Desk", shortLabel: "Support", href: "/admin/support", group: "Operations" },
