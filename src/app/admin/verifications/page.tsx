@@ -9,7 +9,7 @@ import {
 import AdminSearchBar from "@/components/admin/AdminSearchBar";
 import { approveCreatorVerificationAction } from "./actions";
 
-export const dynamic = "force-dynamic";
+// export const dynamic = "force-dynamic";
 export const instant = false;
 
 export default async function AdminVerificationsPage({
